@@ -73,48 +73,43 @@ async function main() {
     return { title: data.title, html };
   }
 
-  // 2. Official Video Mapping per Table 4 in coverage matrix
-  const VIDEO_CONFIG: Record<number, { num: number; url: string; fallback: string }> = {
-    1: { num: 1, url: '/videos/histology/video_1_the_colour_room.mp4', fallback: '/videos/mnemonics/histology/colour-room.mp4' },
-    2: { num: 2, url: '/videos/histology/video_2_be_so_totally_cool_read_books.mp4', fallback: '/videos/mnemonics/histology/read-books.mp4' },
-    3: { num: 3, url: '/videos/histology/video_3_three_muscles_and_a_wire.mp4', fallback: '/videos/mnemonics/histology/three-muscles.mp4' },
-    4: { num: 4, url: '/videos/histology/video_4_down_the_gut_tube.mp4', fallback: '/videos/mnemonics/histology/down-gut-tube.mp4' },
-    5: { num: 5, url: '/videos/histology/video_5_the_endocrine_cabinet.mp4', fallback: '/videos/mnemonics/histology/endocrine-cabinet.mp4' },
-    6: { num: 6, url: '/videos/histology/video_6_seven_up.mp4', fallback: '/videos/mnemonics/histology/seven-up.mp4' },
+  // 2. Official Video Mapping strictly matching C:\Projects\MQb-Q\Approach to Histology\Video Mnemonics\
+  const CF_BASE = 'https://pub-c41d355e448b44148957890140c7165a.r2.dev/videos/histology';
+  const VIDEO_CONFIG: Record<number, { num: number; url: string }> = {
+    1: { num: 1, url: `${CF_BASE}/video_1_the_colour_room.mp4` },
+    2: { num: 2, url: `${CF_BASE}/video_2_be_so_totally_cool_read_books.mp4` },
+    3: { num: 3, url: `${CF_BASE}/video_3_three_muscles_and_a_wire.mp4` },
+    4: { num: 4, url: `${CF_BASE}/video_4_down_the_gut_tube.mp4` },
+    5: { num: 5, url: `${CF_BASE}/video_5_the_endocrine_cabinet.mp4` },
+    6: { num: 6, url: `${CF_BASE}/video_6_seven_up.mp4` },
   };
 
-  // Build per-question video and explanation mapping
+  // Build per-question video and explanation mapping strictly for folder-listed questions
   const questionVideoMapping: Record<number, { title: string; url: string; mnemonicTitle: string; mnemonicExplanation: string }> = {};
 
-  // Exact mappings from Coverage Matrix
-  const v1Questions = [1, 2, 3, 16, 48, 49, 50];
-  const v2Questions = [4, 5, 11, 12, 13, 14, 15, 40];
-  const v3Questions = [17, 18, 19, 20, 21];
-  const v4Questions = [22, 23, 24, 25, 26, 27, 28, 30, 31, 39, 41];
-  const v5Questions = [6, 29, 32, 33, 34, 35, 36, 42, 43];
-  const v6Questions = [7, 8, 9, 10, 37, 38, 44, 45, 46, 47];
-
-  const assignGroup = (qList: number[], vIdx: number) => {
-    const { title, html } = formatMnemonicHtml(vIdx);
-    const cfg = VIDEO_CONFIG[vIdx];
-    for (const qNum of qList) {
-      questionVideoMapping[qNum] = {
-        title,
-        url: cfg.url,
-        mnemonicTitle: title,
-        mnemonicExplanation: html,
-      };
-    }
+  // ONLY Question 1, 15, 20, 26, 34, 37 have dedicated folders in Video Mnemonics/
+  const STRICT_FOLDER_ASSIGNMENTS: Record<number, number> = {
+    1: 1,   // Question 1 -> Video 1
+    15: 2,  // Question 15 -> Video 2
+    20: 3,  // Question 20 -> Video 3
+    26: 4,  // Question 26 -> Video 4
+    34: 5,  // Question 34 -> Video 5
+    37: 6,  // Question 37 -> Video 6
   };
 
-  assignGroup(v1Questions, 1);
-  assignGroup(v2Questions, 2);
-  assignGroup(v3Questions, 3);
-  assignGroup(v4Questions, 4);
-  assignGroup(v5Questions, 5);
-  assignGroup(v6Questions, 6);
+  for (const [qNumStr, vIdx] of Object.entries(STRICT_FOLDER_ASSIGNMENTS)) {
+    const qNum = Number(qNumStr);
+    const { title, html } = formatMnemonicHtml(vIdx);
+    const cfg = VIDEO_CONFIG[vIdx];
+    questionVideoMapping[qNum] = {
+      title,
+      url: cfg.url,
+      mnemonicTitle: title,
+      mnemonicExplanation: html,
+    };
+  }
 
-  console.log(`Mapped ${Object.keys(questionVideoMapping).length} questions to 6 video mnemonics.`);
+  console.log(`Mapped strictly ${Object.keys(questionVideoMapping).length} questions to video mnemonics (Q1, Q15, Q20, Q26, Q34, Q37). All other 44 questions have no video.`);
 
   // 3. Read authoring DOCX
   const docxPath = 'C:\\Projects\\MQb-Q\\Approach to Histology\\2026-10-09_Approach_to_Histology_Qbank_Q1-50_Poojan_Draft_V5 (2).docx';
