@@ -624,6 +624,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
           answersHidden: false,
           explanation: data.explanation,
           videoUrl: data.videoUrl,
+          videoMnemonicTitle: data.videoMnemonicTitle ?? qq.question.videoMnemonicTitle,
+          videoMnemonicExplanation: data.videoMnemonicExplanation ?? qq.question.videoMnemonicExplanation,
           options: qq.question.options.map(o => {
             const k = data.options.find((x: { id: string }) => x.id === o.id);
             return k ? { ...o, isCorrect: k.isCorrect, isYellowDistractor: k.isYellowDistractor, explanation: k.explanation } : o;

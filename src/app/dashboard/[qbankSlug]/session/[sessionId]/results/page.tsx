@@ -61,6 +61,8 @@ export default async function SessionResultsPage(props: {
                 questionText: p.question.questionText,
                 explanation: p.question.explanation,
                 videoUrl: p.question.videoUrl || null,
+                videoMnemonicTitle: p.question.videoMnemonicTitle || null,
+                videoMnemonicExplanation: p.question.videoMnemonicExplanation || null,
                 tags: p.question.tags,
                 subtopic: p.question.subtopic,
                 media: p.question.media.map(m => ({

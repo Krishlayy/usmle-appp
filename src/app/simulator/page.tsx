@@ -84,6 +84,8 @@ export default async function SimulatorTestPlayerPage(props: {
           acceptableAnswers: q.acceptableAnswers,
           tags: q.tags,
           videoUrl: q.videoUrl || null,
+          videoMnemonicTitle: q.videoMnemonicTitle || null,
+          videoMnemonicExplanation: q.videoMnemonicExplanation || null,
           media: q.media.map(m => ({
             id: m.id,
             type: m.type,

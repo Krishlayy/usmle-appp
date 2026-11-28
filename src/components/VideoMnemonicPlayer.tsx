@@ -1,8 +1,25 @@
 'use client';
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { videoSrc, fallbackVideoSrc } from '@/lib/videoUrl';
-import { Play, Pause, Volume2, VolumeX, Maximize, RotateCcw, RotateCw, Sparkles, CheckCircle2 } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { videoSrc, fallbackVideoSrc, localVideoSrc } from '@/lib/videoUrl';
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize,
+  RotateCcw,
+  RotateCw,
+  Sparkles,
+  CheckCircle2,
+  X,
+  FileText,
+  ExternalLink,
+  Copy,
+  Check,
+  BookOpen,
+} from 'lucide-react';
 
 interface VideoMnemonicPlayerProps {
   videoUrl: string;
@@ -84,19 +101,46 @@ export function VideoMnemonicPlayer({
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [sourceIdx, setSourceIdx] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  // Derive candidate URLs
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Derive candidate URLs with dual-CDN + local fallback
   const candidateUrls = useMemo(() => {
     if (!videoUrl || !videoUrl.trim()) return [];
     const primary = videoSrc(videoUrl);
     const fallback = fallbackVideoSrc(videoUrl);
+    const local = localVideoSrc(videoUrl);
     const list: string[] = [];
     if (primary) list.push(primary);
-    if (fallback && fallback !== primary) list.push(fallback);
+    if (fallback && !list.includes(fallback)) list.push(fallback);
+    if (local && !list.includes(local)) list.push(local);
     return list;
   }, [videoUrl]);
+
+  // Handle ESC key and scroll lock for the pop-up modal
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsModalOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isModalOpen]);
 
   useEffect(() => {
     setSourceIdx(0);
@@ -221,6 +265,25 @@ export function VideoMnemonicPlayer({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
+  const handleCopyText = () => {
+    let textToCopy = `${displayTitle}\n\n`;
+    if (questionRange) textToCopy += `Coverage: ${questionRange}\n\n`;
+    if (displayAnchors.length > 0) {
+      textToCopy += `Core Visual Anchors:\n${displayAnchors.map((a) => `• ${a}`).join('\n')}\n\n`;
+    }
+    if (displayExplanation) {
+      // Strip HTML tags for clean clipboard text
+      const cleanExplanation = displayExplanation.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+      textToCopy += `Explanation:\n${cleanExplanation}\n`;
+    }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }).catch(() => {});
+    }
+  };
+
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
       {/* Video Player Container */}
@@ -242,9 +305,15 @@ export function VideoMnemonicPlayer({
                 {questionRange}
               </span>
             )}
-            <span className="rounded bg-slate-800 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-300 border border-slate-700">
-              High-Yield Mnemonic
-            </span>
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="flex items-center gap-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white px-2.5 py-1 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              title="Open video mnemonic explanation in pop-up modal"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>Explanation Pop-up</span>
+            </button>
           </div>
         </div>
 
@@ -380,6 +449,15 @@ export function VideoMnemonicPlayer({
                     </button>
                     <button
                       type="button"
+                      onClick={() => setIsModalOpen(true)}
+                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer flex items-center gap-1"
+                      title="Open Video Mnemonic Script in Pop-up"
+                    >
+                      <FileText className="h-4 w-4" />
+                      <span className="hidden sm:inline text-[11px] font-sans font-medium">Script</span>
+                    </button>
+                    <button
+                      type="button"
                       onClick={toggleFullscreen}
                       className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
                       title="Fullscreen"
@@ -413,13 +491,24 @@ export function VideoMnemonicPlayer({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsExpanded(!isExpanded)}
-              className="text-xs font-semibold text-teal-700 hover:text-teal-900 transition-colors cursor-pointer"
-            >
-              {isExpanded ? 'Collapse' : 'Expand Script'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="flex items-center gap-1 rounded-md bg-teal-600/10 hover:bg-teal-600/20 text-teal-800 border border-teal-200 px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer"
+                title="Open explanation in full pop-up modal"
+              >
+                <ExternalLink className="h-3 w-3" />
+                <span>Pop-up Modal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsExpanded(!isExpanded)}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer px-1 py-1"
+              >
+                {isExpanded ? 'Collapse' : 'Expand Script'}
+              </button>
+            </div>
           </div>
 
           {/* Card Body */}
@@ -451,14 +540,148 @@ export function VideoMnemonicPlayer({
                   <span className="font-mono text-[10.5px] uppercase tracking-wider font-bold text-slate-500 mb-1.5 block">
                     Mnemonic Clinical Mechanism:
                   </span>
-                  <p className="text-sm leading-relaxed text-slate-700 font-sans">
-                    {displayExplanation}
-                  </p>
+                  {displayExplanation.includes('<div') || displayExplanation.includes('<p') ? (
+                    <div
+                      className="mnemonic-html-content text-xs md:text-sm leading-relaxed text-slate-700 font-sans"
+                      dangerouslySetInnerHTML={{ __html: displayExplanation }}
+                    />
+                  ) : (
+                    <p className="text-sm leading-relaxed text-slate-700 font-sans">
+                      {displayExplanation}
+                    </p>
+                  )}
                 </div>
               )}
             </div>
           )}
         </div>
+      )}
+
+      {/* FULL POP-UP MODAL FOR VIDEO MNEMONIC EXPLANATION */}
+      {isModalOpen && mounted && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-mnemonic-title"
+          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setIsModalOpen(false)}
+        >
+          <div
+            className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-700 bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top decorative gradient bar */}
+            <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-emerald-500 to-indigo-600" />
+
+            {/* Modal Header */}
+            <div className="flex items-start justify-between border-b border-slate-200 bg-slate-50/90 px-6 py-4">
+              <div className="flex items-start gap-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-600 text-white shadow-xs mt-0.5">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <span className="rounded bg-teal-100 px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-teal-800">
+                      USMLE® Video Mnemonic Companion
+                    </span>
+                    {questionRange && (
+                      <span className="rounded bg-slate-200 px-2 py-0.5 font-mono text-[10.5px] font-bold text-slate-700">
+                        {questionRange}
+                      </span>
+                    )}
+                  </div>
+                  <h3 id="modal-mnemonic-title" className="font-serif text-xl md:text-2xl font-bold text-slate-900 leading-snug">
+                    {displayTitle}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyText}
+                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer"
+                  title="Copy full explanation text"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <span className="text-emerald-700">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5 text-slate-500" />
+                      <span>Copy Companion</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer"
+                  title="Close (Esc)"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50/30">
+              {/* Visual Memory Anchors */}
+              {displayAnchors.length > 0 && (
+                <div className="rounded-xl border border-teal-200/80 bg-teal-50/50 p-5">
+                  <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-teal-900 mb-3 flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                    High-Yield Visual Memory Anchors
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {displayAnchors.map((anchor, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start gap-2.5 rounded-lg border border-teal-100 bg-white p-3 text-xs text-slate-800 shadow-2xs"
+                      >
+                        <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0 mt-0.5" />
+                        <span className="font-medium leading-relaxed">{anchor}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Full Explanation / Beat-by-Beat Script */}
+              {displayExplanation && (
+                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
+                  {displayExplanation.includes('<div') || displayExplanation.includes('<p') ? (
+                    <div
+                      className="mnemonic-html-content text-slate-800 leading-relaxed font-sans text-sm select-text"
+                      dangerouslySetInnerHTML={{ __html: displayExplanation }}
+                    />
+                  ) : (
+                    <div className="text-slate-800 leading-relaxed font-sans text-sm space-y-3 select-text">
+                      <p>{displayExplanation}</p>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-3.5">
+              <span className="font-mono text-xs text-slate-500">
+                Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold">Esc</kbd> or click outside to dismiss
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer shadow-xs"
+              >
+                Close Pop-up
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );
