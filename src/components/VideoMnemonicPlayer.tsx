@@ -10,7 +10,8 @@ import {
   Volume2,
   VolumeX,
   Maximize,
-  Minimize,
+  Maximize2,
+  Minimize2,
   RotateCcw,
   RotateCw,
   Layout,
@@ -21,9 +22,10 @@ import {
   CheckCircle2,
   Clock,
   BookOpen,
-  Layers,
   ExternalLink,
+  PictureInPicture,
   ChevronRight,
+  Tv,
 } from 'lucide-react';
 
 interface VideoMnemonicPlayerProps {
@@ -57,7 +59,8 @@ export function VideoMnemonicPlayer({
   const [showControls, setShowControls] = useState(true);
   const [sourceIdx, setSourceIdx] = useState(0);
 
-  // Layout states
+  // Layout & PiP states
+  const [isPipMode, setIsPipMode] = useState(false);
   const [showScriptInline, setShowScriptInline] = useState(true);
   const [isStudioModalOpen, setIsStudioModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'beats' | 'anchors' | 'summary'>('beats');
@@ -74,10 +77,20 @@ export function VideoMnemonicPlayer({
     setMounted(true);
   }, []);
 
+  // Reset PiP when videoUrl changes (switching questions)
+  useEffect(() => {
+    setIsPipMode(false);
+    setIsStudioModalOpen(false);
+    setIsPlaying(false);
+    setCurrentTime(0);
+    setSourceIdx(0);
+    setLoadFailed(false);
+  }, [videoUrl]);
+
   // Retrieve structured metadata for this video
   const meta = useMemo(() => getVideoMnemonicData(videoUrl), [videoUrl]);
 
-  // Derive candidate URLs with primary CDN, fallback CDN, and local
+  // Candidate URLs with primary CDN, fallback CDN, and local
   const candidateUrls = useMemo(() => {
     if (!videoUrl || !videoUrl.trim()) return [];
     const primary = videoSrc(videoUrl);
@@ -93,7 +106,7 @@ export function VideoMnemonicPlayer({
   const currentSourceUrl = candidateUrls[sourceIdx] || candidateUrls[0];
   const displayTitle = mnemonicTitle || meta?.title || title;
 
-  // Active video reference depending on whether modal or inline is dominant
+  // Active video reference
   const getActiveVideo = useCallback(() => {
     if (isStudioModalOpen && modalVideoRef.current) return modalVideoRef.current;
     return videoRef.current;
@@ -113,7 +126,6 @@ export function VideoMnemonicPlayer({
   // Keyboard accessibility
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Don't intercept if user is typing in search input
       if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
 
       if (e.key === ' ' || e.key === 'k') {
@@ -128,14 +140,15 @@ export function VideoMnemonicPlayer({
       } else if (e.key === 'm') {
         e.preventDefault();
         toggleMute();
-      } else if (e.key === 'Escape' && isStudioModalOpen) {
-        setIsStudioModalOpen(false);
+      } else if (e.key === 'Escape') {
+        if (isStudioModalOpen) setIsStudioModalOpen(false);
+        else if (isPipMode) setIsPipMode(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isPlaying, isStudioModalOpen]);
+  }, [isPlaying, isStudioModalOpen, isPipMode]);
 
   // Lock body scroll when Studio Modal is open
   useEffect(() => {
@@ -146,36 +159,6 @@ export function VideoMnemonicPlayer({
       document.body.style.overflow = originalOverflow;
     };
   }, [isStudioModalOpen]);
-
-  // Sync state between inline video and modal video when opening modal
-  const openStudioModal = () => {
-    const active = getActiveVideo();
-    const curTime = active?.currentTime || currentTime;
-    const wasPlaying = isPlaying;
-    setIsStudioModalOpen(true);
-    setTimeout(() => {
-      if (modalVideoRef.current) {
-        modalVideoRef.current.currentTime = curTime;
-        if (wasPlaying) {
-          modalVideoRef.current.play().catch(() => {});
-        }
-      }
-    }, 50);
-  };
-
-  const closeStudioModal = () => {
-    const curTime = modalVideoRef.current?.currentTime || currentTime;
-    const wasPlaying = !modalVideoRef.current?.paused;
-    setIsStudioModalOpen(false);
-    setTimeout(() => {
-      if (videoRef.current) {
-        videoRef.current.currentTime = curTime;
-        if (wasPlaying) {
-          videoRef.current.play().catch(() => {});
-        }
-      }
-    }, 50);
-  };
 
   if (!videoUrl || !videoUrl.trim() || candidateUrls.length === 0) return null;
 
@@ -263,6 +246,27 @@ export function VideoMnemonicPlayer({
     }
   };
 
+  // Toggle browser Native OS PiP
+  const handleNativePip = async () => {
+    try {
+      const v = getActiveVideo();
+      if (!v) return;
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else if (document.pictureInPictureEnabled) {
+        await v.requestPictureInPicture();
+      }
+    } catch (err) {
+      console.error('Error with native PiP:', err);
+    }
+  };
+
+  // Activate floating PiP mode to read script simultaneously
+  const openScriptInPipMode = () => {
+    setIsPipMode(true);
+    // If paused, keep paused; if playing, continue playing seamlessly
+  };
+
   const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
     if (isScrubbing) return;
     const target = e.currentTarget;
@@ -293,10 +297,12 @@ export function VideoMnemonicPlayer({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  // Determine active beat based on current playback time
+  // Active beat detection
   const currentBeatIndex = meta?.beats.findIndex(
     (b) => currentTime >= b.startSec && (b.endSec === 0 || currentTime <= b.endSec + 0.5)
   ) ?? -1;
+
+  const currentBeat = meta?.beats[currentBeatIndex];
 
   // Filter beats if user searches
   const filteredBeats = useMemo(() => {
@@ -333,203 +339,37 @@ export function VideoMnemonicPlayer({
     }
   };
 
-  // Render the core video player element
-  const renderVideoCanvas = (isModal: boolean) => {
-    const currentRef = isModal ? modalVideoRef : videoRef;
-
-    return (
-      <div
-        className="group relative w-full h-full bg-[#07090e] select-none flex items-center justify-center overflow-hidden"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => isPlaying && setShowControls(false)}
-      >
-        <video
-          ref={currentRef}
-          src={currentSourceUrl}
-          playsInline
-          preload="metadata"
-          onTimeUpdate={handleTimeUpdate}
-          onLoadedMetadata={handleLoadedMetadata}
-          onEnded={() => setIsPlaying(false)}
-          onError={handleVideoError}
-          onClick={togglePlay}
-          className="w-full h-full object-contain cursor-pointer"
-        />
-
-        {/* Center Minimalist Play/Pause Flash Overlay */}
-        {!isPlaying && (
-          <div
-            onClick={togglePlay}
-            className="absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[1px] cursor-pointer transition-all duration-200"
-          >
-            <div className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-zinc-900 shadow-xl shadow-black/40 hover:scale-105 active:scale-95 transition-transform duration-150">
-              <Play className="h-7 w-7 fill-current translate-x-0.5 text-zinc-900" />
-            </div>
-          </div>
-        )}
-
-        {/* Stream Offline / Error Fallback */}
-        {loadFailed && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 p-6 text-center text-zinc-300 z-30">
-            <p className="text-sm font-semibold text-white mb-2">Video Mnemonic Offline</p>
-            <p className="text-xs text-zinc-400 max-w-sm mb-4 leading-relaxed">
-              The high-yield video could not be loaded from the primary stream. You can still read the full synchronized companion on the right.
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setLoadFailed(false);
-                setSourceIdx(0);
-                currentRef.current?.load();
-              }}
-              className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-            >
-              Retry Connection
-            </button>
-          </div>
-        )}
-
-        {/* Custom Controls Bar */}
-        <div
-          className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200 ${
-            showControls || !isPlaying ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-          }`}
-        >
-          {/* Timeline & Chapter Markers */}
-          <div className="relative mb-2.5 flex items-center group/timeline">
-            <input
-              type="range"
-              min={0}
-              max={duration || 100}
-              step={0.1}
-              value={currentTime}
-              onChange={handleSeek}
-              onMouseDown={() => setIsScrubbing(true)}
-              onMouseUp={() => setIsScrubbing(false)}
-              className="w-full h-1 group-hover/timeline:h-2 rounded-full appearance-none bg-white/20 accent-teal-400 hover:accent-teal-300 cursor-pointer transition-all duration-150"
-            />
-          </div>
-
-          {/* Controls Bar Row */}
-          <div className="flex items-center justify-between text-white text-xs">
-            {/* Left Controls: Play, Back, Forward, Volume, Time */}
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={togglePlay}
-                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-white"
-                title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
-              >
-                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current translate-x-0.5" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => skipSeconds(-5)}
-                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
-                title="Rewind 5s (←)"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => skipSeconds(5)}
-                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
-                title="Forward 5s (→)"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
-
-              {/* Volume Slider on Hover */}
-              <div className="group/vol flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
-                  title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
-                >
-                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.05}
-                  value={isMuted ? 0 : volume}
-                  onChange={handleVolumeChange}
-                  className="w-0 group-hover/vol:w-16 h-1 rounded-full appearance-none bg-white/30 accent-white transition-all duration-200 cursor-pointer"
-                  title="Volume"
-                />
-              </div>
-
-              {/* Elapsed / Total Time */}
-              <span className="font-mono text-[11px] text-zinc-400 tracking-tight ml-1">
-                <span className="text-white font-medium">{formatTime(currentTime)}</span>
-                <span className="mx-1 text-zinc-600">/</span>
-                <span>{formatTime(duration)}</span>
-              </span>
-            </div>
-
-            {/* Right Controls: Speed, Split Mode, Pop-up Studio, Fullscreen */}
-            <div className="flex items-center gap-2">
-              {/* Playback Speed Pill */}
-              <button
-                type="button"
-                onClick={changeSpeed}
-                className="h-7 px-2 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-mono font-medium text-zinc-200 transition-colors cursor-pointer"
-                title="Playback Speed"
-              >
-                {playbackSpeed}x
-              </button>
-
-              {/* Toggle Inline Script Companion */}
-              {!isModal && (
-                <button
-                  type="button"
-                  onClick={() => setShowScriptInline(!showScriptInline)}
-                  className={`h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                    showScriptInline
-                      ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
-                      : 'bg-white/10 hover:bg-white/20 text-zinc-300'
-                  }`}
-                  title="Toggle Simultaneous Script Companion"
-                >
-                  <Layout className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Side-by-Side</span>
-                </button>
-              )}
-
-              {/* Pop-up Cinema Studio Modal Button */}
-              {!isModal && (
-                <button
-                  type="button"
-                  onClick={openStudioModal}
-                  className="h-7 px-2.5 rounded-md bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer"
-                  title="Open Full Cinema Studio Modal"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Cinema Studio</span>
-                </button>
-              )}
-
-              {/* Fullscreen Button */}
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
-                title="Toggle Fullscreen"
-              >
-                <Maximize className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+  // Open Studio modal
+  const openStudioModal = () => {
+    const active = getActiveVideo();
+    const curTime = active?.currentTime || currentTime;
+    const wasPlaying = isPlaying;
+    setIsStudioModalOpen(true);
+    setTimeout(() => {
+      if (modalVideoRef.current) {
+        modalVideoRef.current.currentTime = curTime;
+        if (wasPlaying) {
+          modalVideoRef.current.play().catch(() => {});
+        }
+      }
+    }, 50);
   };
 
-  // Render the interactive script companion panel (synchronized with playback)
+  const closeStudioModal = () => {
+    const curTime = modalVideoRef.current?.currentTime || currentTime;
+    const wasPlaying = !modalVideoRef.current?.paused;
+    setIsStudioModalOpen(false);
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.currentTime = curTime;
+        if (wasPlaying) {
+          videoRef.current.play().catch(() => {});
+        }
+      }
+    }, 50);
+  };
+
+  // RENDER THE SCRIPT COMPANION COMPONENT
   const renderScriptCompanion = (isModal: boolean) => {
     return (
       <div className="flex flex-col h-full bg-white select-text overflow-hidden">
@@ -637,12 +477,12 @@ export function VideoMnemonicPlayer({
                       </div>
                       {isActive && (
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-700 animate-pulse">
-                          Now Playing
+                          Now Playing in Video
                         </span>
                       )}
                     </div>
 
-                    {/* Beat Content: Audio, On Screen, Board Link */}
+                    {/* Beat Content */}
                     <div className="space-y-2 text-xs leading-relaxed text-zinc-700">
                       {beat.narration && (
                         <div className="p-2 rounded-md bg-zinc-50 border border-zinc-100">
@@ -709,7 +549,6 @@ export function VideoMnemonicPlayer({
                 </div>
               )}
 
-              {/* Raw HTML Fallback if available */}
               {mnemonicExplanation && (
                 <div
                   className="prose prose-zinc max-w-none text-xs leading-relaxed"
@@ -724,8 +563,10 @@ export function VideoMnemonicPlayer({
   };
 
   return (
-    <div className={`flex flex-col gap-3 ${className}`}>
-      {/* Studio Card Container */}
+    <div className={`relative flex flex-col gap-3 ${className}`}>
+      {/* ============================================================ */}
+      {/* 1. PRIMARY INLINE CARD                                       */}
+      {/* ============================================================ */}
       <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0c0e14] shadow-xl">
         {/* Sleek Minimalist Studio Header */}
         <div className="flex items-center justify-between border-b border-zinc-800/90 px-4 py-3 bg-[#0f121d]">
@@ -744,59 +585,403 @@ export function VideoMnemonicPlayer({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowScriptInline(!showScriptInline)}
-              className={`h-7 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
-                showScriptInline
-                  ? 'border-teal-500/40 bg-teal-500/15 text-teal-300'
-                  : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 hover:text-white'
-              }`}
-              title="Toggle synchronized script next to the video"
-            >
-              <Layout className="h-3.5 w-3.5" />
-              <span>{showScriptInline ? 'Side-by-Side Active' : 'Show Script'}</span>
-            </button>
+            {/* If in PiP mode, show button to dock video back */}
+            {isPipMode ? (
+              <button
+                type="button"
+                onClick={() => setIsPipMode(false)}
+                className="h-7 px-2.5 rounded-lg border border-teal-500/40 bg-teal-500/20 text-teal-300 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer hover:bg-teal-500/30"
+                title="Dock floating video back into player"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span>Dock Video Back</span>
+              </button>
+            ) : (
+              <>
+                {/* Button to open Script in PiP Mode (User Request!) */}
+                <button
+                  type="button"
+                  onClick={openScriptInPipMode}
+                  className="h-7 px-2.5 rounded-lg border border-teal-500/40 bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+                  title="Watch video in floating PiP while reading script"
+                >
+                  <PictureInPicture className="h-3.5 w-3.5" />
+                  <span>Script &amp; PiP</span>
+                </button>
 
+                {/* Button to toggle inline side-by-side view */}
+                <button
+                  type="button"
+                  onClick={() => setShowScriptInline(!showScriptInline)}
+                  className={`h-7 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    showScriptInline
+                      ? 'border-zinc-700 bg-zinc-800 text-zinc-200'
+                      : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 hover:text-white'
+                  }`}
+                  title="Toggle side-by-side script companion"
+                >
+                  <Layout className="h-3.5 w-3.5" />
+                  <span>{showScriptInline ? 'Side-by-Side' : 'Expand Video'}</span>
+                </button>
+              </>
+            )}
+
+            {/* Cinema Studio Pop-up Modal Button */}
             <button
               type="button"
               onClick={openStudioModal}
               className="h-7 px-2.5 rounded-lg border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Open large simultaneous Cinema Studio"
+              title="Open full cinema studio modal"
             >
               <ExternalLink className="h-3.5 w-3.5" />
-              <span>Cinema Studio</span>
+              <span className="hidden sm:inline">Cinema Studio</span>
             </button>
           </div>
         </div>
 
-        {/* Inline Workspace: Either Side-by-Side (Video + Script simultaneously) or Video Alone */}
-        <div
-          className={`w-full ${
-            showScriptInline
-              ? 'grid grid-cols-1 lg:grid-cols-12 min-h-[460px] max-h-[580px]'
-              : 'aspect-video max-h-[520px]'
-          }`}
-        >
-          {/* Video Player Column */}
+        {/* WORKSPACE AREA */}
+        {isPipMode ? (
+          /* When in PiP mode: The entire primary card is dedicated to the full Script Companion! */
+          <div className="w-full h-[520px] overflow-hidden flex flex-col bg-white">
+            <div className="bg-teal-50 border-b border-teal-200/80 px-4 py-2 flex items-center justify-between text-xs text-teal-900">
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2 w-2 rounded-full bg-teal-600 animate-pulse"></span>
+                <span className="font-semibold">Simultaneous PiP Active:</span>
+                <span className="text-teal-800">
+                  Video is playing in the floating mini-player in the bottom corner. Click any beat below to seek.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsPipMode(false)}
+                className="font-medium underline hover:text-teal-950 cursor-pointer"
+              >
+                Dock video back
+              </button>
+            </div>
+            <div className="flex-1 overflow-hidden">{renderScriptCompanion(false)}</div>
+          </div>
+        ) : (
+          /* Normal Inline Mode: Either Side-by-Side (Video + Script) or Video Alone */
           <div
-            className={`w-full h-full ${
-              showScriptInline ? 'lg:col-span-7 border-b lg:border-b-0 lg:border-r border-zinc-800' : 'w-full'
+            className={`w-full ${
+              showScriptInline
+                ? 'grid grid-cols-1 lg:grid-cols-12 min-h-[460px] max-h-[580px]'
+                : 'aspect-video max-h-[520px]'
             }`}
           >
-            {renderVideoCanvas(false)}
-          </div>
+            {/* Inline Video Column */}
+            <div
+              className={`w-full h-full relative ${
+                showScriptInline ? 'lg:col-span-7 border-b lg:border-b-0 lg:border-r border-zinc-800' : 'w-full'
+              }`}
+            >
+              {/* THE MASTER VIDEO ELEMENT (Stays alive and plays) */}
+              <div
+                className="group relative w-full h-full bg-[#07090e] select-none flex items-center justify-center overflow-hidden"
+                onMouseMove={handleMouseMove}
+                onMouseLeave={() => isPlaying && setShowControls(false)}
+              >
+                <video
+                  ref={videoRef}
+                  src={currentSourceUrl}
+                  playsInline
+                  preload="metadata"
+                  onTimeUpdate={handleTimeUpdate}
+                  onLoadedMetadata={handleLoadedMetadata}
+                  onEnded={() => setIsPlaying(false)}
+                  onError={handleVideoError}
+                  onClick={togglePlay}
+                  className="w-full h-full object-contain cursor-pointer"
+                />
 
-          {/* Synchronized Script Column (Simultaneous playback!) */}
-          {showScriptInline && (
-            <div className="lg:col-span-5 h-[340px] lg:h-full overflow-hidden">
-              {renderScriptCompanion(false)}
+                {/* Center Play Indicator */}
+                {!isPlaying && (
+                  <div
+                    onClick={togglePlay}
+                    className="absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[1px] cursor-pointer transition-all duration-200"
+                  >
+                    <div className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-zinc-900 shadow-xl shadow-black/40 hover:scale-105 active:scale-95 transition-transform duration-150">
+                      <Play className="h-7 w-7 fill-current translate-x-0.5 text-zinc-900" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Error / Offline Fallback */}
+                {loadFailed && (
+                  <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 p-6 text-center text-zinc-300 z-30">
+                    <p className="text-sm font-semibold text-white mb-2">Video Mnemonic Offline</p>
+                    <p className="text-xs text-zinc-400 max-w-sm mb-4 leading-relaxed">
+                      The high-yield video could not be loaded from the primary stream. You can still read the full synchronized companion.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLoadFailed(false);
+                        setSourceIdx(0);
+                        videoRef.current?.load();
+                      }}
+                      className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+                    >
+                      Retry Connection
+                    </button>
+                  </div>
+                )}
+
+                {/* Controls Bar */}
+                <div
+                  className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200 ${
+                    showControls || !isPlaying ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                  }`}
+                >
+                  {/* Timeline Bar */}
+                  <div className="relative mb-2.5 flex items-center group/timeline">
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration || 100}
+                      step={0.1}
+                      value={currentTime}
+                      onChange={handleSeek}
+                      onMouseDown={() => setIsScrubbing(true)}
+                      onMouseUp={() => setIsScrubbing(false)}
+                      className="w-full h-1 group-hover/timeline:h-2 rounded-full appearance-none bg-white/20 accent-teal-400 hover:accent-teal-300 cursor-pointer transition-all duration-150"
+                    />
+                  </div>
+
+                  {/* Controls Bar Row */}
+                  <div className="flex items-center justify-between text-white text-xs">
+                    {/* Left: Play, Skip 5s, Volume, Time */}
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={togglePlay}
+                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-white"
+                        title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+                      >
+                        {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current translate-x-0.5" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => skipSeconds(-5)}
+                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                        title="Rewind 5s (←)"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => skipSeconds(5)}
+                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                        title="Forward 5s (→)"
+                      >
+                        <RotateCw className="h-3.5 w-3.5" />
+                      </button>
+
+                      {/* Volume Slider */}
+                      <div className="group/vol flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={toggleMute}
+                          className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                          title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
+                        >
+                          {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                        </button>
+                        <input
+                          type="range"
+                          min={0}
+                          max={1}
+                          step={0.05}
+                          value={isMuted ? 0 : volume}
+                          onChange={handleVolumeChange}
+                          className="w-0 group-hover/vol:w-16 h-1 rounded-full appearance-none bg-white/30 accent-white transition-all duration-200 cursor-pointer"
+                          title="Volume"
+                        />
+                      </div>
+
+                      {/* Time code */}
+                      <span className="font-mono text-[11px] text-zinc-400 tracking-tight ml-1">
+                        <span className="text-white font-medium">{formatTime(currentTime)}</span>
+                        <span className="mx-1 text-zinc-600">/</span>
+                        <span>{formatTime(duration)}</span>
+                      </span>
+                    </div>
+
+                    {/* Right: Speed, PiP Mode Button, Script Button, Fullscreen */}
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={changeSpeed}
+                        className="h-7 px-2 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-mono font-medium text-zinc-200 transition-colors cursor-pointer"
+                        title="Playback Speed"
+                      >
+                        {playbackSpeed}x
+                      </button>
+
+                      {/* PiP Mode Trigger (Opens script while floating video in PiP) */}
+                      <button
+                        type="button"
+                        onClick={openScriptInPipMode}
+                        className="h-7 px-2.5 rounded-md bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer"
+                        title="Open Script in PiP Mode"
+                      >
+                        <PictureInPicture className="h-3.5 w-3.5" />
+                        <span>PiP</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={toggleFullscreen}
+                        className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                        title="Toggle Fullscreen"
+                      >
+                        <Maximize className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+
+            {/* Inline Synchronized Script Column */}
+            {showScriptInline && (
+              <div className="lg:col-span-5 h-[340px] lg:h-full overflow-hidden">
+                {renderScriptCompanion(false)}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* FULLSCREEN / CINEMA STUDIO POP-UP MODAL (SIMULTANEOUS PLAYBACK & SCRIPT) */}
+      {/* ============================================================ */}
+      {/* 2. FLOATING PiP MINI-PLAYER (WHEN PiP MODE IS ACTIVE)        */}
+      {/* ============================================================ */}
+      {isPipMode &&
+        mounted &&
+        createPortal(
+          <div className="fixed bottom-5 right-5 z-[9999] w-80 sm:w-96 rounded-2xl border border-zinc-700 bg-zinc-950 shadow-2xl overflow-hidden ring-1 ring-white/15 animate-in slide-in-from-bottom-5 duration-200">
+            {/* PiP Mini Header Bar */}
+            <div className="flex items-center justify-between bg-zinc-900 px-3 py-2 border-b border-zinc-800 text-white">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="grid h-5 w-5 place-items-center rounded bg-teal-500/20 text-teal-400 shrink-0">
+                  <Tv className="h-3 w-3" />
+                </span>
+                <div className="truncate">
+                  <p className="text-[11px] font-semibold text-zinc-200 truncate leading-none">
+                    {displayTitle}
+                  </p>
+                  {currentBeat && (
+                    <p className="text-[10px] text-teal-400 font-mono truncate mt-0.5">
+                      {currentBeat.title}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0 ml-2">
+                <button
+                  type="button"
+                  onClick={handleNativePip}
+                  className="grid h-6 w-6 place-items-center rounded hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  title="Pop out to Native OS Picture-in-Picture"
+                >
+                  <PictureInPicture className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPipMode(false)}
+                  className="grid h-6 w-6 place-items-center rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer px-1.5 py-0.5 text-[11px] font-semibold"
+                  title="Dock back to main container"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Video Canvas inside PiP */}
+            <div className="relative aspect-video w-full bg-black">
+              <video
+                src={currentSourceUrl}
+                playsInline
+                autoPlay
+                preload="metadata"
+                onTimeUpdate={handleTimeUpdate}
+                onLoadedMetadata={(e) => {
+                  e.currentTarget.currentTime = currentTime;
+                  if (isPlaying) e.currentTarget.play().catch(() => {});
+                }}
+                onEnded={() => setIsPlaying(false)}
+                onClick={togglePlay}
+                ref={(el) => {
+                  if (el && Math.abs(el.currentTime - currentTime) > 1) {
+                    el.currentTime = currentTime;
+                  }
+                }}
+                className="w-full h-full object-contain cursor-pointer"
+              />
+
+              {/* Minimal PiP Play/Pause Flash Overlay */}
+              {!isPlaying && (
+                <div
+                  onClick={togglePlay}
+                  className="absolute inset-0 flex items-center justify-center bg-black/40 cursor-pointer"
+                >
+                  <div className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-zinc-900 shadow-md">
+                    <Play className="h-5 w-5 fill-current translate-x-0.5 text-zinc-900" />
+                  </div>
+                </div>
+              )}
+
+              {/* PiP Bottom Micro-Controls Bar */}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-2 text-white">
+                <div className="flex items-center justify-between text-[11px]">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={togglePlay}
+                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
+                    >
+                      {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 fill-current" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => skipSeconds(-5)}
+                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => skipSeconds(5)}
+                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
+                    >
+                      <RotateCw className="h-3 w-3" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleMute}
+                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
+                    >
+                      {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
+
+                  <span className="font-mono text-[10px] text-zinc-400">
+                    {formatTime(currentTime)} / {formatTime(duration)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* ============================================================ */}
+      {/* 3. FULL CINEMA STUDIO MODAL (SIMULTANEOUS DUAL PANE)         */}
+      {/* ============================================================ */}
       {isStudioModalOpen &&
         mounted &&
         createPortal(
@@ -841,11 +1026,32 @@ export function VideoMnemonicPlayer({
                 </div>
               </div>
 
-              {/* Studio Workspace: Left Video (58%) & Right Interactive Script (42%) */}
+              {/* Studio Dual Workspace */}
               <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
                 {/* Left: Video Player */}
-                <div className="lg:col-span-7 h-[300px] sm:h-[400px] lg:h-full border-b lg:border-b-0 lg:border-r border-zinc-800 overflow-hidden">
-                  {renderVideoCanvas(true)}
+                <div className="lg:col-span-7 h-[300px] sm:h-[400px] lg:h-full border-b lg:border-b-0 lg:border-r border-zinc-800 overflow-hidden relative bg-black">
+                  <video
+                    ref={modalVideoRef}
+                    src={currentSourceUrl}
+                    playsInline
+                    preload="metadata"
+                    onTimeUpdate={handleTimeUpdate}
+                    onLoadedMetadata={handleLoadedMetadata}
+                    onEnded={() => setIsPlaying(false)}
+                    onError={handleVideoError}
+                    onClick={togglePlay}
+                    className="w-full h-full object-contain cursor-pointer"
+                  />
+                  {!isPlaying && (
+                    <div
+                      onClick={togglePlay}
+                      className="absolute inset-0 flex items-center justify-center bg-black/35 cursor-pointer"
+                    >
+                      <div className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-zinc-900 shadow-xl">
+                        <Play className="h-7 w-7 fill-current translate-x-0.5" />
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* Right: Synchronized Interactive Script */}
