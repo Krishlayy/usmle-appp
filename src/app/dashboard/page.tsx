@@ -131,7 +131,7 @@ export default async function DashboardPage() {
               </div>
               <div className="px-3 py-2 sm:px-6">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 font-mono">Overall Accuracy</dt>
-                <dd className="mt-2 font-serif text-4xl font-medium tabular-nums text-gold-600">
+                <dd className="mt-2 font-serif text-4xl font-medium tabular-nums text-teal-600">
                   {overallAccuracy}%
                 </dd>
                 <p className="mt-1 text-[11px] text-slate-400 font-medium">Target threshold &ge; 70%</p>

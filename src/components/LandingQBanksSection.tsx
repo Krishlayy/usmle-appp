@@ -128,15 +128,15 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
   };
 
   return (
-    <section id="qbanks" className="mx-auto w-full max-w-6xl px-5 py-20 md:px-10">
+    <section id="qbanks" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-20 md:px-10">
       <Reveal>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
           <div>
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">
-              High-yield curriculum
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
+              Question banks
             </p>
-            <h2 className="font-serif text-3xl font-medium tracking-tight text-teal-900 md:text-5xl">
-              Question banks, <span className="text-gold-600">curated</span>
+            <h2 className="text-3xl font-semibold text-slate-900 md:text-4xl">
+              Focused sets, one system at a time
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-slate-600">
@@ -153,34 +153,34 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
             <Reveal key={qbank.id} delay={index * 0.08}>
               <div
                 onClick={() => handleOpenDetail(qbank)}
-                className="group relative flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,31,61,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-[0_24px_50px_-24px_rgba(15,31,61,0.35)] cursor-pointer"
+                className="group relative flex h-full flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-teal-500 cursor-pointer"
               >
                 <div>
                   {/* Video Mnemonic Preview Thumbnail */}
                   {qbank.previewVideoUrl && (
-                    <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-xl bg-slate-900 border border-slate-200 shadow-2xs">
+                    <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-md bg-slate-900 border border-slate-200">
                       <AutoPlayVideo
                         src={qbank.previewVideoUrl}
                         muted={isMuted}
                         maxDuration={3}
                         preload="auto"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-500 "
                       />
                       
-                      <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-teal-950/75 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-200 backdrop-blur-md">
-                        <Sparkles className="h-3 w-3 text-gold-300" />
+                      <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-slate-900/80 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+                        <Sparkles className="h-3 w-3 text-teal-300" />
                         Mnemonic preview
                       </span>
 
                       {/* Video Controls overlay */}
-                      <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 rounded-full bg-teal-950/75 p-0.5 text-white backdrop-blur-md">
+                      <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1 rounded bg-slate-900/80 p-0.5 text-white">
                         <button
                           type="button"
                           onClick={(e) => toggleMute(qbank.slug, e)}
                           aria-label={isMuted ? 'Turn sound on' : 'Mute'}
-                          className="flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-white/10"
+                          className="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors hover:bg-white/10"
                         >
-                          {isMuted ? <VolumeX className="h-3.5 w-3.5 text-slate-300" /> : <Volume2 className="h-3.5 w-3.5 text-gold-300" />}
+                          {isMuted ? <VolumeX className="h-3.5 w-3.5 text-slate-300" /> : <Volume2 className="h-3.5 w-3.5 text-teal-300" />}
                           <span className="text-[11px] font-mono">{isMuted ? 'Muted' : 'Sound'}</span>
                         </button>
                       </div>
@@ -188,7 +188,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                   )}
 
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-gold-600">
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-teal-700">
                       {qbank.specialtyTag}
                     </span>
                     <button
@@ -203,7 +203,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                     </button>
                   </div>
 
-                  <h3 className="mt-2.5 font-serif text-2xl leading-snug text-slate-900 group-hover:text-teal-700 transition-colors">
+                  <h3 className="mt-2.5 text-xl font-semibold leading-snug text-slate-900 group-hover:text-teal-700 transition-colors">
                     {qbank.title}
                   </h3>
 
@@ -222,14 +222,14 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'tutor')}
-                      className="cursor-pointer rounded-full border border-slate-300 bg-white py-2.5 text-center text-xs font-semibold text-teal-900 transition-all hover:border-teal-700 hover:bg-teal-50"
+                      className="cursor-pointer rounded-md border border-slate-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-800 transition-colors hover:border-teal-600 hover:text-teal-800"
                     >
                       Tutor mode
                     </button>
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'timed')}
-                      className="cursor-pointer rounded-full bg-teal-900 py-2.5 text-center text-xs font-semibold text-white shadow-sm ring-1 ring-gold-400/30 transition-all hover:bg-teal-800"
+                      className="cursor-pointer rounded-md bg-teal-700 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-teal-800"
                     >
                       Timed mode
                     </button>

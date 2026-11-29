@@ -20,6 +20,14 @@ import { ProfileModal } from './ProfileModal';
 import { SupportModal } from './SupportModal';
 import { ResultsModal, type UserOverview } from './ResultsModal';
 
+const PUBLIC_LINKS = [
+  { href: '/features', label: 'Features' },
+  { href: '/store', label: 'Question banks' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/about', label: 'About' },
+  { href: '/contact', label: 'Contact' },
+];
+
 export default function Navbar() {
   const { data: session, status } = useSession();
   const pathname = usePathname();
@@ -82,48 +90,51 @@ export default function Navbar() {
   const isAdmin = session?.user?.role === 'SUPERADMIN' || session?.user?.role === 'ADMIN';
   const isSuper = session?.user?.role === 'SUPERADMIN';
   const navTabClass = (isActive: boolean) =>
-    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer after:absolute after:inset-x-3.5 after:-bottom-[15px] after:h-px after:transition-opacity ${
-      isActive
-        ? 'text-teal-900 after:bg-gold-500 after:opacity-100'
-        : 'text-slate-600 hover:text-teal-900 after:bg-gold-500 after:opacity-0 hover:after:opacity-60'
+    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:bg-teal-600 after:transition-opacity ${
+      isActive ? 'text-teal-800 after:opacity-100' : 'text-slate-600 hover:text-teal-800 after:opacity-0 hover:after:opacity-40'
     }`;
   const mobileItem =
-    'flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100';
+    'flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100';
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-10">
-          <Link href={session ? '/dashboard' : '/'} className="group flex items-center gap-3 select-none">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-900 font-serif text-[17px] font-semibold text-gold-300 ring-1 ring-gold-400/40 transition-transform duration-300 group-hover:scale-105">
-              M
-            </span>
-            <span className="hidden flex-col leading-none min-[420px]:flex">
-              <span className="font-serif text-[19px] font-semibold tracking-tight text-teal-900">MicroQBank</span>
-              <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-gold-600">
-                USMLE Step 1
-              </span>
+          <Link href={session ? '/dashboard' : '/'} className="flex items-center gap-2.5 select-none">
+            <span className="grid h-8 w-8 place-items-center rounded-md bg-teal-800 text-[15px] font-bold text-white">M</span>
+            <span className="hidden text-[17px] font-semibold tracking-tight text-teal-900 min-[420px]:block">
+              MicroQBank
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
-            <Link href={session ? '/dashboard' : '/#qbanks'} className={navTabClass(pathname === '/dashboard')}>
-              <LayoutDashboard className="h-3.5 w-3.5 opacity-70" />
-              Your QBanks
-            </Link>
-            <Link href="/store" className={navTabClass(pathname === '/store')}>
-              <Layers className="h-3.5 w-3.5 opacity-70" />
-              All Question Banks
-            </Link>
-            <button type="button" onClick={openAnalytics} className={navTabClass(false)}>
-              <BarChart3 className="h-3.5 w-3.5 opacity-70" />
-              Results &amp; Time
-            </button>
-            <button type="button" onClick={() => setIsSupportModalOpen(true)} className={navTabClass(false)}>
-              <HelpCircle className="h-3.5 w-3.5 opacity-70" />
-              Support
-            </button>
-          </nav>
+          {session ? (
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+              <Link href="/dashboard" className={navTabClass(pathname === '/dashboard')}>
+                <LayoutDashboard className="h-3.5 w-3.5 opacity-70" />
+                Dashboard
+              </Link>
+              <Link href="/store" className={navTabClass(pathname === '/store')}>
+                <Layers className="h-3.5 w-3.5 opacity-70" />
+                Question banks
+              </Link>
+              <button type="button" onClick={openAnalytics} className={navTabClass(false)}>
+                <BarChart3 className="h-3.5 w-3.5 opacity-70" />
+                Results
+              </button>
+              <button type="button" onClick={() => setIsSupportModalOpen(true)} className={navTabClass(false)}>
+                <HelpCircle className="h-3.5 w-3.5 opacity-70" />
+                Support
+              </button>
+            </nav>
+          ) : (
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+              {PUBLIC_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className={navTabClass(pathname === l.href)}>
+                  {l.label}
+                </Link>
+              ))}
+            </nav>
+          )}
 
           <div className="flex items-center gap-2">
             {status === 'loading' ? (
@@ -135,12 +146,12 @@ export default function Navbar() {
                   onClick={() => setProfileOpen(!profileOpen)}
                   aria-haspopup="menu"
                   aria-expanded={profileOpen}
-                  className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pl-3.5 text-slate-700 shadow-2xs transition-all hover:border-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                  className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white p-1 pl-3 text-slate-700 transition-colors hover:border-teal-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                 >
                   <span className="hidden pr-0.5 text-[13px] font-medium sm:inline">
                     {session.user?.name?.split(' ')[0] || 'Profile'}
                   </span>
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-teal-900 text-xs font-semibold text-gold-300">
+                  <span className="grid h-7 w-7 place-items-center rounded bg-teal-800 text-xs font-semibold text-white">
                     {session.user?.name?.[0]?.toUpperCase() || session.user?.email?.[0]?.toUpperCase() || 'U'}
                   </span>
                   <ChevronDown className={`mr-1 h-3 w-3 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
@@ -149,13 +160,13 @@ export default function Navbar() {
                 {profileOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-[0_24px_60px_-16px_rgba(9,20,40,0.35)] animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute right-0 mt-2 w-64 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 text-slate-800 shadow-lg animate-in fade-in zoom-in-95 duration-150"
                   >
                     <div className="border-b border-slate-100 bg-slate-50 px-4 py-3.5">
                       <p className="truncate font-serif text-sm font-semibold text-teal-900">{session.user?.name || 'Medical Student'}</p>
                       <p className="truncate text-[11px] text-slate-500">{session.user?.email}</p>
                       {isAdmin && (
-                        <span className="mt-2 inline-block rounded-full border border-gold-300 bg-gold-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-gold-700">
+                        <span className="mt-2 inline-block rounded-md border border-teal-300 bg-teal-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-teal-700">
                           {isSuper ? 'Super Admin' : 'Admin'}
                         </span>
                       )}
@@ -180,7 +191,7 @@ export default function Navbar() {
                     </button>
 
                     {isAdmin && (
-                      <Link href="/admin" role="menuitem" onClick={() => setProfileOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium text-gold-700 transition-colors hover:bg-gold-50">
+                      <Link href="/admin" role="menuitem" onClick={() => setProfileOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium text-teal-700 transition-colors hover:bg-teal-50">
                         <ShieldAlert className="h-4 w-4" /> Admin console
                       </Link>
                     )}
@@ -203,11 +214,11 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link href="/login" className="whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:text-teal-900 sm:px-4">
+                <Link href="/login" className="whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:text-teal-800 sm:px-4">
                   Log in
                 </Link>
-                <Link href="/signup" className="whitespace-nowrap rounded-full bg-teal-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 sm:px-5">
-                  Sign up
+                <Link href="/signup" className="whitespace-nowrap rounded-md bg-teal-700 px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 sm:px-5">
+                  Create account
                 </Link>
               </div>
             )}
@@ -217,7 +228,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
-              className="grid h-9 w-9 place-items-center rounded-full text-slate-700 hover:bg-slate-100 md:hidden"
+              className="grid h-9 w-9 place-items-center rounded-md text-slate-700 hover:bg-slate-100 md:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -225,26 +236,36 @@ export default function Navbar() {
         </div>
 
         {mobileOpen && (
-          <nav className="border-t border-slate-200 bg-slate-50 px-5 py-3 md:hidden" aria-label="Mobile">
-            <Link href={session ? '/dashboard' : '/#qbanks'} className={mobileItem}>
-              <LayoutDashboard className="h-4 w-4 text-teal-700" /> Your QBanks
-            </Link>
-            <Link href="/store" className={mobileItem}>
-              <Layers className="h-4 w-4 text-teal-700" /> All Question Banks
-            </Link>
-            <button type="button" onClick={openAnalytics} className={mobileItem}>
-              <BarChart3 className="h-4 w-4 text-teal-700" /> Results &amp; Time
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                setIsSupportModalOpen(true);
-              }}
-              className={mobileItem}
-            >
-              <HelpCircle className="h-4 w-4 text-teal-700" /> Support
-            </button>
+          <nav className="border-t border-slate-200 bg-white px-5 py-3 md:hidden" aria-label="Mobile">
+            {session ? (
+              <>
+                <Link href="/dashboard" className={mobileItem}>
+                  <LayoutDashboard className="h-4 w-4 text-teal-700" /> Dashboard
+                </Link>
+                <Link href="/store" className={mobileItem}>
+                  <Layers className="h-4 w-4 text-teal-700" /> Question banks
+                </Link>
+                <button type="button" onClick={openAnalytics} className={mobileItem}>
+                  <BarChart3 className="h-4 w-4 text-teal-700" /> Results
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setIsSupportModalOpen(true);
+                  }}
+                  className={mobileItem}
+                >
+                  <HelpCircle className="h-4 w-4 text-teal-700" /> Support
+                </button>
+              </>
+            ) : (
+              PUBLIC_LINKS.map((l) => (
+                <Link key={l.href} href={l.href} className={mobileItem}>
+                  {l.label}
+                </Link>
+              ))
+            )}
           </nav>
         )}
       </header>

@@ -17,7 +17,7 @@ export default function GlobalError({
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-1 flex-col items-center justify-center px-5 py-20 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">Something went wrong</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-teal-600">Something went wrong</p>
       <h1 className="mt-4 font-serif text-3xl font-medium text-teal-900 md:text-4xl">We hit an unexpected error</h1>
       <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-600">
         Your progress is saved. Try again, or head back to the dashboard.
@@ -27,13 +27,13 @@ export default function GlobalError({
         <button
           type="button"
           onClick={() => reset()}
-          className="cursor-pointer rounded-full bg-teal-900 px-6 py-3 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800"
+          className="cursor-pointer rounded-md bg-teal-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
         >
           Try again
         </button>
         <Link
           href="/dashboard"
-          className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition-colors hover:border-teal-700"
+          className="rounded-md border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition-colors hover:border-teal-700"
         >
           Go to dashboard
         </Link>

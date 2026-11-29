@@ -9,22 +9,22 @@ type DataPoint = {
 
 export function PerformanceChart({ data }: { data: DataPoint[] }) {
   if (data.length === 0) {
-    return <div className="text-secondary text-sm py-10 text-center flex h-full items-center justify-center">Not enough data to display. Complete some tests first!</div>;
+    return <div className="flex h-full min-h-[200px] items-center justify-center py-10 text-center text-sm text-slate-500">Complete a block to see your accuracy trend here.</div>;
   }
 
   return (
-    <div className="w-full h-full min-h-[350px]">
-      <ResponsiveContainer width="100%" height="100%">
+    <div className="h-[350px] w-full">
+      <ResponsiveContainer width="100%" height="100%" minHeight={300}>
         <LineChart
           data={data}
           margin={{ top: 20, right: 30, left: 10, bottom: 25 }}
         >
-          <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#F3F4F6" />
+          <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#eef2f5" />
           <XAxis 
             dataKey="name" 
             tick={{ fontSize: 12, fill: '#94A3B8' }} 
             tickLine={false}
-            axisLine={{ stroke: '#F3F4F6' }}
+            axisLine={{ stroke: '#dde4ea' }}
             dy={10}
           />
           <YAxis 
@@ -45,10 +45,10 @@ export function PerformanceChart({ data }: { data: DataPoint[] }) {
           <Line 
             type="monotone" 
             dataKey="accuracy" 
-            stroke="#0D9488" 
+            stroke="#1b6783" 
             strokeWidth={2}
-            dot={{ r: 3, fill: '#0D9488', strokeWidth: 2, stroke: '#FFFFFF' }}
-            activeDot={{ r: 5, fill: '#0F766E', strokeWidth: 2, stroke: '#FFFFFF' }}
+            dot={{ r: 3, fill: '#1b6783', strokeWidth: 2, stroke: '#FFFFFF' }}
+            activeDot={{ r: 5, fill: '#155270', strokeWidth: 2, stroke: '#FFFFFF' }}
           />
         </LineChart>
       </ResponsiveContainer>

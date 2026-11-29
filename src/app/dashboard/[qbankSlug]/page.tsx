@@ -101,14 +101,17 @@ export default async function QBankDashboardPage(
   });
 
   // Calculate stats
-  let uniqueQuestionsAttempted = new Set(progress.map((p) => p.questionId)).size;
+  // A UserProgress row is created for every question when a block is generated, so only rows
+  // with a submitted answer count as attempts; otherwise abandoned blocks inflate every stat.
+  const answered = progress.filter((p) => p.selectedAnswer !== null);
+  let uniqueQuestionsAttempted = new Set(answered.map((p) => p.questionId)).size;
   // Cap at totalQuestions in case database is out of sync with seed data
   if (uniqueQuestionsAttempted > qbank.totalQuestions) {
     uniqueQuestionsAttempted = qbank.totalQuestions;
   }
   
-  const correctAttempts = progress.filter((p) => p.isCorrect).length;
-  const totalAttempts = progress.length;
+  const correctAttempts = answered.filter((p) => p.isCorrect).length;
+  const totalAttempts = answered.length;
   const accuracy = totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
   const flaggedCount = progress.filter((p) => p.flagged).length;
   
@@ -167,7 +170,7 @@ export default async function QBankDashboardPage(
             </Link>
             <div className="flex flex-wrap items-center gap-4">
               <h1 className="font-serif text-4xl font-medium tracking-tight text-slate-900 md:text-5xl">{qbank.title}</h1>
-              <Tag variant="success" size="sm">Active Subscription</Tag>
+              <Tag variant="success" size="sm">Lifetime access</Tag>
             </div>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
               Track your performance, review your notes, or start a new practice session to master this material.

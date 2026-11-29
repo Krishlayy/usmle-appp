@@ -1549,7 +1549,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
     const canvas = hc ? 'bg-black text-white' : 'bg-slate-50 text-slate-800';
     const subtle = hc ? 'text-slate-900' : 'text-slate-600';
     const iconBtn = `grid h-9 w-9 place-items-center rounded-md ${subtle} transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 cursor-pointer`;
-    const primaryBtn = 'inline-flex items-center gap-2 rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
+    const primaryBtn = 'inline-flex items-center gap-2 rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
     const ghostBtn = `inline-flex items-center gap-2 rounded-full border bg-white ${hc ? 'border-slate-300' : 'border-slate-200'} px-5 py-2.5 text-sm font-medium ${hc ? 'text-slate-900' : 'text-slate-800'} transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer`;
     const isLast = currentIndex === session.questions.length - 1;
     const modeLabel = session.mode === 'tutor' ? 'Tutor' : session.mode === 'review' ? 'Review' : 'Timed';
@@ -1780,7 +1780,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
         {/* Progress hairline */}
         <div className="h-[3px] w-full shrink-0 bg-slate-200" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount}>
-          <div className="h-full bg-gradient-to-r from-gold-500 to-gold-300 transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
+          <div className="h-full bg-teal-600 transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
         </div>
 
         <div className="relative flex flex-1 overflow-hidden">
@@ -1817,7 +1817,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
             >
               {/* Stem + exhibits */}
               <section aria-label="Question" className="min-w-0">
-                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
+                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-600">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
                 <div
                   ref={questionContentRef}
                   style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.7 }}

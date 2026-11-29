@@ -275,7 +275,7 @@ export function QuestionForm({
             </div>
             <div className="flex flex-wrap gap-2 mb-2">
               {tags.map(tag => (
-                <span key={tag} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                <span key={tag} className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-md flex items-center gap-1">
                   {tag}
                   <button type="button" onClick={() => removeTag(tag)} className="text-blue-500 hover:text-blue-700">×</button>
                 </span>
@@ -410,7 +410,7 @@ export function QuestionForm({
             <Video className="w-5 h-5 text-teal-600" />
             <h2 className="text-xl font-bold text-slate-800">4. Video Mnemonic (Clinical Memory Aid)</h2>
           </div>
-          <span className="text-xs bg-teal-50 text-teal-700 font-semibold px-2.5 py-1 rounded-full border border-teal-200">
+          <span className="text-xs bg-teal-50 text-teal-700 font-semibold px-2.5 py-1 rounded-md border border-teal-200">
             Tutor Mode & Review Feature
           </span>
         </div>

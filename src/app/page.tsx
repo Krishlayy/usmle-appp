@@ -1,206 +1,200 @@
-'use client';
-
-import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  Check,
+  ClipboardList,
+  PlayCircle,
+  LineChart,
+  ShieldCheck,
+  Table2,
+  Sparkles,
+  ListChecks,
+  FlaskConical,
+} from 'lucide-react';
 import { LandingQBanksSection } from '@/components/LandingQBanksSection';
-import { Reveal } from '@/components/ui/Reveal';
-import { AutoPlayVideo } from '@/components/ui/AutoPlayVideo';
-import { ArrowRight, Volume2, VolumeX, Play, Pause, ShieldCheck, Layers, Sparkles, BookOpen } from 'lucide-react';
+import { QuestionPreview, ExplanationPreview } from '@/components/marketing/ProductPreview';
+import { FaqList } from '@/components/marketing/FaqList';
+import { SiteFooter } from '@/components/marketing/SiteFooter';
+import { FAQ } from '@/lib/faq';
 
 const STATS = [
   { value: '200', label: 'Board-style questions' },
-  { value: '160+', label: 'HD video mnemonics' },
   { value: '4', label: 'Focused question banks' },
-  { value: '∞', label: 'Lifetime access per bank' },
+  { value: '160+', label: 'Video mnemonics' },
+  { value: 'Lifetime', label: 'Access per bank' },
 ];
 
-const PILLARS = [
-  {
-    n: 'I',
-    title: 'Exam-day interface',
-    body: 'Strikethrough, flagging, lab reference values, calculator and a reverse-contrast night mode, built to feel like the real testing software.',
-    icon: ShieldCheck,
-  },
-  {
-    n: 'II',
-    title: 'Selectable comparison tables',
-    body: 'High-yield differentials are real text, not flattened screenshots. Search them, copy them, annotate them.',
-    icon: Layers,
-  },
-  {
-    n: 'III',
-    title: 'Cinematic memory anchors',
-    body: 'Complex pathways and histologic criteria are fixed in memory with short HD video mnemonics attached to every item.',
-    icon: Sparkles,
-  },
-  {
-    n: 'IV',
-    title: 'Every distractor explained',
-    body: 'Each wrong option is unpacked with the exact reasoning that makes it tempting, so mistakes become retention.',
-    icon: BookOpen,
-  },
+const STEPS = [
+  { n: '1', title: 'Choose a bank', body: 'Pick the system you need to strengthen. Each bank is a self-contained, high-yield set.' },
+  { n: '2', title: 'Practise in exam conditions', body: 'Work through blocks in tutor or timed mode with the navigator, flags, lab values and calculator.' },
+  { n: '3', title: 'Review and track', body: 'Read the full rationale for every option, then watch accuracy and pace build over time.' },
 ];
 
-const ctrl =
-  'flex cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-teal-950/60 px-3.5 py-1.5 text-xs font-semibold text-white/90 backdrop-blur-md transition-colors hover:bg-teal-950/85';
+const FEATURES = [
+  { icon: ShieldCheck, title: 'Exam-style interface', body: 'Navigator, flagging, strikethrough, lab values, calculator and high-contrast mode.' },
+  { icon: ListChecks, title: 'Every option explained', body: 'Rationale for the correct answer and for each distractor, including the trap behind it.' },
+  { icon: Table2, title: 'Selectable comparison tables', body: 'Differentials as real text you can search, copy and highlight.' },
+  { icon: PlayCircle, title: 'Video mnemonics', body: 'Short HD videos that anchor complex pathways and diagnostic criteria.' },
+  { icon: FlaskConical, title: 'Reference tools', body: 'Normal lab values and a calculator, always one click away during a block.' },
+  { icon: LineChart, title: 'Performance tracking', body: 'Accuracy, pace and coverage by question bank, calculated from your own blocks.' },
+];
 
 export default function Home() {
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isMuted, setIsMuted] = useState(true);
-  const [isPlaying, setIsPlaying] = useState(true);
-
-  useEffect(() => {
-    if (videoRef.current) videoRef.current.playbackRate = 1.25;
-  }, []);
-
-  const togglePlay = () => {
-    const v = videoRef.current;
-    if (!v) return;
-    if (v.paused) {
-      void v.play();
-      setIsPlaying(true);
-    } else {
-      v.pause();
-      setIsPlaying(false);
-    }
-  };
-
   return (
-    <div className="relative flex min-h-screen flex-col bg-slate-50 text-slate-900 selection:bg-gold-200 selection:text-teal-900">
-      {/* ───────── Hero ───────── */}
-      <section className="relative isolate overflow-hidden bg-teal-950 px-5 pb-24 pt-20 text-white md:px-10 md:pt-28">
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_-10%,rgba(52,80,138,0.55),transparent_70%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-px bg-gradient-to-r from-transparent via-gold-400/60 to-transparent" />
-
-        <div className="mx-auto w-full max-w-6xl">
-          <Reveal>
-            <div className="mx-auto max-w-4xl text-center">
-              <p className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-gold-300">
-                <span className="h-px w-8 bg-gold-400/60" />
-                USMLE Step 1 preparation
-                <span className="h-px w-8 bg-gold-400/60" />
-              </p>
-              <h1 className="mt-6 font-serif text-[2.6rem] font-medium leading-[1.05] tracking-tight !text-white md:text-6xl lg:text-7xl">
-                Study with the calm of
-                <br className="hidden md:block" />{' '}
-                <em className="font-medium not-italic text-gold-300">exam-day precision</em>
-              </h1>
-              <p className="mx-auto mt-7 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
-                Focused question banks with full distractor rationales, selectable comparison tables and HD video
-                mnemonics, delivered in an interface that mirrors the real exam.
-              </p>
-              <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <a
-                  href="#qbanks"
-                  className="group inline-flex items-center gap-2.5 rounded-full bg-gold-400 px-8 py-3.5 text-sm font-semibold text-teal-950 shadow-[0_10px_30px_-8px_rgba(204,168,83,0.55)] transition-all hover:bg-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300"
-                >
-                  Explore question banks
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                </a>
-                <Link
-                  href="/signup"
-                  className="inline-flex items-center rounded-full border border-white/20 px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:border-gold-300/60 hover:bg-white/5"
-                >
-                  Create free account
-                </Link>
-              </div>
+    <div className="flex min-h-screen flex-col bg-white text-slate-900">
+      {/* Hero */}
+      <section className="relative overflow-hidden border-b border-slate-200">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#eef2f5_1px,transparent_1px),linear-gradient(to_bottom,#eef2f5_1px,transparent_1px)] bg-[size:44px_44px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+        />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:px-10 md:py-24 lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded border border-teal-200 bg-teal-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-teal-800">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              USMLE Step 1 question banks
+            </p>
+            <h1 className="mt-5 text-4xl font-semibold leading-[1.1] text-slate-900 md:text-5xl lg:text-[3.4rem]">
+              Clinical reasoning, practised the way the exam tests it.
+            </h1>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
+              Focused question banks with a full rationale for every answer choice, selectable comparison tables and video
+              mnemonics, in an exam-style interface.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link
+                href="/store"
+                className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              >
+                Browse question banks
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </Link>
+              <Link
+                href="/features"
+                className="inline-flex items-center rounded-md border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-600 hover:text-teal-800"
+              >
+                See how it works
+              </Link>
             </div>
-          </Reveal>
-
-          <Reveal delay={0.12}>
-            <div className="relative mx-auto mt-16 max-w-5xl rounded-[1.4rem] bg-gradient-to-b from-gold-400/50 via-white/10 to-white/5 p-px shadow-[0_40px_100px_-30px_rgba(0,0,0,0.8)]">
-              <div className="relative aspect-video w-full overflow-hidden rounded-[1.35rem] bg-teal-950">
-                <AutoPlayVideo
-                  src="/videos/hero-simulator.mp4"
-                  muted={isMuted}
-                  preload="auto"
-                  videoRef={(el) => {
-                    videoRef.current = el;
-                  }}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-teal-950/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 z-20 flex items-center justify-between">
-                  <button type="button" onClick={togglePlay} className={ctrl} aria-label={isPlaying ? 'Pause preview' : 'Play preview'}>
-                    {isPlaying ? <Pause className="h-3.5 w-3.5 text-gold-300" /> : <Play className="h-3.5 w-3.5 text-gold-300" />}
-                    {isPlaying ? 'Pause' : 'Play'}
-                  </button>
-                  <button type="button" onClick={() => setIsMuted((m) => !m)} className={ctrl} aria-label={isMuted ? 'Turn sound on' : 'Mute'}>
-                    {isMuted ? <VolumeX className="h-3.5 w-3.5 text-slate-300" /> : <Volume2 className="h-3.5 w-3.5 text-gold-300" />}
-                    {isMuted ? 'Muted' : 'Sound on'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Reveal>
+            <ul className="mt-8 grid gap-2.5 text-sm text-slate-700 sm:grid-cols-2">
+              {['Full rationale for every option', 'Tutor and timed modes', 'One-time payment', 'Lifetime access to each bank'].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <QuestionPreview />
         </div>
       </section>
 
-      {/* ───────── Stats ───────── */}
-      <section className="border-b border-slate-200 bg-white">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-y-8 px-5 py-12 md:grid-cols-4 md:px-10">
+      {/* Stats */}
+      <section aria-label="At a glance" className="border-b border-slate-200 bg-slate-50">
+        <dl className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4">
           {STATS.map((s, i) => (
-            <div key={s.label} className={`text-center ${i > 0 ? 'md:border-l md:border-slate-200' : ''}`}>
-              <dd className="font-serif text-4xl font-medium text-teal-900 md:text-5xl">{s.value}</dd>
-              <dt className="mt-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-500">{s.label}</dt>
+            <div key={s.label} className={`px-5 py-8 md:px-10 ${i > 0 ? 'md:border-l md:border-slate-200' : ''} ${i % 2 === 1 ? 'border-l border-slate-200 md:border-l' : ''}`}>
+              <dd className="text-3xl font-semibold tabular-nums text-teal-800 md:text-4xl">{s.value}</dd>
+              <dt className="mt-1 text-sm text-slate-600">{s.label}</dt>
             </div>
           ))}
         </dl>
       </section>
 
-      <div className="flex-1">
-        <LandingQBanksSection />
+      {/* How it works */}
+      <section className="mx-auto w-full max-w-6xl px-5 py-20 md:px-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">How it works</p>
+        <h2 className="mt-3 max-w-2xl text-3xl font-semibold text-slate-900 md:text-4xl">From first block to exam day in three steps</h2>
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <li key={s.n} className="bg-white p-7">
+              <span className="grid h-8 w-8 place-items-center rounded-md bg-teal-700 text-sm font-semibold text-white">{s.n}</span>
+              <h3 className="mt-5 text-lg font-semibold text-slate-900">{s.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        {/* ───────── Method ───────── */}
-        <section className="bg-teal-950 text-white">
-          <div className="mx-auto w-full max-w-6xl px-5 py-24 md:px-10">
-            <Reveal>
-              <div className="mb-14 max-w-2xl">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-300">The method</p>
-                <h2 className="mt-3 font-serif text-3xl font-medium tracking-tight !text-white md:text-5xl">
-                  Engineered for recall, built for the boards
-                </h2>
-                <p className="mt-4 text-base leading-relaxed text-slate-300">
-                  Every vignette, distractor breakdown and comparison table is designed to maximise retention per minute of active recall.
-                </p>
+      {/* Features */}
+      <section className="border-y border-slate-200 bg-slate-50">
+        <div className="mx-auto w-full max-w-6xl px-5 py-20 md:px-10">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Features</p>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold text-slate-900 md:text-4xl">Built for deliberate, high-yield practice</h2>
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {FEATURES.map(({ icon: Icon, title, body }) => (
+              <div key={title} className="rounded-lg border border-slate-200 bg-white p-6">
+                <span className="grid h-10 w-10 place-items-center rounded-md bg-teal-50 text-teal-700">
+                  <Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <h3 className="mt-4 text-base font-semibold text-slate-900">{title}</h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{body}</p>
               </div>
-            </Reveal>
-
-            <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 md:grid-cols-2 lg:grid-cols-4">
-              {PILLARS.map((p, i) => {
-                const Icon = p.icon;
-                return (
-                  <Reveal key={p.n} delay={i * 0.05} className="h-full">
-                    <div className="flex h-full flex-col bg-teal-950 p-7 transition-colors hover:bg-teal-900">
-                      <div className="mb-6 flex items-center justify-between">
-                        <span className="font-serif text-lg text-gold-300">{p.n}</span>
-                        <Icon className="h-5 w-5 text-gold-400/80" />
-                      </div>
-                      <h3 className="font-serif text-xl font-medium leading-snug !text-white">{p.title}</h3>
-                      <p className="mt-3 text-sm leading-relaxed text-slate-300">{p.body}</p>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+            ))}
           </div>
-        </section>
-      </div>
-
-      {/* ───────── Footer ───────── */}
-      <footer className="border-t border-white/10 bg-teal-950 text-slate-400">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-xs md:flex-row md:items-center md:justify-between md:px-10">
-          <p>
-            <span className="font-serif text-sm font-semibold text-white">MicroQBank</span>
-            <span className="ml-3">&copy; {new Date().getFullYear()} All rights reserved. Not affiliated with the NBME or FSMB. USMLE&reg; is a joint programme of the FSMB and NBME.</span>
-          </p>
-          <nav aria-label="Footer links" className="flex items-center gap-6">
-            <Link href="/privacy" className="transition-colors hover:text-gold-300">Privacy</Link>
-            <Link href="/terms" className="transition-colors hover:text-gold-300">Terms</Link>
-            <Link href="/store" className="transition-colors hover:text-gold-300">Store</Link>
-          </nav>
+          <Link href="/features" className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-900">
+            All features <ArrowRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
-      </footer>
+      </section>
+
+      {/* Question banks */}
+      <LandingQBanksSection />
+
+      {/* Rationale */}
+      <section className="border-y border-slate-200 bg-slate-50">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-20 md:px-10 lg:grid-cols-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Rationale</p>
+            <h2 className="mt-3 text-3xl font-semibold text-slate-900 md:text-4xl">Learn from every answer choice, not just the right one</h2>
+            <p className="mt-4 text-base leading-relaxed text-slate-600">
+              A wrong answer is only useful if you understand why it was tempting. Each explanation walks through the correct
+              reasoning and then dismantles every distractor, so one question teaches several diagnoses.
+            </p>
+            <ul className="mt-6 space-y-3 text-[15px] text-slate-700">
+              {['Why the correct answer is correct', 'Why each distractor is wrong', 'High-yield pearls and comparison tables'].map((t) => (
+                <li key={t} className="flex items-start gap-2.5">
+                  <ClipboardList className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <ExplanationPreview />
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="mx-auto w-full max-w-3xl px-5 py-20 md:px-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">FAQ</p>
+        <h2 className="mt-3 text-3xl font-semibold text-slate-900 md:text-4xl">Common questions</h2>
+        <div className="mt-8">
+          <FaqList items={FAQ.slice(0, 5)} />
+        </div>
+        <Link href="/faq" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-900">
+          More questions <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </section>
+
+      {/* CTA */}
+      <section className="bg-teal-800">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-5 py-14 md:flex-row md:items-center md:px-10">
+          <div>
+            <h2 className="text-2xl font-semibold !text-white md:text-3xl">Start with the system you need most</h2>
+            <p className="mt-2 text-teal-100">Create a free account, then unlock a bank whenever you are ready.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/signup" className="rounded-md bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-50">
+              Create account
+            </Link>
+            <Link href="/store" className="rounded-md border border-teal-300/50 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10">
+              Browse banks
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

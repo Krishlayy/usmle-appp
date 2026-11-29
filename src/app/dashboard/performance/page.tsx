@@ -37,17 +37,17 @@ export default function PerformanceDashboardPage() {
         <Reveal>
           <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">Performance</p>
+              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-teal-600">Performance</p>
               <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-tight text-teal-900 md:text-5xl">
-                Your progress, <span className="text-gold-600">at a glance</span>
+                Your progress, <span className="text-teal-600">at a glance</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
                 Accuracy, pace and coverage calculated from the blocks you have completed.
               </p>
             </div>
             <Link
-              href="/create-test"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-teal-900 px-6 py-3 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800"
+              href="/dashboard/create-test"
+              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
             >
               <Play className="h-4 w-4" aria-hidden />
               Generate new block
@@ -71,7 +71,7 @@ export default function PerformanceDashboardPage() {
                   <div key={label} className="px-6 py-7">
                     <dt className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
                       <span>{label}</span>
-                      <Icon className="h-4 w-4 text-gold-500" aria-hidden />
+                      <Icon className="h-4 w-4 text-teal-500" aria-hidden />
                     </dt>
                     <dd className="mt-3 font-serif text-4xl font-medium tabular-nums text-teal-900">{value}</dd>
                     <p className="mt-2 text-xs text-slate-500">{sub}</p>
@@ -110,7 +110,7 @@ export default function PerformanceDashboardPage() {
                           aria-label={`${b.title} coverage`}
                         >
                           <div
-                            className="h-full rounded-full bg-gradient-to-r from-teal-700 to-teal-500"
+                            className="h-full rounded-full bg-teal-600"
                             style={{ width: `${b.total ? Math.min(100, (b.answered / b.total) * 100) : 0}%` }}
                           />
                         </div>

@@ -229,7 +229,7 @@ export default function UploadQBankDocxPage() {
             <div>
               <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
                 Standardized Folder Structure &amp; Cloudflare R2 Sync Guide
-                <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-mono font-bold text-teal-800 uppercase tracking-wider">
+                <span className="rounded-md bg-teal-100 px-2 py-0.5 text-[10px] font-mono font-bold text-teal-800 uppercase tracking-wider">
                   Enterprise Flow
                 </span>
               </h2>

@@ -32,7 +32,7 @@ export default async function ReviewQueuePage() {
             {issues.map(issue => (
               <div key={issue.id} className="p-6 hover:bg-slate-50 transition-colors flex gap-6">
                 <div className="shrink-0 w-32 flex flex-col items-center">
-                  <div className="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-2 text-center">
+                  <div className="bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-md uppercase tracking-wider mb-2 text-center">
                     {issue.issueType}
                   </div>
                   <span className="text-xs text-slate-400">{issue.createdAt.toLocaleDateString()}</span>

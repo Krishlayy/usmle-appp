@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { LayoutUIWrapper } from "@/components/LayoutUIWrapper";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "WONK"] });
+const plex = IBM_Plex_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-plex",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  title: "Micro - Q bank | Premium Question Banks",
-  description: "Topic-specific question banks tailored for medical excellence.",
+  title: "MicroQBank | USMLE Step 1 Question Banks",
+  description:
+    "Focused USMLE Step 1 question banks with full distractor rationales, comparison tables and video mnemonics in an exam-style interface.",
 };
 
 export default function RootLayout({
@@ -19,7 +24,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${fraunces.variable} font-sans antialiased min-h-screen flex flex-col`}>
+      <body className={`${plex.variable} font-sans antialiased min-h-screen flex flex-col`}>
         <Providers>
           <LayoutUIWrapper />
           <main className="flex-1 flex flex-col">

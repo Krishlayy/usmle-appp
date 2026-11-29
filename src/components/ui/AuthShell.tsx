@@ -36,14 +36,14 @@ export function AuthShell({
     <div className="relative flex min-h-[calc(100vh-56px)] flex-1 flex-col items-center justify-center px-5 py-16 text-slate-900">
       <VideoBackdrop />
       <Reveal className="w-full max-w-[440px]">
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_80px_-30px_rgba(15,31,61,0.35)]">
-          <div className="h-1 bg-gradient-to-r from-gold-300 via-gold-500 to-gold-300" />
+        <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+          <div className="h-1 bg-teal-700" />
           <div className="p-8 sm:p-10">
           <div className="mb-8">
-            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.26em] text-gold-600">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
               {eyebrow ?? 'MicroQBank'}
             </p>
-            <h1 className="font-serif text-3xl font-medium tracking-tight text-teal-900">{title}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{title}</h1>
             {subtitle && <p className="mt-3 text-sm leading-relaxed text-slate-600">{subtitle}</p>}
           </div>
           {children}

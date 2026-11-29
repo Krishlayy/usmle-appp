@@ -61,7 +61,7 @@ export function TestSecurityOverlay({
         <div className="fixed inset-0 bg-black/80 z-[10000] flex items-center justify-center p-4">
           <div className="bg-white rounded-lg p-8 max-w-md w-full shadow-2xl text-center border-t-8 border-red-600">
             <h2 className="text-2xl font-bold text-red-600 mb-2">Security Violation Detected</h2>
-            <div className="inline-block bg-red-100 text-red-800 px-4 py-1 rounded-full font-bold mb-4 tracking-wide">
+            <div className="inline-block bg-red-100 text-red-800 px-4 py-1 rounded-md font-bold mb-4 tracking-wide">
               WARNING {violationCount} OF 2
             </div>
             <p className="text-slate-700 mb-6 font-medium">

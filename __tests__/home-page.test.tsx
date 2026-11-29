@@ -17,10 +17,10 @@ describe("HomePage", () => {
     render(<HomePage />)
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /exam-day precision/i })
+      screen.getByRole("heading", { level: 1, name: /clinical reasoning, practised/i })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("link", { name: /explore question banks/i })
+      screen.getByRole("link", { name: /browse question banks/i })
     ).toBeInTheDocument()
   })
 })

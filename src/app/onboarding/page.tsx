@@ -43,7 +43,7 @@ export default async function OnboardingPage() {
 
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl px-4">
         <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs uppercase tracking-wider text-teal-800 font-semibold mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs uppercase tracking-wider text-teal-800 font-semibold mb-3">
             USMLE&reg; Candidate Onboarding
           </span>
           <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl">

@@ -120,7 +120,7 @@ export default function CreateTestPage() {
         <Reveal>
           <div className="border-b border-slate-200 pb-8">
             <div className="flex items-center gap-2 mb-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs uppercase tracking-wider text-teal-800 font-semibold">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs uppercase tracking-wider text-teal-800 font-semibold">
                 <Sparkles className="h-3 w-3 text-teal-600" /> Exam Session Builder
               </span>
               <span className="font-mono text-xs text-slate-400">USMLE Step 1 & 2 CK</span>

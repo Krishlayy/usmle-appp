@@ -115,7 +115,7 @@ export function FullScreenVideoModal({ isOpen, onClose }: FullScreenVideoModalPr
       </div>
 
       {/* Bottom Floating Keyboard Hint */}
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-full border border-slate-200 shadow-xs text-slate-500 text-xs font-medium z-[1000000] pointer-events-none">
+      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-white/90 backdrop-blur-md px-4 py-1.5 rounded-md border border-slate-200 shadow-xs text-slate-500 text-xs font-medium z-[1000000] pointer-events-none">
         Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px]">Space</kbd> to Pause/Play • <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-700 font-mono text-[11px]">Esc</kbd> to Exit
       </div>
     </div>,

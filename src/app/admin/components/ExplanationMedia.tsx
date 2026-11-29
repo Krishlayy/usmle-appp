@@ -288,7 +288,7 @@ export default function ExplanationMedia({ media, onChange }: ExplanationMediaPr
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-6">
       <h4 className="text-sm font-semibold text-slate-700 mb-4 flex items-center gap-2">
         {title}
-        <span className="text-xs font-normal text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">
+        <span className="text-xs font-normal text-slate-500 bg-slate-200 px-2 py-0.5 rounded-md">
           {items.length}
         </span>
       </h4>
