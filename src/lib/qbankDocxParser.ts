@@ -265,44 +265,97 @@ export async function parseQbankDocx(
       explNodes.forEach((node) => {
         const text = node.text().trim();
 
-        // Medical Tables Styling (clean, standard, non-code)
-        if (node.is('table')) {
-          node.addClass(
-            'qbank-table border-collapse w-full my-6 border border-slate-300 text-xs shadow-xs rounded overflow-hidden select-text'
-          );
-          node.find('th, td').addClass('border border-slate-300 p-2.5 text-left leading-normal select-text');
-          node.find('thead th').addClass('bg-slate-100 font-bold text-slate-900 border-b-2 border-slate-300');
+        // 1. Concept explanation section header
+        if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^concept explanation/i.test(text)) {
+          const cleanHtml = cheerio.load(`
+            <div class="my-5 flex items-center gap-2 pb-2.5 border-b border-teal-200/80 text-teal-900 select-text">
+              <span class="inline-block h-2 w-2 rounded-full bg-teal-600"></span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">Clinical &amp; Pathophysiological Mechanism</span>
+            </div>
+          `)('div');
+          $expl('div').append(cleanHtml);
+          return;
         }
 
-        // Side-by-side Comparative Histology Images
+        // 2. Option breakdown section header
+        if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^why each option is right or wrong/i.test(text)) {
+          const cleanHtml = cheerio.load(`
+            <div class="mt-8 mb-4 pt-5 border-t-2 border-slate-200/80 flex items-center gap-2 text-slate-900 select-text">
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">🎯 Option-by-Option Clinical Rationale</span>
+            </div>
+          `)('div');
+          $expl('div').append(cleanHtml);
+          return;
+        }
+
+        // 3. References section header
+        if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^references:/i.test(text)) {
+          const cleanHtml = cheerio.load(`
+            <div class="mt-8 pt-4 border-t border-slate-200 text-slate-500 font-mono text-[11px] uppercase tracking-wider font-semibold select-text">
+              📚 References &amp; Clinical Literature
+            </div>
+          `)('div');
+          $expl('div').append(cleanHtml);
+          return;
+        }
+
+        // 4. Medical Tables Styling
+        if (node.is('table')) {
+          node.addClass(
+            'qbank-table border-collapse w-full my-6 border border-slate-300 text-xs shadow-xs rounded-xl overflow-hidden select-text'
+          );
+          node.find('th, td').addClass('border border-slate-200 p-2.5 text-left leading-normal select-text');
+          node.find('thead th').addClass('bg-slate-100 font-bold text-slate-900 border-b-2 border-slate-300');
+          node.find('tbody tr:nth-child(even)').addClass('bg-slate-50/50');
+        }
+
+        // 5. Side-by-side Comparative Images
         const innerImgs = node.find('img');
         if (innerImgs.length >= 2) {
           node.addClass('flex flex-wrap items-center justify-center gap-4 my-4');
           innerImgs.each((_: any, img: any) => {
             $expl(img).addClass(
-              'max-w-[calc(50%-0.5rem)] min-w-[260px] flex-1 h-auto rounded border border-slate-200 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
+              'max-w-[calc(50%-0.5rem)] min-w-[260px] flex-1 h-auto rounded-xl border border-slate-200 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
             );
           });
         } else if (innerImgs.length === 1) {
           innerImgs.addClass(
-            'max-w-full h-auto rounded border border-slate-200 my-4 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
+            'max-w-full h-auto rounded-xl border border-slate-200 my-4 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
           );
         }
 
         if (node.is('img')) {
           node.addClass(
-            'max-w-full h-auto rounded border border-slate-200 my-4 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
+            'max-w-full h-auto rounded-xl border border-slate-200 my-4 shadow-xs cursor-pointer hover:opacity-95 transition-opacity'
           );
         }
 
-        // Figure captions
-        if (node.is('p') && /figure\s*\d+\.\d+:/i.test(text)) {
-          node.addClass('text-xs text-slate-500 italic mt-1 mb-6 text-center leading-relaxed select-text');
+        // 6. Figure captions (Figure 1: ..., Fig. 1: ..., etc.)
+        if (node.is('p') && /^(?:figure|fig\.)\s*\d+/i.test(text)) {
+          node.addClass(
+            'text-xs text-slate-500 italic mt-2 mb-6 text-center leading-relaxed select-text bg-slate-50/80 py-2 px-3 rounded-lg border border-slate-200/70 max-w-xl mx-auto block'
+          );
         }
 
-        // Option rationales paragraphs (A. ..., B. ...)
-        if (node.is('p') && /^[A-E]\.\s+/i.test(text)) {
-          node.addClass('mb-3 text-sm leading-relaxed p-2.5 rounded border border-slate-100 bg-slate-50/50 select-text');
+        // 7. Option rationales paragraphs (A. ..., B. ...)
+        const optMatch = text.match(/^([A-E])\.\s+/);
+        if (node.is('p') && optMatch) {
+          const letter = optMatch[1];
+          const isCorrectOpt = letter === correctAnswer;
+          node.addClass(
+            `mb-3 text-xs sm:text-sm leading-relaxed p-3.5 rounded-xl border select-text transition-colors ${
+              isCorrectOpt
+                ? 'border-emerald-300 bg-emerald-50/40 text-emerald-950 font-medium'
+                : 'border-slate-200 bg-slate-50/70 text-slate-700'
+            }`
+          );
+        }
+
+        // 8. Mnemonics callout blocks
+        if (node.is('p') && /^mnemonic:\s*/i.test(text)) {
+          node.addClass(
+            'p-3 rounded-lg border border-teal-200 bg-teal-50/60 text-teal-950 font-medium text-xs my-3 select-text'
+          );
         }
 
         $expl('div').append(node.clone());

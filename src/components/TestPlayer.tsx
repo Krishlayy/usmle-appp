@@ -1822,21 +1822,50 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                   ref={questionContentRef}
                   style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.7 }}
                   className="vignette-text select-text text-slate-900"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHTML(currentQ.highlightedQuestionText || currentQ.question.questionText) }}
+                  dangerouslySetInnerHTML={{ 
+                    __html: sanitizeHTML(
+                      hasExhibits
+                        ? (currentQ.highlightedQuestionText || currentQ.question.questionText).replace(/<img[^>]*>/gi, '')
+                        : (currentQ.highlightedQuestionText || currentQ.question.questionText)
+                    ) 
+                  }}
                 />
 
                 {hasExhibits && (
-                  <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     {currentQ.question.media!.map(m => (
                       <button
                         key={m.id}
                         type="button"
                         onClick={() => setZoomImage(m.url)}
                         aria-label={`Expand exhibit${m.caption ? `: ${m.caption}` : ''}`}
-                        className="group/ex cursor-zoom-in overflow-hidden rounded-md border border-slate-200 bg-black/40 text-left transition-colors hover:border-slate-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                        className="group/ex cursor-zoom-in overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition-all hover:border-teal-500 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                       >
-                        <img src={m.url} alt={m.caption || 'Clinical exhibit'} loading="eager" className="h-44 w-full object-contain p-2" />
-                        {m.caption && <span className="block border-t border-slate-200 px-3 py-2 text-xs text-slate-600">{m.caption}</span>}
+                        <div className="h-48 w-full bg-slate-50 flex items-center justify-center p-2 overflow-hidden border-b border-slate-100">
+                          <img 
+                            src={m.url} 
+                            alt={m.caption || 'Clinical exhibit'} 
+                            loading="eager" 
+                            className="max-h-full max-w-full object-contain transition-transform group-hover/ex:scale-[1.02]"
+                            onError={(e) => {
+                              const target = e.currentTarget;
+                              target.style.display = 'none';
+                              const parent = target.parentElement;
+                              if (parent && !parent.querySelector('.exhibit-fallback-badge')) {
+                                const badge = document.createElement('div');
+                                badge.className = 'exhibit-fallback-badge flex flex-col items-center justify-center gap-1.5 text-center p-4 text-slate-500';
+                                badge.innerHTML = '<span class="font-mono text-xs font-bold text-slate-700 uppercase tracking-wider">🔬 Clinical Exhibit</span><span class="text-[11px] text-slate-400">Click to expand high-resolution view</span>';
+                                parent.appendChild(badge);
+                              }
+                            }}
+                          />
+                        </div>
+                        {m.caption && (
+                          <div className="flex items-center justify-between px-3.5 py-2.5 bg-white">
+                            <span className="font-mono text-[11px] font-bold text-teal-900 tracking-wide">{m.caption}</span>
+                            <span className="text-[10px] text-slate-400 font-medium">Click to expand 🔍</span>
+                          </div>
+                        )}
                       </button>
                     ))}
                   </div>
