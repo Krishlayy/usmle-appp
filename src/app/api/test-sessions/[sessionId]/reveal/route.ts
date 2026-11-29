@@ -43,7 +43,14 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       where: { id: questionProgressId, testSessionId: params.sessionId, userId: session.user.id },
       select: {
         question: {
-          select: { correctAnswer: true, options: true, explanation: true, videoUrl: true },
+          select: {
+            correctAnswer: true,
+            options: true,
+            explanation: true,
+            videoUrl: true,
+            videoMnemonicTitle: true,
+            videoMnemonicExplanation: true,
+          },
         },
       },
     });
@@ -69,6 +76,8 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       isCorrect,
       explanation: question.explanation,
       videoUrl: question.videoUrl || null,
+      videoMnemonicTitle: question.videoMnemonicTitle || null,
+      videoMnemonicExplanation: question.videoMnemonicExplanation || null,
       options: parseOptions(question.options).map(o => ({
         id: o.id,
         isCorrect: o.id === question.correctAnswer || Boolean(o.isCorrect),

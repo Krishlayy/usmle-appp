@@ -115,34 +115,35 @@ model QBank {
 }
 
 model Question {
-  id                String    @id @default(cuid())
-  qid               String    @unique
-  qbankId           String
-  qbank             QBank     @relation(fields: [qbankId], references: [id])
-  questionText      String
-  options           Json      // [{id, text}]
-  correctAnswer     String
-  acceptableAnswers String[]  @default([])
-  tags              String[]  @default([])
-  explanation       String
-  difficulty        String    // easy | medium | hard
-  subtopic          String?   // e.g. "Arrhythmias"
-  imageUrl          String?
-  videoUrl          String?
-  videoPosition     String    @default("TOP") // TOP | BOTTOM
-  youtubeId         String?   // Deprecated in favor of videoUrl
-  explanationImages QuestionImage[]
-  media             QuestionMedia[]
-  status            String    @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
-  createdAt         DateTime  @default(now())
-  progress          UserProgress[]
-  flashcards        Flashcard[]
-  issues            QuestionIssue[]
-  highlights        Highlight[]
+  id                       String    @id @default(cuid())
+  qid                      String    @unique
+  qbankId                  String
+  qbank                    QBank     @relation(fields: [qbankId], references: [id])
+  questionText             String
+  options                  Json      // [{id, text}]
+  correctAnswer            String
+  acceptableAnswers        String[]  @default([])
+  tags                     String[]  @default([])
+  explanation              String
+  difficulty               String    // easy | medium | hard
+  subtopic                 String?   // e.g. "Arrhythmias"
+  imageUrl                 String?
+  videoUrl                 String?
+  videoMnemonicTitle       String?
+  videoMnemonicExplanation String?
+  videoPosition            String    @default("TOP") // TOP | BOTTOM
+  youtubeId                String?   // Deprecated in favor of videoUrl
+  explanationImages        QuestionImage[]
+  media                    QuestionMedia[]
+  status                   String    @default("PUBLISHED") // DRAFT | PUBLISHED | ARCHIVED
+  createdAt                DateTime  @default(now())
+  progress                 UserProgress[]
+  flashcards               Flashcard[]
+  issues                   QuestionIssue[]
+  highlights               Highlight[]
 
   @@index([qbankId])
   @@index([qbankId, subtopic])
-  @@index([status])
 }
 
 model QuestionIssue {
