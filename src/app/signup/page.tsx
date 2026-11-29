@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { safeRedirect } from '@/lib/safeRedirect';
 import { Button } from '@/components/ui/Button';
 import {
   AuthShell,
@@ -38,7 +39,9 @@ export default function SignupPage() {
         throw new Error(data.message || 'Something went wrong');
       }
 
-      router.push('/login?registered=true');
+      const params = new URLSearchParams(window.location.search);
+      const next = safeRedirect(params.get('redirect') ?? params.get('callbackUrl'), '');
+      router.push(`/login?registered=true${next ? `&callbackUrl=${encodeURIComponent(next)}` : ''}`);
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message);
@@ -54,7 +57,7 @@ export default function SignupPage() {
     <AuthShell
       eyebrow="Sign up"
       title="Create an account"
-      subtitle="Join thousands of medical students today."
+      subtitle="Board-style practice with distractor rationales and video mnemonics."
       footer={
         <>
           Already have an account?{' '}

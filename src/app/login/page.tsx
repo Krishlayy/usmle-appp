@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { safeRedirect } from '@/lib/safeRedirect';
 import { Button } from '@/components/ui/Button';
 import {
   AuthShell,
@@ -24,6 +25,7 @@ const DEMO_ACCOUNTS = [
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const next = safeRedirect(searchParams.get('callbackUrl') ?? searchParams.get('redirect'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -57,7 +59,7 @@ function LoginForm() {
       setError('Invalid email or password');
       setLoading(false);
     } else {
-      router.push('/dashboard');
+      router.push(next);
       router.refresh();
     }
   };
@@ -134,7 +136,7 @@ function LoginForm() {
       <Button
         type="button"
         variant="secondary"
-        onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
+        onClick={() => signIn('google', { callbackUrl: next })}
         className="h-11 w-full gap-3 text-sm text-slate-900"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden>

@@ -35,7 +35,8 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     }
 
     if (testSession.status === 'completed') {
-      return new NextResponse('Session already completed', { status: 400 });
+      // A trailing autosave can land after the block is submitted; the graded result is final, so ignore it.
+      return NextResponse.json({ success: true, ignored: true });
     }
 
     // The progress row must belong to THIS session and user (prevents writing to other rows).

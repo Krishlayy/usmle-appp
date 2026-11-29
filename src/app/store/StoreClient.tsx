@@ -44,9 +44,9 @@ export default function StoreClient({ initialQBanks }: StoreClientProps) {
       <VideoBackdrop />
       <div className="mx-auto max-w-6xl px-5 py-16 md:px-10 md:py-24">
         <Reveal>
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Modular USMLE preparation</p>
-          <h1 className="max-w-3xl font-serif text-4xl font-medium leading-[1.1] tracking-tight text-slate-900 md:text-6xl">
-            Targeted System <span className="text-teal-700">Q-Banks</span>
+          <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">Modular USMLE preparation</p>
+          <h1 className="max-w-3xl font-serif text-4xl font-medium leading-[1.1] tracking-tight text-teal-900 md:text-6xl">
+            Targeted system <span className="text-gold-600">Q-Banks</span>
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">
             Eliminate bloated subscriptions. Purchase only the specific systems or rotation modules you need with lifetime access, high-yield distractor analysis, and embedded video mnemonics.
@@ -63,10 +63,10 @@ export default function StoreClient({ initialQBanks }: StoreClientProps) {
                 type="button"
                 onClick={() => setSelectedCategory(category.id)}
                 aria-pressed={isActive}
-                className={`rounded-md border px-4 py-2 text-xs font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300 ${
+                className={`cursor-pointer rounded-full border px-5 py-2 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 ${
                   isActive
-                    ? 'border-slate-300 bg-teal-700 text-white'
-                    : 'border-slate-200 text-slate-700 hover:border-slate-300 hover:text-slate-900'
+                    ? 'border-teal-900 bg-teal-900 text-white'
+                    : 'border-slate-300 bg-white text-slate-700 hover:border-teal-700 hover:text-teal-900'
                 }`}
               >
                 {category.label}
@@ -84,7 +84,7 @@ export default function StoreClient({ initialQBanks }: StoreClientProps) {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className="rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              className="rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
             >
               Show All Modules
             </button>
@@ -95,13 +95,13 @@ export default function StoreClient({ initialQBanks }: StoreClientProps) {
               const priceFormatted = (qbank.price / 100).toFixed(2);
               return (
                 <Reveal key={qbank.id} delay={Math.min(i, 5) * 0.05}>
-                  <article className="flex h-full flex-col justify-between rounded-lg border border-slate-200 bg-white shadow-sm p-6 transition-colors hover:border-slate-300">
+                  <article className="flex h-full flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,31,61,0.04)] transition-all duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-[0_24px_50px_-24px_rgba(15,31,61,0.35)]">
                     <div>
                       <div className="flex items-center justify-between gap-3">
-                        <span className="font-mono text-[11px] uppercase tracking-wider text-teal-700">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.2em] text-gold-600">
                           {qbank.specialtyTag}
                         </span>
-                        <span className="font-mono text-[11px] uppercase tracking-wider tabular-nums text-slate-500">
+                        <span className="text-[11px] tabular-nums text-slate-500">
                           {qbank.totalQuestions || 50} Questions
                         </span>
                       </div>
@@ -128,13 +128,13 @@ export default function StoreClient({ initialQBanks }: StoreClientProps) {
 
                     <div className="flex items-center justify-between border-t border-slate-200 pt-4">
                       <div>
-                        <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">Lifetime Access</div>
-                        <div className="font-mono text-2xl tabular-nums text-slate-900">${priceFormatted}</div>
+                        <div className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-500">Lifetime access</div>
+                        <div className="font-serif text-3xl font-medium tabular-nums text-teal-900">${priceFormatted}</div>
                       </div>
 
                       <Link
                         href={`/qbanks/${qbank.slug}`}
-                        className="inline-flex items-center gap-1.5 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-teal-900 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
                       >
                         <span>View &amp; Unlock</span>
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden />

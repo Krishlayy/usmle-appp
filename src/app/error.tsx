@@ -2,7 +2,6 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { VideoBackdrop } from '@/components/ui/VideoBackdrop';
 
 export default function GlobalError({
   error,
@@ -12,34 +11,32 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service like Sentry
+    // Sentry's Next.js integration captures this automatically; keep a console trace for local debugging.
     console.error('Global Error Boundary Caught:', error);
   }, [error]);
 
   return (
-    <div className="relative flex min-h-[calc(100vh-56px)] flex-1 items-center justify-center px-5 py-16 text-slate-900">
-      <VideoBackdrop />
-      <div className="w-full max-w-md rounded-lg border border-slate-200 bg-white shadow-sm p-8 sm:p-10">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Error</p>
-        <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900">Something went wrong</h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">
-          We&apos;ve encountered an unexpected error. Our team has been notified.
-        </p>
-        <div className="mt-8 flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="rounded-md bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-          >
-            Try again
-          </button>
-          <Link
-            href="/"
-            className="rounded-md border border-slate-200 px-4 py-2.5 text-center text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
-          >
-            Return Home
-          </Link>
-        </div>
+    <div className="flex min-h-[calc(100vh-4rem)] flex-1 flex-col items-center justify-center px-5 py-20 text-center">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">Something went wrong</p>
+      <h1 className="mt-4 font-serif text-3xl font-medium text-teal-900 md:text-4xl">We hit an unexpected error</h1>
+      <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-slate-600">
+        Your progress is saved. Try again, or head back to the dashboard.
+      </p>
+      {error.digest && <p className="mt-3 text-xs text-slate-400">Reference: {error.digest}</p>}
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          onClick={() => reset()}
+          className="cursor-pointer rounded-full bg-teal-900 px-6 py-3 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800"
+        >
+          Try again
+        </button>
+        <Link
+          href="/dashboard"
+          className="rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-teal-900 transition-colors hover:border-teal-700"
+        >
+          Go to dashboard
+        </Link>
       </div>
     </div>
   );

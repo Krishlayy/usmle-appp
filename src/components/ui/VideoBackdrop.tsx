@@ -8,9 +8,9 @@ import { AutoPlayVideo } from './AutoPlayVideo';
 export function VideoBackdrop({ src }: { src?: string }) {
   if (!src || src === '/videos/hero-simulator.mp4') {
     return (
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-white">
-        <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50/50 via-white to-white" />
-        <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(#e2e8f0_1px,transparent_1px)] [background-size:32px_32px] opacity-40" />
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-slate-50">
+        <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_60%_50%_at_50%_-10%,rgba(52,80,138,0.12),transparent_70%)]" />
+        <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_40%_30%_at_100%_100%,rgba(204,168,83,0.10),transparent_70%)]" />
       </div>
     );
   }

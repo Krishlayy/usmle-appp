@@ -139,9 +139,6 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
   const markedQuestions = questions.filter(q => q.isFlagged);
 
   const scorePercentage = totalQuestions > 0 ? Math.round((correctQuestions.length / totalQuestions) * 100) : 0;
-  
-  // Percentile estimate (Standard board curve mapping)
-  const percentile = Math.min(99, Math.max(1, Math.round(scorePercentage * 0.98 + (scorePercentage > 75 ? 5 : -2))));
 
   const totalTimeTakenSec = questions.reduce((sum, q) => sum + (q.timeTakenSec || 0), 0);
   const totalMinutes = Math.floor(totalTimeTakenSec / 60);
@@ -173,7 +170,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
 
   const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600';
   const metrics = [
-    { label: 'Percentile', value: `${percentile}th`, Icon: TrendingUp },
+    { label: 'Answered', value: `${answeredQuestions.length} / ${totalQuestions}`, Icon: TrendingUp },
     { label: 'Time Elapsed', value: `${totalMinutes}m ${remainingSeconds}s`, Icon: Clock },
     { label: 'Avg Pace', value: `${avgSecondsPerQ}s / Q`, Icon: Target },
   ];
@@ -191,10 +188,10 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
   ];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 selection:bg-teal-50 selection:text-slate-900">
-      
+    <div className="min-h-screen bg-slate-50 text-slate-900 selection:bg-gold-200 selection:text-slate-900">
+
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-100 px-5 py-3.5 backdrop-blur-xl md:px-10">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/90 px-5 py-3.5 backdrop-blur-xl md:px-10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
           <Link 
             href={isMock ? "/" : `/dashboard/${qbankSlug}`}
@@ -207,7 +204,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
           <div className="flex items-center gap-2">
             <Link 
               href={reviewUrl}
-              className={`inline-flex items-center gap-2 rounded-md border border-slate-200 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:text-slate-900 ${focusRing}`}
+              className={`inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-teal-900 transition-colors hover:border-slate-300 hover:text-slate-900 ${focusRing}`}
             >
               <RotateCcw className="h-4 w-4" aria-hidden />
               <span>Review Entire Block</span>
@@ -215,7 +212,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
 
             <Link 
               href={newBlockUrl}
-              className={`inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 ${focusRing} focus-visible:outline-offset-2`}
+              className={`inline-flex items-center gap-2 rounded-full bg-teal-900 px-5 py-2 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 ${focusRing} focus-visible:outline-offset-2`}
             >
               <Plus className="h-4 w-4" aria-hidden />
               <span>Start New Block</span>
@@ -228,16 +225,18 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
       <div className="mx-auto max-w-6xl px-5 py-12 pb-28 md:px-10">
         
         {/* Hero Performance Banner */}
-        <section className="mb-10 rounded-lg border border-slate-200 bg-white shadow-sm p-6 sm:p-10">
+        <section className="relative isolate mb-10 overflow-hidden rounded-3xl bg-teal-950 p-6 text-white shadow-[0_30px_70px_-30px_rgba(9,20,40,0.7)] sm:p-10">
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_100%_at_0%_0%,rgba(52,80,138,0.55),transparent_70%)]" />
           <div className="flex flex-col items-center justify-between gap-8 md:flex-row md:gap-12">
             <div className="flex items-center gap-6">
               <div className="relative flex h-32 w-32 shrink-0 items-center justify-center">
                 <svg viewBox="0 0 144 144" className="h-32 w-32 -rotate-90" aria-hidden>
-                  <circle cx="72" cy="72" r={radius} stroke="rgba(255,255,255,0.1)" strokeWidth="2" fill="transparent" />
-                  <circle 
-                    cx="72" cy="72" r={radius} 
-                    stroke="#5eead4" 
-                    strokeWidth="2" 
+                  <circle cx="72" cy="72" r={radius} stroke="rgba(255,255,255,0.12)" strokeWidth="5" fill="transparent" />
+                  <circle
+                    cx="72" cy="72" r={radius}
+                    stroke="#cca853"
+                    strokeWidth="5"
+                    strokeLinecap="round"
                     fill="transparent" 
                     strokeDasharray={circumference} 
                     strokeDashoffset={strokeDashoffset} 
@@ -245,30 +244,30 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
                   />
                 </svg>
                 <div className="absolute flex flex-col items-center justify-center">
-                  <span className="font-mono text-3xl font-medium tabular-nums text-slate-900">{scorePercentage}%</span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Score</span>
+                  <span className="font-serif text-4xl font-medium tabular-nums text-white">{scorePercentage}%</span>
+                  <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-300">Score</span>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Block completed</p>
-                <h1 className="mb-2 font-serif text-3xl font-medium tracking-tight text-slate-900">
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-gold-300">Block completed</p>
+                <h1 className="mb-2 font-serif text-3xl font-medium tracking-tight !text-white">
                   Examination Performance
                 </h1>
-                <p className="text-sm text-slate-600">
-                  Total Score: <strong className="font-mono font-medium tabular-nums text-slate-900">{correctQuestions.length} / {totalQuestions}</strong> correct ({scorePercentage}%)
+                <p className="text-sm text-slate-300">
+                  <strong className="font-semibold tabular-nums text-white">{correctQuestions.length} / {totalQuestions}</strong> correct
                 </p>
               </div>
             </div>
 
-            <dl className="grid w-full grid-cols-2 gap-px bg-slate-100 sm:grid-cols-3 md:w-auto">
+            <dl className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-3 md:w-auto">
               {metrics.map(({ label, value, Icon }, i) => (
-                <div key={label} className={`bg-white p-4 text-center ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
-                  <dt className="mb-1 flex items-center justify-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
-                    <Icon className="h-3.5 w-3.5 text-teal-700" aria-hidden />
+                <div key={label} className={`bg-teal-950 p-5 text-center ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
+                  <dt className="mb-1.5 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                    <Icon className="h-3.5 w-3.5 text-gold-300" aria-hidden />
                     <span>{label}</span>
                   </dt>
-                  <dd className="font-mono text-2xl font-medium tabular-nums text-slate-900">{value}</dd>
+                  <dd className="font-serif text-2xl font-medium tabular-nums text-white">{value}</dd>
                 </div>
               ))}
             </dl>

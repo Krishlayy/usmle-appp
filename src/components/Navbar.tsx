@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
@@ -13,20 +13,53 @@ import {
   BarChart3,
   HelpCircle,
   User,
-  SlidersHorizontal,
+  Menu,
+  X,
 } from 'lucide-react';
 import { ProfileModal } from './ProfileModal';
 import { SupportModal } from './SupportModal';
-import { ResultsModal } from './ResultsModal';
+import { ResultsModal, type UserOverview } from './ResultsModal';
 
 export default function Navbar() {
   const { data: session, status } = useSession();
   const pathname = usePathname();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [isResultsModalOpen, setIsResultsModalOpen] = useState(false);
+  const [overview, setOverview] = useState<UserOverview | null>(null);
+  const [overviewLoading, setOverviewLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const loadOverview = useCallback(async () => {
+    setOverviewLoading(true);
+    try {
+      const res = await fetch('/api/user/overview', { cache: 'no-store' });
+      if (res.ok) setOverview((await res.json()) as UserOverview);
+    } catch {
+      /* leave previous value; modal shows empty state */
+    } finally {
+      setOverviewLoading(false);
+    }
+  }, []);
+
+  const openAnalytics = () => {
+    setProfileOpen(false);
+    setMobileOpen(false);
+    if (!session) {
+      window.location.href = '/login?callbackUrl=/dashboard';
+      return;
+    }
+    setIsResultsModalOpen(true);
+    void loadOverview();
+  };
+
+  const openProfile = () => {
+    setProfileOpen(false);
+    setIsProfileModalOpen(true);
+    void loadOverview();
+  };
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -39,83 +72,62 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Close the mobile drawer whenever the route changes
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
   if (pathname === '/simulator') return null;
 
   const isAdmin = session?.user?.role === 'SUPERADMIN' || session?.user?.role === 'ADMIN';
-  const shell = 'bg-white/95 border-slate-200/80 text-slate-900';
+  const isSuper = session?.user?.role === 'SUPERADMIN';
   const navTabClass = (isActive: boolean) =>
-    `inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md transition-all cursor-pointer ${
+    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13px] font-medium transition-colors cursor-pointer after:absolute after:inset-x-3.5 after:-bottom-[15px] after:h-px after:transition-opacity ${
       isActive
-        ? 'bg-teal-50 text-teal-800 font-semibold shadow-2xs'
-        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
+        ? 'text-teal-900 after:bg-gold-500 after:opacity-100'
+        : 'text-slate-600 hover:text-teal-900 after:bg-gold-500 after:opacity-0 hover:after:opacity-60'
     }`;
+  const mobileItem =
+    'flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100';
 
   return (
     <>
-      <header className={`sticky top-0 z-40 w-full border-b backdrop-blur-xl ${shell}`}>
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-5 md:px-10">
-          {/* Enterprise Brand Logo */}
-          <Link href={session ? '/dashboard' : '/'} className="flex items-center gap-3 select-none group">
-            <div className="relative grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-teal-700 to-teal-900 text-white shadow-xs border border-teal-600/30 transition-transform duration-300 group-hover:scale-105">
-              <span className="font-mono text-sm font-bold tracking-tight text-white drop-shadow-xs">M</span>
-              <span className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-white" />
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5">
-                <span className="font-serif text-[17px] font-semibold tracking-tight text-slate-950 leading-none">
-                  MicroQBank
-                </span>
-                <span className="rounded-[4px] border border-teal-200 bg-teal-50 px-1 py-0.2 font-mono text-[8.5px] font-bold uppercase tracking-wider text-teal-800">
-                  Step 1
-                </span>
-              </div>
-              <span className="mt-0.5 font-mono text-[9px] uppercase tracking-widest text-slate-400 font-medium">
-                Clinical Board Suite
+      <header className="sticky top-0 z-40 w-full border-b border-slate-200/80 bg-slate-50/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-10">
+          <Link href={session ? '/dashboard' : '/'} className="group flex items-center gap-3 select-none">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-teal-900 font-serif text-[17px] font-semibold text-gold-300 ring-1 ring-gold-400/40 transition-transform duration-300 group-hover:scale-105">
+              M
+            </span>
+            <span className="hidden flex-col leading-none min-[420px]:flex">
+              <span className="font-serif text-[19px] font-semibold tracking-tight text-teal-900">MicroQBank</span>
+              <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-[0.24em] text-gold-600">
+                USMLE Step 1
               </span>
-            </div>
+            </span>
           </Link>
 
-          {/* Navigation Tabs */}
-          <nav className="hidden md:flex items-center gap-1.5 text-sm">
-            <Link
-              href={session ? '/dashboard' : '/#qbanks'}
-              className={navTabClass(pathname === '/dashboard')}
-            >
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+            <Link href={session ? '/dashboard' : '/#qbanks'} className={navTabClass(pathname === '/dashboard')}>
               <LayoutDashboard className="h-3.5 w-3.5 opacity-70" />
-              <span>Your QBanks</span>
+              Your QBanks
             </Link>
-
-            <Link
-              href="/#qbanks"
-              className={navTabClass(pathname === '/' && typeof window !== 'undefined' && window.location.hash === '#qbanks')}
-            >
+            <Link href="/store" className={navTabClass(pathname === '/store')}>
               <Layers className="h-3.5 w-3.5 opacity-70" />
-              <span>All Question Banks</span>
+              All Question Banks
             </Link>
-
-            <button
-              type="button"
-              onClick={() => setIsResultsModalOpen(true)}
-              className={navTabClass(false)}
-            >
+            <button type="button" onClick={openAnalytics} className={navTabClass(false)}>
               <BarChart3 className="h-3.5 w-3.5 opacity-70" />
-              <span>Results & Time</span>
+              Results &amp; Time
             </button>
-
-            <button
-              type="button"
-              onClick={() => setIsSupportModalOpen(true)}
-              className={navTabClass(false)}
-            >
+            <button type="button" onClick={() => setIsSupportModalOpen(true)} className={navTabClass(false)}>
               <HelpCircle className="h-3.5 w-3.5 opacity-70" />
-              <span>Support</span>
+              Support
             </button>
           </nav>
 
-          {/* Right Action Profile / Auth */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             {status === 'loading' ? (
-              <div className="h-7 w-20 animate-pulse rounded-md bg-slate-100" />
+              <div className="h-9 w-24 animate-pulse rounded-full bg-slate-100" />
             ) : session ? (
               <div className="relative" ref={dropdownRef}>
                 <button
@@ -123,56 +135,38 @@ export default function Navbar() {
                   onClick={() => setProfileOpen(!profileOpen)}
                   aria-haspopup="menu"
                   aria-expanded={profileOpen}
-                  className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pl-2 text-slate-700 shadow-2xs transition-all hover:border-slate-300 hover:shadow-xs focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                  className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 bg-white p-1 pl-3.5 text-slate-700 shadow-2xs transition-all hover:border-gold-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
                 >
-                  <span className="text-xs font-medium text-slate-700 pr-1">
+                  <span className="hidden pr-0.5 text-[13px] font-medium sm:inline">
                     {session.user?.name?.split(' ')[0] || 'Profile'}
                   </span>
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-bold">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-teal-900 text-xs font-semibold text-gold-300">
                     {session.user?.name?.[0]?.toUpperCase() || session.user?.email?.[0]?.toUpperCase() || 'U'}
                   </span>
-                  <ChevronDown className={`h-3 w-3 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`mr-1 h-3 w-3 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
                 </button>
 
                 {profileOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-xl py-1 animate-in fade-in zoom-in-95 duration-150"
+                    className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 text-slate-800 shadow-[0_24px_60px_-16px_rgba(9,20,40,0.35)] animate-in fade-in zoom-in-95 duration-150"
                   >
-                    <div className="border-b border-slate-100 px-4 py-3 bg-slate-50/70">
-                      <p className="font-semibold text-xs text-slate-900 truncate">{session.user?.name || 'Medical Student'}</p>
+                    <div className="border-b border-slate-100 bg-slate-50 px-4 py-3.5">
+                      <p className="truncate font-serif text-sm font-semibold text-teal-900">{session.user?.name || 'Medical Student'}</p>
                       <p className="truncate text-[11px] text-slate-500">{session.user?.email}</p>
                       {isAdmin && (
-                        <span className="mt-1.5 inline-block font-mono text-[9px] uppercase tracking-wider font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
-                          Super Admin
+                        <span className="mt-2 inline-block rounded-full border border-gold-300 bg-gold-50 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-gold-700">
+                          {isSuper ? 'Super Admin' : 'Admin'}
                         </span>
                       )}
                     </div>
 
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        setIsProfileModalOpen(true);
-                      }}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer text-slate-700"
-                    >
-                      <User className="h-4 w-4 text-teal-600" /> My Profile & Details
+                    <button type="button" role="menuitem" onClick={openProfile} className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                      <User className="h-4 w-4 text-teal-700" /> My profile
                     </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      onClick={() => {
-                        setProfileOpen(false);
-                        setIsResultsModalOpen(true);
-                      }}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer text-slate-700"
-                    >
-                      <BarChart3 className="h-4 w-4 text-teal-600" /> Results & Analytics
+                    <button type="button" role="menuitem" onClick={openAnalytics} className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                      <BarChart3 className="h-4 w-4 text-teal-700" /> Results &amp; analytics
                     </button>
-
                     <button
                       type="button"
                       role="menuitem"
@@ -180,23 +174,18 @@ export default function Navbar() {
                         setProfileOpen(false);
                         setIsSupportModalOpen(true);
                       }}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-xs font-medium hover:bg-slate-50 transition-colors cursor-pointer text-slate-700"
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50"
                     >
-                      <HelpCircle className="h-4 w-4 text-teal-600" /> Help & Support
+                      <HelpCircle className="h-4 w-4 text-teal-700" /> Help &amp; support
                     </button>
 
                     {isAdmin && (
-                      <Link
-                        href="/admin"
-                        role="menuitem"
-                        onClick={() => setProfileOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-xs font-medium hover:bg-slate-50 transition-colors text-amber-700"
-                      >
-                        <ShieldAlert className="h-4 w-4" /> Admin Ingestor
+                      <Link href="/admin" role="menuitem" onClick={() => setProfileOpen(false)} className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-medium text-gold-700 transition-colors hover:bg-gold-50">
+                        <ShieldAlert className="h-4 w-4" /> Admin console
                       </Link>
                     )}
 
-                    <div className="border-t border-slate-100 my-1" />
+                    <div className="my-1 border-t border-slate-100" />
 
                     <button
                       type="button"
@@ -205,7 +194,7 @@ export default function Navbar() {
                         setProfileOpen(false);
                         signOut({ callbackUrl: '/' });
                       }}
-                      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left text-xs text-rose-600 hover:bg-rose-50 transition-colors"
+                      className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[13px] text-rose-700 transition-colors hover:bg-rose-50"
                     >
                       <LogOut className="h-3.5 w-3.5" /> Sign out
                     </button>
@@ -213,41 +202,65 @@ export default function Navbar() {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-2.5">
-                <Link
-                  href="/login"
-                  className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-900 transition-colors"
-                >
+              <div className="flex items-center gap-1.5">
+                <Link href="/login" className="whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:text-teal-900 sm:px-4">
                   Log in
                 </Link>
-                <Link
-                  href="/signup"
-                  className="rounded-lg bg-teal-700 px-4 py-1.5 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-teal-800"
-                >
+                <Link href="/signup" className="whitespace-nowrap rounded-full bg-teal-900 px-4 py-2 text-[13px] font-semibold text-white shadow-sm ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 sm:px-5">
                   Sign up
                 </Link>
               </div>
             )}
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((v) => !v)}
+              aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileOpen}
+              className="grid h-9 w-9 place-items-center rounded-full text-slate-700 hover:bg-slate-100 md:hidden"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {mobileOpen && (
+          <nav className="border-t border-slate-200 bg-slate-50 px-5 py-3 md:hidden" aria-label="Mobile">
+            <Link href={session ? '/dashboard' : '/#qbanks'} className={mobileItem}>
+              <LayoutDashboard className="h-4 w-4 text-teal-700" /> Your QBanks
+            </Link>
+            <Link href="/store" className={mobileItem}>
+              <Layers className="h-4 w-4 text-teal-700" /> All Question Banks
+            </Link>
+            <button type="button" onClick={openAnalytics} className={mobileItem}>
+              <BarChart3 className="h-4 w-4 text-teal-700" /> Results &amp; Time
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setIsSupportModalOpen(true);
+              }}
+              className={mobileItem}
+            >
+              <HelpCircle className="h-4 w-4 text-teal-700" /> Support
+            </button>
+          </nav>
+        )}
       </header>
 
-      {/* Global Modals */}
       <ProfileModal
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
-        accuracy={38}
-        answeredCount={13}
+        accuracy={overview?.accuracy ?? 0}
+        answeredCount={overview?.answered ?? 0}
       />
-      <SupportModal
-        isOpen={isSupportModalOpen}
-        onClose={() => setIsSupportModalOpen(false)}
-      />
+      <SupportModal isOpen={isSupportModalOpen} onClose={() => setIsSupportModalOpen(false)} />
       <ResultsModal
         isOpen={isResultsModalOpen}
         onClose={() => setIsResultsModalOpen(false)}
-        accuracy={38}
-        totalAnswered={13}
+        overview={overview}
+        loading={overviewLoading && !overview}
       />
     </>
   );

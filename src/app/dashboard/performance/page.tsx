@@ -1,170 +1,127 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { TrendingUp, Clock, Target, Play, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Clock, Target, Play, CheckCircle2, ArrowRight } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
-
-interface SystemMastery {
-  name: string;
-  answered: number;
-  correct: number;
-  accuracy: number;
-  peerAverage: number;
-}
-
-const PERFORMANCE_DATA = {
-  step1PassLikelihood: "96.4%",
-  confidenceInterval: "94.2% - 98.1%",
-  totalQuestionsAnswered: 184,
-  totalCorrect: 138,
-  overallAccuracy: "74.8%",
-  peerPercentile: 78,
-  averageSecondsPerQuestion: 68,
-  systems: [
-    { name: "Autoimmune Diseases (SLE, RA, Scleroderma)", answered: 50, correct: 41, accuracy: 82, peerAverage: 67 },
-    { name: "Immunodeficiency Disorders (SCID, Bruton, CVID)", answered: 45, correct: 35, accuracy: 77, peerAverage: 65 },
-    { name: "Biologics & Targeted Therapeutics (Rituximab, Infliximab)", answered: 35, correct: 27, accuracy: 77, peerAverage: 62 },
-    { name: "Approach to Histology & Biopsies", answered: 30, correct: 21, accuracy: 70, peerAverage: 59 },
-    { name: "Basic Pharmacology & PK/PD", answered: 24, correct: 16, accuracy: 66, peerAverage: 58 }
-  ] as SystemMastery[]
-};
+import { formatStudyTime, type UserOverview } from '@/components/ResultsModal';
 
 export default function PerformanceDashboardPage() {
-  const d = PERFORMANCE_DATA;
+  const [data, setData] = useState<UserOverview | null>(null);
+  const [failed, setFailed] = useState(false);
 
-  const kpis = [
-    { label: 'Step 1 Pass Index', value: d.step1PassLikelihood, sub: `95% Confidence: ${d.confidenceInterval}`, Icon: Target },
-    { label: 'Peer Percentile', value: `${d.peerPercentile}th`, sub: 'Above 78% of active candidates', Icon: TrendingUp },
-    { label: 'Cumulative Accuracy', value: d.overallAccuracy, sub: `${d.totalCorrect} / ${d.totalQuestionsAnswered} Questions Correct`, Icon: CheckCircle2 },
-    { label: 'Average Pace', value: `${d.averageSecondsPerQuestion}s`, sub: 'Target USMLE pace: 72s / question', Icon: Clock },
-  ];
+  useEffect(() => {
+    let live = true;
+    fetch('/api/user/overview', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((d: UserOverview) => live && setData(d))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const avgPace = data && data.answered ? Math.round(data.timeSec / data.answered) : null;
+  const kpis = data
+    ? [
+        { label: 'Cumulative accuracy', value: data.accuracy === null ? '—' : `${data.accuracy}%`, sub: 'Across all answered questions', Icon: CheckCircle2 },
+        { label: 'Questions answered', value: String(data.answered), sub: `Across ${data.banks.length} unlocked bank${data.banks.length === 1 ? '' : 's'}`, Icon: Target },
+        { label: 'Average pace', value: avgPace === null ? '—' : `${avgPace}s`, sub: 'Seconds per question', Icon: Clock },
+        { label: 'Study time', value: formatStudyTime(data.timeSec), sub: 'Time on questions', Icon: Clock },
+      ]
+    : [];
 
   return (
-    <div className="min-h-screen bg-white px-5 py-12 text-slate-900 md:px-10 md:py-16">
+    <div className="min-h-screen bg-slate-50 px-5 py-12 text-slate-900 md:px-10 md:py-16">
       <div className="mx-auto max-w-6xl space-y-12">
-
-        {/* Header */}
         <Reveal>
           <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">USMLE peer norming</p>
-              <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-tight text-slate-900 md:text-5xl">
-                Comparative Peer Analytics &amp; Score <span className="text-teal-700">Predictor</span>
+              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-gold-600">Performance</p>
+              <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-tight text-teal-900 md:text-5xl">
+                Your progress, <span className="text-gold-600">at a glance</span>
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-                Trace your cumulative board preparation against 12,000+ national peer medical student cohorts.
+                Accuracy, pace and coverage calculated from the blocks you have completed.
               </p>
             </div>
-
             <Link
-              href="/dashboard/create-test"
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              href="/create-test"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-teal-900 px-6 py-3 text-sm font-semibold text-white ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800"
             >
               <Play className="h-4 w-4" aria-hidden />
-              <span>Generate New Block</span>
+              Generate new block
             </Link>
           </div>
         </Reveal>
 
-        {/* KPI Stats Grid */}
-        <Reveal delay={0.05}>
-          <dl className="grid grid-cols-1 border-y border-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-slate-200 lg:grid-cols-4">
-            {kpis.map(({ label, value, sub, Icon }) => (
-              <div key={label} className="px-4 py-6 first:pl-0 md:px-8">
-                <dt className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
-                  <span>{label}</span>
-                  <Icon className="h-4 w-4 text-slate-500" aria-hidden />
-                </dt>
-                <dd className="mt-3 font-mono text-3xl font-medium tabular-nums text-slate-900 md:text-4xl">{value}</dd>
-                <p className="mt-2 text-xs text-slate-500">{sub}</p>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
+        {failed && (
+          <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-5 py-4 text-sm text-rose-700">
+            Could not load your performance data. Please refresh and try again.
+          </p>
+        )}
 
-        {/* Organ System Accuracy Breakdown */}
-        <Reveal>
-          <section className="space-y-8 rounded-lg border border-slate-200 bg-white shadow-sm p-6 sm:p-8">
-            <div className="flex flex-col justify-between gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="font-serif text-xl font-medium tracking-tight text-slate-900">
-                  Organ-System Mastery vs Peer Benchmark
-                </h2>
-                <p className="mt-1 text-xs text-slate-500">
-                  Identifies weak topics for targeted drill and embedded video mnemonic reinforcement.
-                </p>
-              </div>
-              <div className="flex items-center gap-5 text-xs">
-                <div className="flex items-center gap-2">
-                  <span aria-hidden className="inline-block h-px w-5 bg-teal-600" />
-                  <span className="text-slate-800">Your Accuracy</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span aria-hidden className="inline-block h-px w-5 bg-slate-500" />
-                  <span className="text-slate-500">Peer Average</span>
-                </div>
-              </div>
-            </div>
+        {!data && !failed && <div className="h-40 animate-pulse rounded-2xl bg-slate-200/60" />}
 
-            <div className="space-y-7">
-              {d.systems.map((sys, idx) => {
-                const isAhead = sys.accuracy >= sys.peerAverage;
-                const diff = sys.accuracy - sys.peerAverage;
-
-                return (
-                  <div key={idx} className="space-y-3">
-                    <div className="flex flex-col justify-between gap-1 text-xs sm:flex-row sm:items-center">
-                      <span className="text-sm text-slate-800">{sys.name}</span>
-                      <div className="flex items-center gap-4">
-                        <span className="font-mono tabular-nums text-slate-600">{sys.correct}/{sys.answered} ({sys.accuracy}%)</span>
-                        <span className={`font-mono text-[11px] tabular-nums ${isAhead ? 'text-teal-700' : 'text-rose-700'}`}>
-                          {isAhead ? `+${diff}% vs Peers` : `${diff}% vs Peers`}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Dual hairline progress */}
-                    <div className="space-y-2">
-                      <div
-                        className="h-0.5 w-full bg-slate-100"
-                        role="progressbar"
-                        aria-valuenow={sys.accuracy}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`${sys.name} accuracy`}
-                      >
-                        <div className="h-0.5 bg-teal-600 transition-[width] duration-500" style={{ width: `${sys.accuracy}%` }} />
-                      </div>
-                      <div
-                        className="h-px w-full bg-slate-100"
-                        role="progressbar"
-                        aria-valuenow={sys.peerAverage}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-label={`${sys.name} peer average`}
-                      >
-                        <div className="h-px bg-slate-500" style={{ width: `${sys.peerAverage}%` }} />
-                      </div>
-                    </div>
+        {data && (
+          <>
+            <Reveal delay={0.05}>
+              <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-x sm:divide-slate-200 lg:grid-cols-4">
+                {kpis.map(({ label, value, sub, Icon }) => (
+                  <div key={label} className="px-6 py-7">
+                    <dt className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                      <span>{label}</span>
+                      <Icon className="h-4 w-4 text-gold-500" aria-hidden />
+                    </dt>
+                    <dd className="mt-3 font-serif text-4xl font-medium tabular-nums text-teal-900">{value}</dd>
+                    <p className="mt-2 text-xs text-slate-500">{sub}</p>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </dl>
+            </Reveal>
 
-            <div className="flex items-center justify-between border-t border-slate-200 pt-5">
-              <span className="text-xs text-slate-500">Ready to boost lower-scoring systems?</span>
-              <Link
-                href="/simulator?mode=tutor"
-                className="flex items-center gap-1 text-sm text-teal-700 transition-colors hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
-              >
-                <span>Launch Targeted Tutor Drill</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
-          </section>
-        </Reveal>
-
+            <Reveal>
+              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,31,61,0.04)] sm:p-8">
+                <h2 className="border-b border-slate-200 pb-5 font-serif text-xl font-medium text-teal-900">Mastery by question bank</h2>
+                {data.banks.length === 0 ? (
+                  <p className="pt-6 text-sm text-slate-500">
+                    No question banks unlocked yet.{' '}
+                    <Link href="/store" className="font-semibold text-teal-700 underline underline-offset-4">Browse the store</Link>.
+                  </p>
+                ) : (
+                  <ul className="space-y-7 pt-6">
+                    {data.banks.map((b) => (
+                      <li key={b.id} className="space-y-3">
+                        <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
+                          <span className="text-sm font-medium text-slate-800">{b.title}</span>
+                          <span className="flex items-center gap-4 text-xs tabular-nums text-slate-500">
+                            {b.answered ? `${b.answered}/${b.total} answered · ${b.accuracy}% accuracy` : 'Not started'}
+                            <Link href={`/dashboard/${b.slug}/performance`} className="inline-flex items-center gap-1 font-semibold text-teal-700 hover:text-teal-900">
+                              Details <ArrowRight className="h-3 w-3" aria-hidden />
+                            </Link>
+                          </span>
+                        </div>
+                        <div
+                          className="h-1.5 overflow-hidden rounded-full bg-slate-100"
+                          role="progressbar"
+                          aria-valuenow={b.answered}
+                          aria-valuemin={0}
+                          aria-valuemax={b.total}
+                          aria-label={`${b.title} coverage`}
+                        >
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-teal-700 to-teal-500"
+                            style={{ width: `${b.total ? Math.min(100, (b.answered / b.total) * 100) : 0}%` }}
+                          />
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </Reveal>
+          </>
+        )}
       </div>
     </div>
   );

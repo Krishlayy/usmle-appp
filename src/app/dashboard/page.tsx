@@ -121,24 +121,24 @@ export default async function DashboardPage() {
 
           {/* Candidate Clinical Performance Telemetry */}
           <Reveal delay={0.1}>
-            <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:grid-cols-3 sm:divide-x sm:divide-slate-200">
+            <dl className="grid grid-cols-1 gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,31,61,0.04)] sm:grid-cols-3 sm:divide-x sm:divide-slate-200">
               <div className="px-3 py-2 first:pl-0 sm:px-6">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 font-mono">Questions Solved</dt>
-                <dd className="mt-2 font-mono text-3xl font-bold tabular-nums text-slate-900 md:text-4xl">
+                <dd className="mt-2 font-serif text-4xl font-medium tabular-nums text-teal-900">
                   {totalAnswered.toLocaleString()}
                 </dd>
                 <p className="mt-1 text-[11px] text-slate-400 font-medium">Cumulative vignettes completed</p>
               </div>
               <div className="px-3 py-2 sm:px-6">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 font-mono">Overall Accuracy</dt>
-                <dd className="mt-2 font-mono text-3xl font-bold tabular-nums text-teal-700 md:text-4xl">
+                <dd className="mt-2 font-serif text-4xl font-medium tabular-nums text-gold-600">
                   {overallAccuracy}%
                 </dd>
                 <p className="mt-1 text-[11px] text-slate-400 font-medium">Target threshold &ge; 70%</p>
               </div>
               <div className="px-3 py-2 sm:px-6">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-slate-500 font-mono">Curriculum Unlocked</dt>
-                <dd className="mt-2 font-mono text-3xl font-bold tabular-nums text-slate-900 md:text-4xl">
+                <dd className="mt-2 font-serif text-4xl font-medium tabular-nums text-teal-900">
                   {displayPurchases.length} / {allActiveQbanks.length} Banks
                 </dd>
                 <p className={`mt-1 text-[11px] font-semibold ${displayPurchases.length === allActiveQbanks.length ? 'text-emerald-600' : 'text-slate-500'}`}>
@@ -151,7 +151,7 @@ export default async function DashboardPage() {
           {/* Your QBanks */}
           <section className="flex flex-col gap-6">
             <Reveal>
-              <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Your question banks</h2>
+              <h2 className="sr-only">Your question banks</h2>
             </Reveal>
 
             {displayPurchases.length === 0 ? (
@@ -172,7 +172,7 @@ export default async function DashboardPage() {
           {availableQbanks.length > 0 && (
             <section className="flex flex-col gap-6">
               <Reveal>
-                <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Available to unlock</h2>
+                <h2 className="font-serif text-2xl font-medium text-teal-900">Available to unlock</h2>
               </Reveal>
 
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -207,7 +207,7 @@ export default async function DashboardPage() {
       <footer className="border-t border-slate-200">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between md:px-10">
           <p>
-            <span className="text-slate-700">Micro Q-Bank</span> © {new Date().getFullYear()}
+            <span className="font-serif font-semibold text-teal-900">MicroQBank</span> © {new Date().getFullYear()}
           </p>
           <nav aria-label="Footer links" className="flex items-center gap-6">
             {footerLinks.map((item) => (

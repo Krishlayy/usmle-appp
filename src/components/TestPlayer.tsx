@@ -1538,11 +1538,11 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
     const progressPct = questions.length ? (answeredCount / questions.length) * 100 : 0;
 
     const line = hc ? 'border-slate-300' : 'border-slate-200';
-    const canvas = hc ? 'bg-black text-white' : 'bg-white text-slate-800';
+    const canvas = hc ? 'bg-black text-white' : 'bg-slate-50 text-slate-800';
     const subtle = hc ? 'text-slate-900' : 'text-slate-600';
     const iconBtn = `grid h-9 w-9 place-items-center rounded-md ${subtle} transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 cursor-pointer`;
-    const primaryBtn = 'inline-flex items-center gap-2 rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
-    const ghostBtn = `inline-flex items-center gap-2 rounded-md border ${hc ? 'border-slate-300' : 'border-slate-200'} px-5 py-2.5 text-sm font-medium ${hc ? 'text-slate-900' : 'text-slate-800'} transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer`;
+    const primaryBtn = 'inline-flex items-center gap-2 rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-gold-400/30 transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
+    const ghostBtn = `inline-flex items-center gap-2 rounded-full border bg-white ${hc ? 'border-slate-300' : 'border-slate-200'} px-5 py-2.5 text-sm font-medium ${hc ? 'text-slate-900' : 'text-slate-800'} transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer`;
     const isLast = currentIndex === session.questions.length - 1;
     const modeLabel = session.mode === 'tutor' ? 'Tutor' : session.mode === 'review' ? 'Review' : 'Timed';
     const hasExhibits = !!(currentQ.question.media && currentQ.question.media.length > 0);
@@ -1555,19 +1555,19 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
           let tone = hc
             ? 'border-slate-300'
-            : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50';
+            : 'border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,31,61,0.04)] hover:border-teal-300 hover:bg-teal-50/50';
           let letter = hc ? 'border-slate-300 text-slate-900' : 'border-slate-200 text-slate-600';
           let tag: string | null = null;
           let tagTone = '';
 
           if (isSelected) {
-            tone = 'border-teal-300 bg-teal-300/[0.06]';
-            letter = 'border-teal-300 bg-teal-600 text-slate-950';
+            tone = 'border-teal-700 bg-teal-50 shadow-[0_0_0_1px_rgba(31,58,110,0.35)]';
+            letter = 'border-teal-800 bg-teal-800 text-white';
           }
           if (showFeedback) {
             if (opt.isCorrect) {
               tone = 'border-emerald-300 bg-emerald-400/[0.07]';
-              letter = 'border-emerald-300 bg-emerald-600 text-slate-950';
+              letter = 'border-emerald-700 bg-emerald-700 text-white';
               tag = 'Correct answer';
               tagTone = 'text-emerald-700';
             } else if (opt.isYellowDistractor) {
@@ -1577,7 +1577,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               tagTone = 'text-amber-700';
             } else if (isSelected) {
               tone = 'border-rose-300 bg-rose-400/[0.07]';
-              letter = 'border-rose-300 bg-rose-600 text-slate-950';
+              letter = 'border-rose-700 bg-rose-700 text-white';
               tag = 'Your answer';
               tagTone = 'text-rose-700';
             } else {
@@ -1593,7 +1593,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                 aria-checked={isSelected}
                 disabled={!!showFeedback}
                 onClick={() => handleOptionSelect(opt.id)}
-                className={`flex flex-1 items-start gap-4 rounded-md border text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300 disabled:cursor-default ${
+                className={`flex flex-1 items-start gap-4 rounded-xl border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300 disabled:cursor-default ${
                   settings.answerLayout === 'compact' ? 'px-3 py-2' : 'px-4 py-3.5'
                 } ${tone} ${showFeedback ? '' : 'cursor-pointer'}`}
               >
@@ -1704,7 +1704,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         )}
 
         {/* Header */}
-        <header className={`flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6 ${line}`}>
+        <header className={`flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6 ${hc ? '' : 'bg-white'} ${line}`}>
           <div className="flex min-w-0 items-center gap-4">
             <span className="font-mono text-sm text-slate-900 tabular-nums">
               {currentIndex + 1}
@@ -1771,13 +1771,13 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         </header>
 
         {/* Progress hairline */}
-        <div className="h-px w-full shrink-0 bg-slate-50" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount}>
-          <div className="h-px bg-teal-600 transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
+        <div className="h-[3px] w-full shrink-0 bg-slate-200" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount}>
+          <div className="h-full bg-gradient-to-r from-gold-500 to-gold-300 transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
         </div>
 
         <div className="relative flex flex-1 overflow-hidden">
           {/* Question rail */}
-          <nav aria-label="Questions" className={`flex w-14 shrink-0 flex-col items-stretch gap-px overflow-y-auto border-r py-3 ${line}`}>
+          <nav aria-label="Questions" className={`flex w-14 shrink-0 flex-col items-stretch gap-px overflow-y-auto border-r py-3 ${hc ? '' : 'bg-white'} ${line}`}>
             {questions.map((q, idx) => {
               const isActive = idx === currentIndex;
               const isAnswered = !!q.selectedOptionId;
@@ -1789,7 +1789,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                   aria-current={isActive ? 'true' : undefined}
                   aria-label={`Question ${idx + 1}${isAnswered ? ', answered' : ''}${q.isFlagged ? ', marked' : ''}`}
                   className={`relative flex h-9 cursor-pointer items-center justify-center font-mono text-xs tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-300 ${
-                    isActive ? 'bg-slate-100 text-slate-900' : isAnswered ? 'text-slate-700 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-700'
+                    isActive ? 'bg-teal-50 font-semibold text-teal-900' : isAnswered ? 'text-slate-700 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-700'
                   }`}
                 >
                   {isActive && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-teal-600" />}
@@ -1809,7 +1809,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
             >
               {/* Stem + exhibits */}
               <section aria-label="Question" className="min-w-0">
-                <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">QID {currentQ.question.qid}</p>
+                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-600">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
                 <div
                   ref={questionContentRef}
                   style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.7 }}

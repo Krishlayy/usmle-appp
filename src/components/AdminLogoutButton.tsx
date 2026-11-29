@@ -6,7 +6,7 @@ export default function AdminLogoutButton() {
   return (
     <button
       onClick={() => signOut({ callbackUrl: '/' })}
-      className="block w-full px-4 py-2 text-center rounded-md bg-red-900/50 hover:bg-red-800/50 text-red-200 transition-colors text-sm font-medium"
+      className="block w-full cursor-pointer rounded-full bg-rose-500/15 px-4 py-2.5 text-center text-[13px] font-semibold text-rose-200 transition-colors hover:bg-rose-500/25"
     >
       Log Out
     </button>
