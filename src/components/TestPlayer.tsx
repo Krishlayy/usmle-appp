@@ -1867,7 +1867,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                 {showFeedback && (
                   <div className="mt-10 space-y-8">
                     {currentQ.question.videoUrl && (
-                      <div className="overflow-hidden rounded-xl border border-slate-200">
+                      <div>
                         <VideoMnemonicPlayer
                           videoUrl={currentQ.question.videoUrl}
                           title={`Video Mnemonic · Question ${currentIndex + 1}`}

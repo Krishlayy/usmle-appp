@@ -1,24 +1,29 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { videoSrc, fallbackVideoSrc, localVideoSrc } from '@/lib/videoUrl';
+import { getVideoMnemonicData, VideoBeat } from '@/lib/videoMnemonicsData';
 import {
   Play,
   Pause,
   Volume2,
   VolumeX,
   Maximize,
+  Minimize,
   RotateCcw,
   RotateCw,
-  Sparkles,
-  CheckCircle2,
-  X,
+  Layout,
   FileText,
-  ExternalLink,
+  X,
   Copy,
   Check,
+  CheckCircle2,
+  Clock,
   BookOpen,
+  Layers,
+  ExternalLink,
+  ChevronRight,
 } from 'lucide-react';
 
 interface VideoMnemonicPlayerProps {
@@ -31,59 +36,6 @@ interface VideoMnemonicPlayerProps {
   questionRange?: string;
 }
 
-const DEFAULT_MNEMONIC_EXPLANATIONS: Record<string, { title: string; anchors: string[]; explanation: string }> = {
-  'colour-room': {
-    title: 'The Colour Room (Fixation, H&E Staining & Artifacts)',
-    anchors: ['Hematoxylin (Basic/Cationic) → Basophilic DNA/RNA (Blue/Purple)', 'Eosin (Acidic/Anionic) → Eosinophilic Cytoplasm & Collagen (Pink/Red)', 'Dehydration/Shrinkage Artifacts'],
-    explanation: 'The purple hematoxylin bath selectively binds negative phosphate charges on nucleic acids in the cell nucleus, creating the classic deep basophilic stain. The pink eosin chamber binds positively charged amino groups on cytoplasmic proteins, mitochondria, and collagen bundles. Wash water steps, formalin shrinkage, and knife chattering account for common histological preparation artifacts encountered on Step 1.',
-  },
-  'read-books': {
-    title: 'Be So Totally Cool, Read Books (Collagen Types I–IV)',
-    anchors: ['Type I: Bone, Skin, Tendon, Dentin, Fascia, Cornea', 'Type II: Cartilage, Vitreous humor, Nucleus pulposus', 'Type III: Reticular fibers, Blood vessels, Spleen (Ehlers-Danlos)', 'Type IV: Basement membrane, Lens, Cochlea (Alport Syndrome)'],
-    explanation: 'Remember the mnemonic: Be (Bone - Type I), So (Soft tissue/Cartilage - Type II), Totally (Tissue/Reticular - Type III), Cool (Clear basement membrane - Type IV). Type I mutations produce Osteogenesis Imperfecta (blue sclerae, multiple fractures). Type III defects cause vascular Ehlers-Danlos. Type IV alpha-chain mutations cause Alport syndrome (hematuria, sensory deafness, ocular defects).',
-  },
-  'three-muscles': {
-    title: 'Three Muscles and a Wire (Musculoskeletal & Neural Microarchitecture)',
-    anchors: ['Skeletal Muscle: Peripheral multinucleated syncytium with transverse striations', 'Cardiac Muscle: Branched fibers, central single nucleus, intercalated discs', 'Smooth Muscle: Non-striated spindle cells with corkscrew nuclei on contraction', 'Wire: Peripheral myelinated nerve with Schwann cell nuclei & nodes of Ranvier'],
-    explanation: 'Differentiates the three muscle lineages under light microscopy. Skeletal muscle exhibits peripherally displaced nuclei with alternating A-bands and I-bands. Cardiac muscle contains diagnostic intercalated discs (gap junctions and desmosomes). Smooth muscle lacks sarcomeres, contracting via calmodulin/MLCK. The peripheral nerve bundle is wrapped in epineurium, perineurium, and endoneurium.',
-  },
-  'down-gut-tube': {
-    title: 'Down the Gut Tube (Gastrointestinal Microarchitecture)',
-    anchors: ['Esophagus: Nonkeratinized stratified squamous epithelium', 'Stomach: Simple columnar with gastric pits, parietal (pink) & chief (purple) cells', 'Duodenum: Brunner submucosal alkaline glands', 'Jejunum: Tallest plicae circulares, long villi', 'Ileum: Peyer patches (GALT M-cells)', 'Colon: Crypts of Lieberkühn with abundant goblet cells, no villi'],
-    explanation: 'Systematic architectural survey descending the alimentary canal. High-yield board traps include identifying Barrett esophagus (intestinal metaplasia with goblet cells), Brunner glands in the duodenal submucosa buffering gastric acid, and Peyer patches in the ileal lamina propria and submucosa serving as the inductive site for mucosal IgA immunity.',
-  },
-  'endocrine-cabinet': {
-    title: 'The Endocrine Cabinet (Endocrine & Neuroendocrine Histology)',
-    anchors: ['Adrenal Cortex: G-F-R (Glomerulosa → Aldosterone, Fasciculata → Cortisol, Reticularis → Androgens)', 'Adrenal Medulla: Neural crest chromaffin cells (Epinephrine/Norepinephrine)', 'Thyroid: Follicular cells (T3/T4) surrounding colloid + Parafollicular C cells (Calcitonin)', 'Pancreatic Islets: Beta (Insulin, central), Alpha (Glucagon, peripheral)'],
-    explanation: 'The adrenal cortex mnemonic GFR maps directly to "Salt, Sugar, Sex": Zona Glomerulosa produces mineralocorticoids, Zona Fasciculata produces glucocorticoids with lipid-rich pale cells, and Zona Reticularis produces androgens. The thyroid gland displays colloid-filled spheres lined by simple cuboidal epithelium, regulated by TSH.',
-  },
-  'seven-up': {
-    title: 'Seven-Up (Integumentary System & Epidermal Stratification)',
-    anchors: ['Come, Let’s Get Sun Burned: Corneum, Lucidum, Granulosum, Spinosum, Basale', 'Stratum Spinosum: Desmosomes (Spines, pemphigus vulgaris IgG vs desmoglein 3)', 'Stratum Basale: Melanocytes, Merkel cells, stem cells (melanoma, basal cell carcinoma)', 'Dermis: Papillary (Meissner corpuscles) and Reticular (Pacinian corpuscles)'],
-    explanation: 'The five epidermal layers from superficial to deep: Stratum Corneum (anucleated keratin scales), Stratum Lucidum (present only in thick palms/soles), Stratum Granulosum (basophilic keratohyalin granules), Stratum Spinosum (desmosomal bridges disrupted in pemphigus), and Stratum Basale (single layer of proliferating keratinocytes and neural crest-derived melanocytes).',
-  },
-  'boardroom': {
-    title: 'The Boardroom (Systemic Lupus Erythematosus & Immune Complexes)',
-    anchors: ['Anti-dsDNA: Highly specific, tracks disease activity and lupus nephritis', 'Anti-Smith: Most specific antibody, does not track disease activity', 'Anti-Ro (SSA) / Anti-La (SSB): Sicca syndrome, neonatal lupus, congenital heart block', 'Complement C3/C4: Consumed and depressed during active flares (Type III hypersensitivity)'],
-    explanation: 'Executive review of systemic lupus pathophysiology. Loss of self-tolerance leads to apoptotic debris accumulation, autoantibody formation against nuclear antigens (ANA entry criterion ≥ 1:80), and widespread Type III immune complex deposition causing wire-loop glomerulonephritis (Class IV diffuse proliferative), Libman-Sacks endocarditis, and non-erosive arthritis.',
-  },
-  'bamboo-stairwell': {
-    title: 'The Bamboo Stairwell (Ankylosing Spondylitis & Spondyloarthropathies)',
-    anchors: ['HLA-B27: Major histocompatibility complex class I association', 'Bilateral Sacroiliitis: Earliest radiographic manifestation', 'Syndesmophytes: Vertical calcification of outer annulus fibrosus ("Bamboo spine")', 'Extra-articular: Anterior uveitis (photophobia), aortic regurgitation, apical pulmonary fibrosis'],
-    explanation: 'Seronegative spondyloarthropathies lack rheumatoid factor and share HLA-B27 strong association. Chronic enthesitis at tendon insertions causes progressive spinal fusion, starting at the sacroiliac joints and ascending the vertebral column. Hallmark exam features include positive Schober test for restricted lumbar flexion.',
-  },
-  'badge-scanner': {
-    title: 'The Badge Scanner (Targeted Biologics & Immune Checkpoints)',
-    anchors: ['Infliximab / Adalimumab: TNF-alpha inhibitors (screen for latent TB before starting)', 'Rituximab: Anti-CD20 chimeric mAb depleting B cells', 'Pembrolizumab / Nivolumab: Anti-PD-1 checkpoint inhibitors unlocking cytotoxic T-cells', 'Trastuzumab: Anti-HER2/neu monoclonal antibody (monitor cardiotoxicity with ECHO)'],
-    explanation: 'Precise molecular targeting of inflammatory cytokines and immunological receptors. Before prescribing TNF inhibitors, candidates must be screened with PPD/IGRA for latent tuberculosis to prevent miliary reactivation. Checkpoint inhibitors (anti-PD-1, anti-CTLA-4) prevent tumor immune evasion but can induce immune-related adverse events (colitis, hypophysitis, pneumonitis).',
-  },
-  'eczema-clinic': {
-    title: 'The Eczema Clinic (Wiskott-Aldrich & Combined Immunodeficiencies)',
-    anchors: ['WATER: Wiskott-Aldrich, Thrombocytopenia (microthrombocytes), Eczema, Recurrent infections', 'Gene: WAS gene mutation (X-linked recessive, actin cytoskeleton assembly defect)', 'Immunoglobulins: Low-to-normal IgG/IgM, elevated IgA and IgE', 'Complications: High risk of autoimmune disease and non-Hodgkin lymphoma'],
-    explanation: 'Classic triad of thrombocytopenic purpura with small platelets, atopic infantile eczema, and recurrent sinopulmonary and viral infections. Due to impaired antigen presentation and defective leukocyte migration from actin remodeling failure, patients require prophylactic antibiotics, IVIG, and definitive curative hematopoietic stem cell transplantation.',
-  },
-};
-
 export function VideoMnemonicPlayer({
   videoUrl,
   title = 'High-Yield Video Mnemonic',
@@ -93,25 +45,39 @@ export function VideoMnemonicPlayer({
   mnemonicExplanation,
   questionRange,
 }: VideoMnemonicPlayerProps) {
+  // Playback state
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState<number>(1);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(true);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [showControls, setShowControls] = useState(true);
   const [sourceIdx, setSourceIdx] = useState(0);
+
+  // Layout states
+  const [showScriptInline, setShowScriptInline] = useState(true);
+  const [isStudioModalOpen, setIsStudioModalOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'beats' | 'anchors' | 'summary'>('beats');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
+
   const videoRef = useRef<HTMLVideoElement>(null);
+  const modalVideoRef = useRef<HTMLVideoElement>(null);
+  const controlsTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const scriptScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Derive candidate URLs with dual-CDN + local fallback
+  // Retrieve structured metadata for this video
+  const meta = useMemo(() => getVideoMnemonicData(videoUrl), [videoUrl]);
+
+  // Derive candidate URLs with primary CDN, fallback CDN, and local
   const candidateUrls = useMemo(() => {
     if (!videoUrl || !videoUrl.trim()) return [];
     const primary = videoSrc(videoUrl);
@@ -124,132 +90,194 @@ export function VideoMnemonicPlayer({
     return list;
   }, [videoUrl]);
 
-  // Handle ESC key and scroll lock for the pop-up modal
+  const currentSourceUrl = candidateUrls[sourceIdx] || candidateUrls[0];
+  const displayTitle = mnemonicTitle || meta?.title || title;
+
+  // Active video reference depending on whether modal or inline is dominant
+  const getActiveVideo = useCallback(() => {
+    if (isStudioModalOpen && modalVideoRef.current) return modalVideoRef.current;
+    return videoRef.current;
+  }, [isStudioModalOpen]);
+
+  // Auto-hide controls timer
+  const handleMouseMove = () => {
+    setShowControls(true);
+    if (controlsTimeoutRef.current) clearTimeout(controlsTimeoutRef.current);
+    if (isPlaying) {
+      controlsTimeoutRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, 2500);
+    }
+  };
+
+  // Keyboard accessibility
   useEffect(() => {
-    if (!isModalOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsModalOpen(false);
+      // Don't intercept if user is typing in search input
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+
+      if (e.key === ' ' || e.key === 'k') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        skipSeconds(-5);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        skipSeconds(5);
+      } else if (e.key === 'm') {
+        e.preventDefault();
+        toggleMute();
+      } else if (e.key === 'Escape' && isStudioModalOpen) {
+        setIsStudioModalOpen(false);
       }
     };
-    document.addEventListener('keydown', handleKeyDown);
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlaying, isStudioModalOpen]);
+
+  // Lock body scroll when Studio Modal is open
+  useEffect(() => {
+    if (!isStudioModalOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = originalOverflow;
     };
-  }, [isModalOpen]);
+  }, [isStudioModalOpen]);
 
-  useEffect(() => {
-    setSourceIdx(0);
-    setLoadFailed(false);
-    setIsPlaying(false);
-    setCurrentTime(0);
-  }, [videoUrl]);
+  // Sync state between inline video and modal video when opening modal
+  const openStudioModal = () => {
+    const active = getActiveVideo();
+    const curTime = active?.currentTime || currentTime;
+    const wasPlaying = isPlaying;
+    setIsStudioModalOpen(true);
+    setTimeout(() => {
+      if (modalVideoRef.current) {
+        modalVideoRef.current.currentTime = curTime;
+        if (wasPlaying) {
+          modalVideoRef.current.play().catch(() => {});
+        }
+      }
+    }, 50);
+  };
+
+  const closeStudioModal = () => {
+    const curTime = modalVideoRef.current?.currentTime || currentTime;
+    const wasPlaying = !modalVideoRef.current?.paused;
+    setIsStudioModalOpen(false);
+    setTimeout(() => {
+      if (videoRef.current) {
+        videoRef.current.currentTime = curTime;
+        if (wasPlaying) {
+          videoRef.current.play().catch(() => {});
+        }
+      }
+    }, 50);
+  };
 
   if (!videoUrl || !videoUrl.trim() || candidateUrls.length === 0) return null;
 
-  const currentSourceUrl = candidateUrls[sourceIdx] || candidateUrls[0];
-
-  // Detect matching default mnemonic explanation based on video URL
-  const matchedKey = Object.keys(DEFAULT_MNEMONIC_EXPLANATIONS).find((key) =>
-    videoUrl.toLowerCase().includes(key)
-  );
-  const defaultMnemonic = matchedKey ? DEFAULT_MNEMONIC_EXPLANATIONS[matchedKey] : null;
-
-  const displayTitle = mnemonicTitle || defaultMnemonic?.title || title;
-  const displayExplanation = mnemonicExplanation || defaultMnemonic?.explanation || null;
-  const displayAnchors = defaultMnemonic?.anchors || [];
-
-  const getEmbedUrl = (url: string): string | null => {
-    try {
-      const ytMatch = url.match(
-        /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i
-      );
-      if (ytMatch && ytMatch[1]) {
-        return `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=0&rel=0&modestbranding=1`;
-      }
-      const vimeoMatch = url.match(/(?:vimeo\.com\/)(\d+)/i);
-      if (vimeoMatch && vimeoMatch[1]) {
-        return `https://player.vimeo.com/video/${vimeoMatch[1]}?title=0&byline=0&portrait=0`;
-      }
-    } catch {
-      return null;
-    }
-    return null;
-  };
-
-  const embedUrl = getEmbedUrl(videoUrl);
-
+  // Playback control functions
   const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      videoRef.current
-        .play()
+    const v = getActiveVideo();
+    if (!v) return;
+    if (v.paused) {
+      v.play()
         .then(() => setIsPlaying(true))
         .catch(() => setIsPlaying(false));
+    } else {
+      v.pause();
+      setIsPlaying(false);
     }
   };
 
   const toggleMute = () => {
-    if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
+    const v = getActiveVideo();
+    if (!v) return;
+    v.muted = !isMuted;
     setIsMuted(!isMuted);
   };
 
-  const changeSpeed = () => {
-    if (!videoRef.current) return;
-    const speeds = [1, 1.25, 1.5, 2];
-    const currentIdx = speeds.indexOf(playbackSpeed);
-    const nextSpeed = speeds[(currentIdx + 1) % speeds.length];
-    videoRef.current.playbackRate = nextSpeed;
-    setPlaybackSpeed(nextSpeed);
-  };
-
-  const toggleFullscreen = () => {
-    if (!videoRef.current) return;
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      videoRef.current.requestFullscreen?.() ||
-        (videoRef.current as any).webkitRequestFullscreen?.();
-    }
-  };
-
-  const handleTimeUpdate = () => {
-    if (!videoRef.current || isScrubbing) return;
-    setCurrentTime(videoRef.current.currentTime);
-  };
-
-  const handleLoadedMetadata = () => {
-    if (!videoRef.current) return;
-    setDuration(videoRef.current.duration || 0);
-  };
-
-  const handleScrub = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = parseFloat(e.target.value);
-    setCurrentTime(val);
-    if (videoRef.current) {
-      videoRef.current.currentTime = val;
+    setVolume(val);
+    const v = getActiveVideo();
+    if (v) {
+      v.volume = val;
+      if (val === 0) {
+        v.muted = true;
+        setIsMuted(true);
+      } else if (isMuted) {
+        v.muted = false;
+        setIsMuted(false);
+      }
     }
+  };
+
+  const changeSpeed = () => {
+    const speeds = [1, 1.25, 1.5, 2];
+    const curIdx = speeds.indexOf(playbackSpeed);
+    const next = speeds[(curIdx + 1) % speeds.length];
+    setPlaybackSpeed(next);
+    if (videoRef.current) videoRef.current.playbackRate = next;
+    if (modalVideoRef.current) modalVideoRef.current.playbackRate = next;
   };
 
   const skipSeconds = (sec: number) => {
-    if (!videoRef.current) return;
-    const target = Math.max(0, Math.min(videoRef.current.currentTime + sec, duration));
-    videoRef.current.currentTime = target;
+    const v = getActiveVideo();
+    if (!v) return;
+    const target = Math.max(0, Math.min(v.currentTime + sec, duration));
+    v.currentTime = target;
     setCurrentTime(target);
+  };
+
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = parseFloat(e.target.value);
+    setCurrentTime(val);
+    const v = getActiveVideo();
+    if (v) {
+      v.currentTime = val;
+    }
+  };
+
+  const seekToBeat = (startSec: number) => {
+    const v = getActiveVideo();
+    if (v) {
+      v.currentTime = startSec;
+      setCurrentTime(startSec);
+      if (v.paused) {
+        v.play().then(() => setIsPlaying(true)).catch(() => {});
+      }
+    }
+  };
+
+  const toggleFullscreen = () => {
+    const container = isStudioModalOpen ? modalVideoRef.current : videoRef.current;
+    if (!container) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      container.requestFullscreen?.() || (container as any).webkitRequestFullscreen?.();
+    }
+  };
+
+  const handleTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    if (isScrubbing) return;
+    const target = e.currentTarget;
+    setCurrentTime(target.currentTime);
+  };
+
+  const handleLoadedMetadata = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const target = e.currentTarget;
+    setDuration(target.duration || 0);
   };
 
   const handleVideoError = () => {
     if (sourceIdx < candidateUrls.length - 1) {
       setSourceIdx(sourceIdx + 1);
-      const v = videoRef.current;
+      const v = getActiveVideo();
       if (v) {
         v.load();
         v.play().catch(() => {});
@@ -265,424 +293,570 @@ export function VideoMnemonicPlayer({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const handleCopyText = () => {
-    let textToCopy = `${displayTitle}\n\n`;
-    if (questionRange) textToCopy += `Coverage: ${questionRange}\n\n`;
-    if (displayAnchors.length > 0) {
-      textToCopy += `Core Visual Anchors:\n${displayAnchors.map((a) => `• ${a}`).join('\n')}\n\n`;
-    }
-    if (displayExplanation) {
-      // Strip HTML tags for clean clipboard text
-      const cleanExplanation = displayExplanation.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-      textToCopy += `Explanation:\n${cleanExplanation}\n`;
+  // Determine active beat based on current playback time
+  const currentBeatIndex = meta?.beats.findIndex(
+    (b) => currentTime >= b.startSec && (b.endSec === 0 || currentTime <= b.endSec + 0.5)
+  ) ?? -1;
+
+  // Filter beats if user searches
+  const filteredBeats = useMemo(() => {
+    if (!meta?.beats) return [];
+    if (!searchQuery.trim()) return meta.beats;
+    const q = searchQuery.toLowerCase();
+    return meta.beats.filter(
+      (b) =>
+        b.title.toLowerCase().includes(q) ||
+        b.onScreen?.toLowerCase().includes(q) ||
+        b.narration?.toLowerCase().includes(q) ||
+        b.firstAidLink?.toLowerCase().includes(q)
+    );
+  }, [meta?.beats, searchQuery]);
+
+  const handleCopyCompanion = () => {
+    let text = `${displayTitle}\n`;
+    if (meta?.topics) text += `Topics: ${meta.topics}\n\n`;
+    if (meta?.idea) text += `Clinical Idea:\n${meta.idea}\n\n`;
+    if (meta?.beats) {
+      text += `Beat-by-Beat Clinical Walkthrough:\n`;
+      meta.beats.forEach((b) => {
+        text += `\n[${b.timeTag}] ${b.title}\n`;
+        if (b.narration) text += `Audio Narration: ${b.narration}\n`;
+        if (b.onScreen) text += `On Screen: ${b.onScreen}\n`;
+        if (b.firstAidLink) text += `First Aid Board Link: ${b.firstAidLink}\n`;
+      });
     }
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(textToCopy).then(() => {
+      navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
-      }).catch(() => {});
+      });
     }
   };
 
-  return (
-    <div className={`flex flex-col gap-4 ${className}`}>
-      {/* Video Player Container */}
-      <div className="relative overflow-hidden rounded-xl border border-slate-300 bg-slate-950 shadow-md">
-        {/* Top Header Bar */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2.5 text-white">
-          <div className="flex items-center gap-2">
-            <span className="grid h-6 w-6 place-items-center rounded bg-teal-500/20 text-teal-400">
-              <Sparkles className="h-3.5 w-3.5" />
-            </span>
-            <span className="font-sans text-xs font-semibold tracking-wide text-slate-200">
-              {displayTitle}
-            </span>
+  // Render the core video player element
+  const renderVideoCanvas = (isModal: boolean) => {
+    const currentRef = isModal ? modalVideoRef : videoRef;
+
+    return (
+      <div
+        className="group relative w-full h-full bg-[#07090e] select-none flex items-center justify-center overflow-hidden"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => isPlaying && setShowControls(false)}
+      >
+        <video
+          ref={currentRef}
+          src={currentSourceUrl}
+          playsInline
+          preload="metadata"
+          onTimeUpdate={handleTimeUpdate}
+          onLoadedMetadata={handleLoadedMetadata}
+          onEnded={() => setIsPlaying(false)}
+          onError={handleVideoError}
+          onClick={togglePlay}
+          className="w-full h-full object-contain cursor-pointer"
+        />
+
+        {/* Center Minimalist Play/Pause Flash Overlay */}
+        {!isPlaying && (
+          <div
+            onClick={togglePlay}
+            className="absolute inset-0 flex items-center justify-center bg-black/35 backdrop-blur-[1px] cursor-pointer transition-all duration-200"
+          >
+            <div className="grid h-16 w-16 place-items-center rounded-full bg-white/95 text-zinc-900 shadow-xl shadow-black/40 hover:scale-105 active:scale-95 transition-transform duration-150">
+              <Play className="h-7 w-7 fill-current translate-x-0.5 text-zinc-900" />
+            </div>
+          </div>
+        )}
+
+        {/* Stream Offline / Error Fallback */}
+        {loadFailed && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 p-6 text-center text-zinc-300 z-30">
+            <p className="text-sm font-semibold text-white mb-2">Video Mnemonic Offline</p>
+            <p className="text-xs text-zinc-400 max-w-sm mb-4 leading-relaxed">
+              The high-yield video could not be loaded from the primary stream. You can still read the full synchronized companion on the right.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setLoadFailed(false);
+                setSourceIdx(0);
+                currentRef.current?.load();
+              }}
+              className="px-3.5 py-1.5 rounded-lg bg-zinc-100 hover:bg-white text-zinc-900 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              Retry Connection
+            </button>
+          </div>
+        )}
+
+        {/* Custom Controls Bar */}
+        <div
+          className={`absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black/95 via-black/70 to-transparent pt-8 pb-3 px-4 transition-opacity duration-200 ${
+            showControls || !isPlaying ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          }`}
+        >
+          {/* Timeline & Chapter Markers */}
+          <div className="relative mb-2.5 flex items-center group/timeline">
+            <input
+              type="range"
+              min={0}
+              max={duration || 100}
+              step={0.1}
+              value={currentTime}
+              onChange={handleSeek}
+              onMouseDown={() => setIsScrubbing(true)}
+              onMouseUp={() => setIsScrubbing(false)}
+              className="w-full h-1 group-hover/timeline:h-2 rounded-full appearance-none bg-white/20 accent-teal-400 hover:accent-teal-300 cursor-pointer transition-all duration-150"
+            />
           </div>
 
-          <div className="flex items-center gap-2">
-            {questionRange && (
-              <span className="rounded bg-teal-950 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-teal-300 border border-teal-800/60">
-                {questionRange}
+          {/* Controls Bar Row */}
+          <div className="flex items-center justify-between text-white text-xs">
+            {/* Left Controls: Play, Back, Forward, Volume, Time */}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={togglePlay}
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-white"
+                title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+              >
+                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current translate-x-0.5" />}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => skipSeconds(-5)}
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                title="Rewind 5s (←)"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => skipSeconds(5)}
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                title="Forward 5s (→)"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+              </button>
+
+              {/* Volume Slider on Hover */}
+              <div className="group/vol flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                  title={isMuted ? 'Unmute (M)' : 'Mute (M)'}
+                >
+                  {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={isMuted ? 0 : volume}
+                  onChange={handleVolumeChange}
+                  className="w-0 group-hover/vol:w-16 h-1 rounded-full appearance-none bg-white/30 accent-white transition-all duration-200 cursor-pointer"
+                  title="Volume"
+                />
+              </div>
+
+              {/* Elapsed / Total Time */}
+              <span className="font-mono text-[11px] text-zinc-400 tracking-tight ml-1">
+                <span className="text-white font-medium">{formatTime(currentTime)}</span>
+                <span className="mx-1 text-zinc-600">/</span>
+                <span>{formatTime(duration)}</span>
               </span>
+            </div>
+
+            {/* Right Controls: Speed, Split Mode, Pop-up Studio, Fullscreen */}
+            <div className="flex items-center gap-2">
+              {/* Playback Speed Pill */}
+              <button
+                type="button"
+                onClick={changeSpeed}
+                className="h-7 px-2 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-mono font-medium text-zinc-200 transition-colors cursor-pointer"
+                title="Playback Speed"
+              >
+                {playbackSpeed}x
+              </button>
+
+              {/* Toggle Inline Script Companion */}
+              {!isModal && (
+                <button
+                  type="button"
+                  onClick={() => setShowScriptInline(!showScriptInline)}
+                  className={`h-7 px-2.5 rounded-md flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                    showScriptInline
+                      ? 'bg-teal-500/20 text-teal-300 border border-teal-500/30'
+                      : 'bg-white/10 hover:bg-white/20 text-zinc-300'
+                  }`}
+                  title="Toggle Simultaneous Script Companion"
+                >
+                  <Layout className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Side-by-Side</span>
+                </button>
+              )}
+
+              {/* Pop-up Cinema Studio Modal Button */}
+              {!isModal && (
+                <button
+                  type="button"
+                  onClick={openStudioModal}
+                  className="h-7 px-2.5 rounded-md bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white flex items-center gap-1.5 text-[11px] font-medium transition-colors cursor-pointer"
+                  title="Open Full Cinema Studio Modal"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Cinema Studio</span>
+                </button>
+              )}
+
+              {/* Fullscreen Button */}
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                className="grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 transition-colors cursor-pointer text-zinc-300 hover:text-white"
+                title="Toggle Fullscreen"
+              >
+                <Maximize className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // Render the interactive script companion panel (synchronized with playback)
+  const renderScriptCompanion = (isModal: boolean) => {
+    return (
+      <div className="flex flex-col h-full bg-white select-text overflow-hidden">
+        {/* Companion Sub-Header with Tabs & Actions */}
+        <div className="flex items-center justify-between border-b border-zinc-200/80 px-4 py-2.5 bg-zinc-50/80 shrink-0">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('beats')}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'beats'
+                  ? 'bg-zinc-900 text-white shadow-2xs'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60'
+              }`}
+            >
+              Beat Walkthrough {meta?.beats && `(${meta.beats.length})`}
+            </button>
+            {meta?.visualAnchors && meta.visualAnchors.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('anchors')}
+                className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                  activeTab === 'anchors'
+                    ? 'bg-zinc-900 text-white shadow-2xs'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60'
+                }`}
+              >
+                Visual Anchors
+              </button>
             )}
             <button
               type="button"
-              onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-1.5 rounded-md bg-teal-600 hover:bg-teal-500 text-white px-2.5 py-1 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-              title="Open video mnemonic explanation in pop-up modal"
+              onClick={() => setActiveTab('summary')}
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                activeTab === 'summary'
+                  ? 'bg-zinc-900 text-white shadow-2xs'
+                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-200/60'
+              }`}
             >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Explanation Pop-up</span>
+              Concept Overview
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleCopyCompanion}
+              className="h-7 px-2.5 rounded-md border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 text-[11px] font-medium flex items-center gap-1 shadow-2xs transition-colors cursor-pointer"
+              title="Copy companion text to clipboard"
+            >
+              {copied ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3 text-zinc-400" />}
+              <span>{copied ? 'Copied' : 'Copy'}</span>
+            </button>
+            {isModal && (
+              <button
+                type="button"
+                onClick={closeStudioModal}
+                className="grid h-7 w-7 place-items-center rounded-md text-zinc-500 hover:bg-zinc-200 hover:text-zinc-800 transition-colors cursor-pointer"
+                title="Close Studio (Esc)"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Scrollable Script Area */}
+        <div ref={scriptScrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+          {activeTab === 'beats' && (
+            <div className="space-y-3">
+              {meta?.topics && (
+                <div className="rounded-lg border border-teal-200/80 bg-teal-50/50 p-3 text-xs leading-relaxed text-teal-950">
+                  <span className="font-semibold text-teal-900 block mb-0.5">Core Topics Covered:</span>
+                  <p className="text-zinc-700">{meta.topics}</p>
+                </div>
+              )}
+
+              {filteredBeats.map((beat, idx) => {
+                const isActive = currentBeatIndex === idx;
+
+                return (
+                  <div
+                    key={beat.id}
+                    onClick={() => seekToBeat(beat.startSec)}
+                    className={`rounded-xl border p-3.5 transition-all duration-150 cursor-pointer ${
+                      isActive
+                        ? 'border-teal-500 bg-teal-50/40 shadow-xs ring-1 ring-teal-500/30'
+                        : 'border-zinc-200/80 bg-white hover:border-zinc-300 hover:bg-zinc-50/50'
+                    }`}
+                  >
+                    {/* Beat Header: Timestamp chip & Title */}
+                    <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-zinc-100">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10.5px] font-semibold transition-colors ${
+                            isActive
+                              ? 'bg-teal-600 text-white'
+                              : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                          }`}
+                        >
+                          <Clock className="h-2.5 w-2.5" />
+                          {beat.timeTag || formatTime(beat.startSec)}
+                        </span>
+                        <h5 className="font-semibold text-xs text-zinc-900">{beat.title}</h5>
+                      </div>
+                      {isActive && (
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-teal-700 animate-pulse">
+                          Now Playing
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Beat Content: Audio, On Screen, Board Link */}
+                    <div className="space-y-2 text-xs leading-relaxed text-zinc-700">
+                      {beat.narration && (
+                        <div className="p-2 rounded-md bg-zinc-50 border border-zinc-100">
+                          <span className="font-semibold text-zinc-900 block text-[11px] mb-0.5">
+                            Audio Narration:
+                          </span>
+                          <p className="italic text-zinc-800 font-serif">{beat.narration}</p>
+                        </div>
+                      )}
+
+                      {beat.onScreen && (
+                        <div>
+                          <span className="font-semibold text-zinc-900 text-[11px]">Visual Action: </span>
+                          <span>{beat.onScreen}</span>
+                        </div>
+                      )}
+
+                      {beat.firstAidLink && (
+                        <div className="p-2 rounded-md bg-amber-50/60 border border-amber-200/70 text-amber-950">
+                          <span className="font-bold text-[11px] block mb-0.5 text-amber-900">
+                            First Aid Board Connection:
+                          </span>
+                          <p className="text-zinc-800">{beat.firstAidLink}</p>
+                        </div>
+                      )}
+
+                      {beat.paragraphs.map((p, pIdx) => (
+                        <p key={pIdx} className="text-zinc-600">
+                          {p}
+                        </p>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === 'anchors' && meta?.visualAnchors && (
+            <div className="space-y-2.5">
+              <p className="text-xs text-zinc-500 font-medium">
+                High-yield mental pegs designed to anchor Step 1 histology questions under exam pressure:
+              </p>
+              <div className="space-y-2">
+                {meta.visualAnchors.map((anchor, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-start gap-2.5 rounded-lg border border-zinc-200 bg-zinc-50/70 p-3 text-xs text-zinc-800"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0 mt-0.5" />
+                    <span className="font-medium leading-relaxed">{anchor}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'summary' && (
+            <div className="space-y-4 text-xs leading-relaxed text-zinc-700">
+              {meta?.idea && (
+                <div className="rounded-xl border border-zinc-200 bg-zinc-50/70 p-4">
+                  <h5 className="font-semibold text-zinc-900 text-xs mb-2">Narrative Framework</h5>
+                  <p className="text-zinc-700 whitespace-pre-line leading-relaxed">{meta.idea}</p>
+                </div>
+              )}
+
+              {/* Raw HTML Fallback if available */}
+              {mnemonicExplanation && (
+                <div
+                  className="prose prose-zinc max-w-none text-xs leading-relaxed"
+                  dangerouslySetInnerHTML={{ __html: mnemonicExplanation }}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className={`flex flex-col gap-3 ${className}`}>
+      {/* Studio Card Container */}
+      <div className="overflow-hidden rounded-2xl border border-zinc-800 bg-[#0c0e14] shadow-xl">
+        {/* Sleek Minimalist Studio Header */}
+        <div className="flex items-center justify-between border-b border-zinc-800/90 px-4 py-3 bg-[#0f121d]">
+          <div className="flex items-center gap-2.5">
+            <div className="grid h-7 w-7 place-items-center rounded-lg bg-teal-500/15 text-teal-400 border border-teal-500/20">
+              <BookOpen className="h-3.5 w-3.5" />
+            </div>
+            <div>
+              <h4 className="text-xs font-semibold text-zinc-100 tracking-tight leading-none">
+                {displayTitle}
+              </h4>
+              <p className="font-mono text-[10px] text-zinc-400 mt-1">
+                USMLE High-Yield Video Mnemonic {questionRange && `• ${questionRange}`}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowScriptInline(!showScriptInline)}
+              className={`h-7 px-2.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                showScriptInline
+                  ? 'border-teal-500/40 bg-teal-500/15 text-teal-300'
+                  : 'border-zinc-700 bg-zinc-800/80 text-zinc-300 hover:bg-zinc-700 hover:text-white'
+              }`}
+              title="Toggle synchronized script next to the video"
+            >
+              <Layout className="h-3.5 w-3.5" />
+              <span>{showScriptInline ? 'Side-by-Side Active' : 'Show Script'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openStudioModal}
+              className="h-7 px-2.5 rounded-lg border border-zinc-700 bg-zinc-800/80 hover:bg-zinc-700 text-zinc-200 hover:text-white text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Open large simultaneous Cinema Studio"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span>Cinema Studio</span>
             </button>
           </div>
         </div>
 
-        {/* Video Canvas */}
-        <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center">
-          {embedUrl ? (
-            <iframe
-              src={embedUrl}
-              className="h-full w-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          ) : loadFailed ? (
-            <div className="flex flex-col items-center justify-center gap-3 p-6 text-center text-slate-400">
-              <span className="text-2xl">⚠️</span>
-              <p className="text-xs font-mono uppercase tracking-wider">
-                Video Mnemonic Streaming Offline
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setLoadFailed(false);
-                  setSourceIdx(0);
-                  videoRef.current?.load();
-                }}
-                className="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500 transition-colors"
-              >
-                Retry Stream
-              </button>
-            </div>
-          ) : (
-            <div className="group relative h-full w-full">
-              <video
-                ref={videoRef}
-                src={currentSourceUrl}
-                playsInline
-                preload="metadata"
-                onTimeUpdate={handleTimeUpdate}
-                onLoadedMetadata={handleLoadedMetadata}
-                onEnded={() => setIsPlaying(false)}
-                onError={handleVideoError}
-                onClick={togglePlay}
-                className="h-full w-full object-cover cursor-pointer"
-              />
+        {/* Inline Workspace: Either Side-by-Side (Video + Script simultaneously) or Video Alone */}
+        <div
+          className={`w-full ${
+            showScriptInline
+              ? 'grid grid-cols-1 lg:grid-cols-12 min-h-[460px] max-h-[580px]'
+              : 'aspect-video max-h-[520px]'
+          }`}
+        >
+          {/* Video Player Column */}
+          <div
+            className={`w-full h-full ${
+              showScriptInline ? 'lg:col-span-7 border-b lg:border-b-0 lg:border-r border-zinc-800' : 'w-full'
+            }`}
+          >
+            {renderVideoCanvas(false)}
+          </div>
 
-              {/* Watermark Protection */}
-              <div className="pointer-events-none absolute bottom-12 right-3 font-mono text-[9px] uppercase tracking-wider text-white/20 select-none">
-                {userEmail} • USMLE Board Review
-              </div>
-
-              {/* Center Play Button Overlay */}
-              {!isPlaying && (
-                <div
-                  onClick={togglePlay}
-                  className="absolute inset-0 flex items-center justify-center bg-black/40 cursor-pointer transition-opacity group-hover:bg-black/30"
-                >
-                  <div className="grid h-16 w-16 place-items-center rounded-full bg-teal-600/90 text-white shadow-lg transition-transform hover:scale-110">
-                    <Play className="h-8 w-8 fill-current ml-1" />
-                  </div>
-                </div>
-              )}
-
-              {/* Bottom Custom Control Bar */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-3 text-white transition-opacity">
-                {/* Timeline Slider */}
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="font-mono text-[10px] text-slate-300">
-                    {formatTime(currentTime)}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration || 100}
-                    step={0.1}
-                    value={currentTime}
-                    onChange={handleScrub}
-                    onMouseDown={() => setIsScrubbing(true)}
-                    onMouseUp={() => setIsScrubbing(false)}
-                    className="h-1.5 flex-1 cursor-pointer accent-teal-400 bg-white/30 rounded-lg appearance-none"
-                  />
-                  <span className="font-mono text-[10px] text-slate-300">
-                    {formatTime(duration)}
-                  </span>
-                </div>
-
-                {/* Control Buttons */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={togglePlay}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
-                      title={isPlaying ? 'Pause' : 'Play'}
-                    >
-                      {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 fill-current" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => skipSeconds(-5)}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer flex items-center"
-                      title="Back 5s"
-                    >
-                      <RotateCcw className="h-3.5 w-3.5" />
-                      <span className="text-[9px] ml-0.5">5s</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => skipSeconds(5)}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer flex items-center"
-                      title="Forward 5s"
-                    >
-                      <RotateCw className="h-3.5 w-3.5" />
-                      <span className="text-[9px] ml-0.5">5s</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleMute}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
-                      title={isMuted ? 'Unmute' : 'Mute'}
-                    >
-                      {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={changeSpeed}
-                      className="rounded bg-white/20 px-2 py-0.5 font-mono text-xs font-bold hover:bg-white/30 transition-colors cursor-pointer"
-                      title="Speed"
-                    >
-                      {playbackSpeed}x
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setIsModalOpen(true)}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer flex items-center gap-1"
-                      title="Open Video Mnemonic Script in Pop-up"
-                    >
-                      <FileText className="h-4 w-4" />
-                      <span className="hidden sm:inline text-[11px] font-sans font-medium">Script</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={toggleFullscreen}
-                      className="p-1 hover:text-teal-400 transition-colors cursor-pointer"
-                      title="Fullscreen"
-                    >
-                      <Maximize className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+          {/* Synchronized Script Column (Simultaneous playback!) */}
+          {showScriptInline && (
+            <div className="lg:col-span-5 h-[340px] lg:h-full overflow-hidden">
+              {renderScriptCompanion(false)}
             </div>
           )}
         </div>
       </div>
 
-      {/* DEDICATED VIDEO MNEMONIC EXPLANATION BOX */}
-      {(displayExplanation || displayAnchors.length > 0) && (
-        <div className="rounded-xl border border-teal-200/90 bg-white shadow-xs overflow-hidden transition-all duration-200">
-          {/* Card Header */}
-          <div className="flex items-center justify-between border-b border-teal-100 bg-teal-50/70 px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="grid h-6 w-6 place-items-center rounded-md bg-teal-600 text-white shadow-2xs">
-                <Sparkles className="h-3.5 w-3.5" />
-              </span>
-              <div>
-                <h4 className="font-sans text-xs md:text-sm font-bold text-slate-900 tracking-tight leading-none">
-                  Video Mnemonic Clinical Breakdown
-                </h4>
-                <p className="font-mono text-[10px] text-teal-800 uppercase tracking-wider mt-0.5 font-semibold">
-                  Visual Memory Anchor &amp; Pathophysiology Script
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(true)}
-                className="flex items-center gap-1 rounded-md bg-teal-600/10 hover:bg-teal-600/20 text-teal-800 border border-teal-200 px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer"
-                title="Open explanation in full pop-up modal"
-              >
-                <ExternalLink className="h-3 w-3" />
-                <span>Pop-up Modal</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer px-1 py-1"
-              >
-                {isExpanded ? 'Collapse' : 'Expand Script'}
-              </button>
-            </div>
-          </div>
-
-          {/* Card Body */}
-          {isExpanded && (
-            <div className="p-4 md:p-5 space-y-4 bg-white select-text">
-              {/* High-yield Visual Metaphor Anchors */}
-              {displayAnchors.length > 0 && (
-                <div>
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider font-bold text-slate-500 mb-2 block">
-                    Core Visual Anchors:
-                  </span>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    {displayAnchors.map((anchor, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-2 rounded-lg border border-slate-100 bg-slate-50/80 p-2.5 text-xs text-slate-700"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 text-teal-600 shrink-0 mt-0.5" />
-                        <span className="font-medium leading-relaxed">{anchor}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Clinical Narrative Explanation */}
-              {displayExplanation && (
-                <div className="border-t border-slate-100 pt-3">
-                  <span className="font-mono text-[10.5px] uppercase tracking-wider font-bold text-slate-500 mb-1.5 block">
-                    Mnemonic Clinical Mechanism:
-                  </span>
-                  {displayExplanation.includes('<div') || displayExplanation.includes('<p') ? (
-                    <div
-                      className="mnemonic-html-content text-xs md:text-sm leading-relaxed text-slate-700 font-sans"
-                      dangerouslySetInnerHTML={{ __html: displayExplanation }}
-                    />
-                  ) : (
-                    <p className="text-sm leading-relaxed text-slate-700 font-sans">
-                      {displayExplanation}
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* FULL POP-UP MODAL FOR VIDEO MNEMONIC EXPLANATION */}
-      {isModalOpen && mounted && createPortal(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-mnemonic-title"
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setIsModalOpen(false)}
-        >
+      {/* FULLSCREEN / CINEMA STUDIO POP-UP MODAL (SIMULTANEOUS PLAYBACK & SCRIPT) */}
+      {isStudioModalOpen &&
+        mounted &&
+        createPortal(
           <div
-            className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border border-slate-700 bg-white shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-5 bg-black/85 backdrop-blur-md animate-in fade-in duration-150"
+            onClick={closeStudioModal}
           >
-            {/* Top decorative gradient bar */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-teal-500 via-emerald-500 to-indigo-600" />
-
-            {/* Modal Header */}
-            <div className="flex items-start justify-between border-b border-slate-200 bg-slate-50/90 px-6 py-4">
-              <div className="flex items-start gap-3">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-600 text-white shadow-xs mt-0.5">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 mb-1">
-                    <span className="rounded bg-teal-100 px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-teal-800">
-                      USMLE® Video Mnemonic Companion
-                    </span>
-                    {questionRange && (
-                      <span className="rounded bg-slate-200 px-2 py-0.5 font-mono text-[10.5px] font-bold text-slate-700">
-                        {questionRange}
-                      </span>
-                    )}
+            <div
+              className="relative w-full max-w-7xl h-[92vh] flex flex-col rounded-2xl border border-zinc-800 bg-[#0c0e14] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Studio Header */}
+              <div className="flex items-center justify-between border-b border-zinc-800 px-5 py-3 bg-[#0f121d] shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-8 w-8 place-items-center rounded-lg bg-teal-500/20 text-teal-400 border border-teal-500/30">
+                    <BookOpen className="h-4 w-4" />
                   </div>
-                  <h3 id="modal-mnemonic-title" className="font-serif text-xl md:text-2xl font-bold text-slate-900 leading-snug">
-                    {displayTitle}
-                  </h3>
+                  <div>
+                    <h3 className="text-sm font-semibold text-white tracking-tight leading-tight">
+                      {displayTitle}
+                    </h3>
+                    <p className="font-mono text-[10.5px] text-zinc-400 mt-0.5">
+                      Simultaneous Video &amp; Interactive Script Companion {questionRange && `• ${questionRange}`}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="hidden sm:inline-block font-mono text-[11px] text-zinc-500 mr-2">
+                    Click any beat on the right to jump in the video
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeStudioModal}
+                    className="grid h-8 w-8 place-items-center rounded-lg border border-zinc-700 bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700 transition-colors cursor-pointer"
+                    title="Exit Cinema Studio (Esc)"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyText}
-                  className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer"
-                  title="Copy full explanation text"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
-                      <span className="text-emerald-700">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5 text-slate-500" />
-                      <span>Copy Companion</span>
-                    </>
-                  )}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition-colors cursor-pointer"
-                  title="Close (Esc)"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+              {/* Studio Workspace: Left Video (58%) & Right Interactive Script (42%) */}
+              <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+                {/* Left: Video Player */}
+                <div className="lg:col-span-7 h-[300px] sm:h-[400px] lg:h-full border-b lg:border-b-0 lg:border-r border-zinc-800 overflow-hidden">
+                  {renderVideoCanvas(true)}
+                </div>
+
+                {/* Right: Synchronized Interactive Script */}
+                <div className="lg:col-span-5 h-full overflow-hidden">
+                  {renderScriptCompanion(true)}
+                </div>
               </div>
             </div>
-
-            {/* Modal Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-8 space-y-6 bg-slate-50/30">
-              {/* Visual Memory Anchors */}
-              {displayAnchors.length > 0 && (
-                <div className="rounded-xl border border-teal-200/80 bg-teal-50/50 p-5">
-                  <h4 className="font-mono text-xs font-bold uppercase tracking-wider text-teal-900 mb-3 flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-teal-600" />
-                    High-Yield Visual Memory Anchors
-                  </h4>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    {displayAnchors.map((anchor, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-2.5 rounded-lg border border-teal-100 bg-white p-3 text-xs text-slate-800 shadow-2xs"
-                      >
-                        <CheckCircle2 className="h-4 w-4 text-teal-600 shrink-0 mt-0.5" />
-                        <span className="font-medium leading-relaxed">{anchor}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Full Explanation / Beat-by-Beat Script */}
-              {displayExplanation && (
-                <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
-                  {displayExplanation.includes('<div') || displayExplanation.includes('<p') ? (
-                    <div
-                      className="mnemonic-html-content text-slate-800 leading-relaxed font-sans text-sm select-text"
-                      dangerouslySetInnerHTML={{ __html: displayExplanation }}
-                    />
-                  ) : (
-                    <div className="text-slate-800 leading-relaxed font-sans text-sm space-y-3 select-text">
-                      <p>{displayExplanation}</p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* Modal Footer */}
-            <div className="flex items-center justify-between border-t border-slate-200 bg-white px-6 py-3.5">
-              <span className="font-mono text-xs text-slate-500">
-                Tip: Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-[10px] font-bold">Esc</kbd> or click outside to dismiss
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-bold text-white hover:bg-slate-800 transition-colors cursor-pointer shadow-xs"
-              >
-                Close Pop-up
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
