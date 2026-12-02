@@ -7,10 +7,10 @@
  */
 const PRIMARY_CDN = (
   process.env.NEXT_PUBLIC_VIDEO_BASE_URL ||
-  'https://pub-c41d355e448b44148957890140c7165a.r2.dev'
+  'https://eoks9aa4ko9a9zbl.public.blob.vercel-storage.com'
 ).replace(/\/+$/, '');
 
-const SECONDARY_CDN = 'https://eoks9aa4ko9a9zbl.public.blob.vercel-storage.com';
+const SECONDARY_CDN = 'https://pub-c41d355e448b44148957890140c7165a.r2.dev';
 
 const isDevOrLocalhost = (): boolean => {
   if (process.env.NODE_ENV === 'development') return true;

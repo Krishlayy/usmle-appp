@@ -9,70 +9,11 @@ import { QBankDetailModal, QBankDetailData } from './QBankDetailModal';
 import { SupportModal } from './SupportModal';
 import { Reveal } from '@/components/ui/Reveal';
 import { AutoPlayVideo } from '@/components/ui/AutoPlayVideo';
+import type { LandingQBankItem } from '@/lib/landingCatalog';
+import { Eyebrow } from '@/components/marketing/LinkButton';
+import { LogoMark } from '@/components/brand/Logo';
 
-export interface LandingQBankItem {
-  id: string;
-  title: string;
-  slug: string;
-  description: string;
-  totalQuestions: number;
-  specialtyTag: string;
-  topics: string[];
-  exhibitCount: number;
-  mnemonicCount: number;
-  previewVideoUrl?: string;
-}
-
-const DEFAULT_QBANKS: LandingQBankItem[] = [
-  {
-    id: 'approach-to-histology',
-    title: 'Approach to Histology',
-    slug: 'approach-to-histology',
-    description: 'High-yield USMLE Step 1 histology concepts, tissue preparation artifacts, organ-level microarchitecture, and diagnostic features with integrated video mnemonics.',
-    totalQuestions: 50,
-    specialtyTag: 'PATHOLOGY & HISTOLOGY',
-    topics: ['Epithelial & Glandular Tissues', 'Connective & Cartilage', 'Cardiovascular & Lymphoid', 'Renal & Respiratory', 'GI & Hepatic'],
-    exhibitCount: 27,
-    mnemonicCount: 31,
-    previewVideoUrl: '/videos/mnemonics/histology/colour-room.mp4',
-  },
-  {
-    id: 'autoimmune-diseases',
-    title: 'Autoimmune Diseases Q-Bank',
-    slug: 'autoimmune-diseases',
-    description: 'Master SLE, Rheumatoid Arthritis, Scleroderma, Vasculitides, and HLA associations with high-yield distractor analysis and clinical recall mnemonics.',
-    totalQuestions: 50,
-    specialtyTag: 'IMMUNOLOGY / RHEUMATOLOGY',
-    topics: ['Systemic Lupus (SLE)', 'Rheumatoid Arthritis', 'Sjögren Syndrome', 'Systemic Sclerosis', 'Vasculitides'],
-    exhibitCount: 31,
-    mnemonicCount: 50,
-    previewVideoUrl: '/videos/mnemonics/autoimmune/bamboo-stairwell.mp4',
-  },
-  {
-    id: 'biologics-and-their-targets',
-    title: 'Biologics & Targeted Therapeutics',
-    slug: 'biologics-and-their-targets',
-    description: 'Monoclonal antibodies, TNF inhibitors, checkpoint inhibitors, and receptor antagonists with precise clinical indication mechanisms.',
-    totalQuestions: 50,
-    specialtyTag: 'PHARMACOLOGY / ONCOLOGY',
-    topics: ['TNF-α Inhibitors', 'CD20 Blockers', 'Immune Checkpoints (PD-1/CTLA-4)', 'IL-6 & IL-17', 'VEGF & EGFR'],
-    exhibitCount: 16,
-    mnemonicCount: 34,
-    previewVideoUrl: '/videos/mnemonics/biologics/badge-scanner.mp4',
-  },
-  {
-    id: 'immunodeficiency-disorders',
-    title: 'Immunodeficiency Disorders Q-Bank',
-    slug: 'immunodeficiency-disorders',
-    description: 'SCID, Bruton Agammaglobulinemia, CVID, DiGeorge Syndrome, and complement deficiencies thoroughly mapped to visual memory anchors.',
-    totalQuestions: 50,
-    specialtyTag: 'IMMUNOLOGY / GENETICS',
-    topics: ['B-Cell Deficiencies', 'T-Cell Disorders (DiGeorge)', 'Phagocytic Defects', 'Complement System', 'SCID & Hyper-IgM'],
-    exhibitCount: 20,
-    mnemonicCount: 50,
-    previewVideoUrl: '/videos/mnemonics/immunodeficiency/eczema-clinic.mp4',
-  },
-];
+export type { LandingQBankItem };
 
 interface LandingQBanksSectionProps {
   customQBanks?: LandingQBankItem[];
@@ -90,7 +31,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
   const [supportSubject, setSupportSubject] = useState('');
   const [mutedStates, setMutedStates] = useState<Record<string, boolean>>({});
 
-  const qbanks = customQBanks && customQBanks.length > 0 ? customQBanks : DEFAULT_QBANKS;
+  const qbanks = customQBanks ?? [];
 
   const toggleMute = (slug: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -127,19 +68,19 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
     setIsDetailModalOpen(true);
   };
 
+  if (qbanks.length === 0) return null;
+
   return (
-    <section id="qbanks" className="mx-auto w-full max-w-6xl scroll-mt-20 px-5 py-20 md:px-10">
+    <section id="qbanks" className="mx-auto w-full max-w-[1200px] scroll-mt-20 px-6 py-28 md:px-10 md:py-40">
       <Reveal>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+        <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">
-              Question banks
-            </p>
-            <h2 className="text-3xl font-semibold text-slate-900 md:text-4xl">
+            <div className="mb-5"><Eyebrow>Question banks</Eyebrow></div>
+            <h2 className="font-display text-4xl leading-[1.05] tracking-[-0.015em] text-ink-950 md:text-6xl">
               Focused sets, one system at a time
             </h2>
           </div>
-          <p className="max-w-md text-sm leading-relaxed text-slate-600">
+          <p className="max-w-sm text-[15px] leading-relaxed text-slate-600">
             Open any bank to preview its video mnemonics, browse the syllabus and begin board-style practice.
           </p>
         </div>
@@ -153,12 +94,12 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
             <Reveal key={qbank.id} delay={index * 0.08}>
               <div
                 onClick={() => handleOpenDetail(qbank)}
-                className="group relative flex h-full flex-col justify-between rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-teal-500 cursor-pointer"
+                className="group relative flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-ink-950/10 bg-white p-5 transition-[border-color,box-shadow,transform] duration-500 ease-out-expo hover:-translate-y-0.5 hover:border-ink-950/25 hover:shadow-[0_28px_48px_-30px_rgba(5,8,12,0.4)]"
               >
                 <div>
                   {/* Video Mnemonic Preview Thumbnail */}
-                  {qbank.previewVideoUrl && (
-                    <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-md bg-slate-900 border border-slate-200">
+                  {qbank.previewVideoUrl ? (
+                    <div className="relative mb-5 aspect-video w-full overflow-hidden rounded-xl bg-slate-900">
                       <AutoPlayVideo
                         src={qbank.previewVideoUrl}
                         muted={isMuted}
@@ -185,6 +126,14 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                         </button>
                       </div>
                     </div>
+                  ) : (
+                    <div className="mb-5 flex aspect-video w-full flex-col justify-between rounded-xl bg-bone p-6">
+                      <LogoMark className="h-6 w-6 text-ink-950/30" />
+                      <div>
+                        <p className="font-display text-5xl tabular-nums leading-none text-ink-950">{qbank.totalQuestions}</p>
+                        <p className="mt-2 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">Board-style questions</p>
+                      </div>
+                    </div>
                   )}
 
                   <div className="flex items-center justify-between gap-3">
@@ -203,7 +152,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                     </button>
                   </div>
 
-                  <h3 className="mt-2.5 text-xl font-semibold leading-snug text-slate-900 group-hover:text-teal-700 transition-colors">
+                  <h3 className="mt-3 font-display text-[1.65rem] leading-tight text-ink-950">
                     {qbank.title}
                   </h3>
 
@@ -222,14 +171,14 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'tutor')}
-                      className="cursor-pointer rounded-md border border-slate-300 bg-white py-2.5 text-center text-sm font-semibold text-slate-800 transition-colors hover:border-teal-600 hover:text-teal-800"
+                      className="cursor-pointer rounded-full border border-ink-950/20 bg-white py-3 text-center text-sm font-medium text-ink-950 transition-colors hover:border-ink-950/50"
                     >
                       Tutor mode
                     </button>
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'timed')}
-                      className="cursor-pointer rounded-md bg-teal-700 py-2.5 text-center text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+                      className="cursor-pointer rounded-full bg-ink-950 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-ink-800"
                     >
                       Timed mode
                     </button>

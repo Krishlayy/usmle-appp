@@ -1,13 +1,17 @@
 import type { ReactNode } from 'react';
+import { Reveal } from '@/components/ui/Reveal';
+import { Eyebrow } from '@/components/marketing/LinkButton';
 
 /** Title block shared by the inner marketing pages. */
-export function PageHeader({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: ReactNode }) {
+export function PageHeader({ eyebrow, title, lead }: { eyebrow: string; title: ReactNode; lead?: ReactNode }) {
   return (
-    <header className="border-b border-slate-200 bg-slate-50">
-      <div className="mx-auto max-w-6xl px-5 py-14 md:px-10 md:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">{eyebrow}</p>
-        <h1 className="mt-3 max-w-3xl text-3xl font-semibold leading-tight text-slate-900 md:text-5xl">{title}</h1>
-        {lead && <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 md:text-lg">{lead}</p>}
+    <header className="bg-bone">
+      <div className="mx-auto max-w-[1200px] px-6 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
+        <Reveal y={24} duration={0.9}>
+          <Eyebrow>{eyebrow}</Eyebrow>
+          <h1 className="mt-6 max-w-4xl font-display text-[clamp(2.75rem,6vw,5rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink-950">{title}</h1>
+          {lead && <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-slate-600">{lead}</p>}
+        </Reveal>
       </div>
     </header>
   );

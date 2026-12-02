@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 /* -- Clinical design system ---------------------------------------------
    White and cool-gray surfaces, one clinical teal accent, hairline borders,
@@ -48,8 +48,14 @@
   --color-warning: #b7791f;
   --color-error: #c0392b;
 
-  --font-sans: var(--font-plex), 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: var(--font-plex), 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-display-face), 'Times New Roman', serif;
+  --color-ink-950: #05080c;
+  --color-ink-900: #0a1017;
+  --color-ink-800: #111a24;
+  --color-bone: #f6f4ef;
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-serif: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Headlines used `font-serif` (an editorial face). The clinical system uses one family. */
@@ -340,3 +346,25 @@
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.09);
 }
 
+
+/* Written companion for video mnemonics (rendered inside VideoMnemonicPlayer's dialog). */
+.mnemonic-prose { color: #1e2d3a; font-size: 0.9rem; line-height: 1.7; }
+.mnemonic-prose h1, .mnemonic-prose h2, .mnemonic-prose h3 { color: #0e3347; font-weight: 600; letter-spacing: -0.01em; }
+.mnemonic-prose h1 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; padding-top: 1.25rem; border-top: 1px solid #dde4ea; }
+.mnemonic-prose h1:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.mnemonic-prose h2 { font-size: 0.95rem; margin: 1.5rem 0 0.4rem; }
+.mnemonic-prose p { margin: 0.55rem 0; }
+.mnemonic-prose ul, .mnemonic-prose ol { margin: 0.6rem 0; padding-left: 1.25rem; }
+.mnemonic-prose ul { list-style: disc; }
+.mnemonic-prose ol { list-style: decimal; }
+.mnemonic-prose li { margin: 0.3rem 0; }
+.mnemonic-prose em { color: #4a5b6b; }
+.mnemonic-prose a { color: #1b6783; text-decoration: underline; }
+.mnemonic-prose table { display: block; overflow-x: auto; width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.8rem; }
+.mnemonic-prose th, .mnemonic-prose td { border: 1px solid #dde4ea; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+.mnemonic-prose tr:first-child td, .mnemonic-prose th { background: #eef2f5; font-weight: 600; color: #0e3347; }
+
+/* Display serif (Instrument Serif ships a single 400 weight). */
+@layer base {
+  .font-display { font-weight: 400; }
+}

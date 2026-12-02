@@ -1,44 +1,36 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
 import { Reveal } from '@/components/ui/Reveal';
-import { ArrowRight, LineChart } from 'lucide-react';
+import { Eyebrow, LinkButton } from '@/components/marketing/LinkButton';
 
-interface DashboardHeroSectionProps {
-  displayName?: string;
-}
-
-export function DashboardHeroSection({ displayName }: DashboardHeroSectionProps) {
+export function DashboardHeroSection({ displayName }: { displayName?: string }) {
   const first = displayName?.trim().split(/\s+/)[0];
 
   return (
-    <Reveal>
-      <section className="flex flex-col gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end md:justify-between">
+    <Reveal y={24} duration={0.9}>
+      <section className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Dashboard</p>
-          <h1 className="mt-2 text-3xl font-semibold text-slate-900 md:text-4xl">
-            {first ? `Welcome back, ${first}` : 'Welcome back'}
+          <Eyebrow>Dashboard</Eyebrow>
+          <h1 className="mt-6 font-display text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.02em] text-ink-950">
+            {first ? (
+              <>
+                Welcome back, <em className="text-teal-700">{first}.</em>
+              </>
+            ) : (
+              'Welcome back.'
+            )}
           </h1>
-          <p className="mt-2 max-w-xl text-base text-slate-600">
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-600">
             Resume a bank below, or build a custom block in tutor or timed mode.
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link
-            href="/dashboard/create-test"
-            className="inline-flex items-center gap-2 rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
-          >
+          <LinkButton href="/dashboard/create-test" tone="primary-light" arrow>
             Create custom block
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <Link
-            href="/dashboard/performance"
-            className="inline-flex items-center gap-2 rounded-md border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-600 hover:text-teal-800"
-          >
-            <LineChart className="h-4 w-4" aria-hidden />
+          </LinkButton>
+          <LinkButton href="/dashboard/performance" tone="secondary-light">
             Performance
-          </Link>
+          </LinkButton>
         </div>
       </section>
     </Reveal>

@@ -12,17 +12,19 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-bone text-ink-950">
       <PageHeader eyebrow="FAQ" title="Frequently asked questions" lead="Quick answers about how MicroQBank works." />
-      <section className="mx-auto w-full max-w-3xl px-5 py-16 md:px-10">
-        <FaqList items={FAQ} />
-        <p className="mt-10 text-sm text-slate-600">
-          Still unsure?{' '}
-          <Link href="/contact" className="font-semibold text-teal-700 underline underline-offset-4 hover:text-teal-900">
-            Contact us
-          </Link>
-          .
-        </p>
+      <section className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-28 md:px-10">
+        <div className="max-w-3xl">
+          <FaqList items={FAQ} />
+          <p className="mt-10 text-[15px] text-slate-600">
+            Still unsure?{' '}
+            <Link href="/contact" className="font-medium text-ink-950 underline decoration-ink-950/30 underline-offset-4 hover:decoration-ink-950">
+              Contact us
+            </Link>
+            .
+          </p>
+        </div>
       </section>
       <SiteFooter />
     </div>

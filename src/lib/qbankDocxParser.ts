@@ -13,6 +13,7 @@ export interface ParsedQuestion {
     id: string;
     text: string;
     isCorrect: boolean;
+    isYellowDistractor?: boolean;
     explanation?: string | null;
   }[];
   correctAnswer: string;
@@ -67,18 +68,26 @@ export async function parseQbankDocx(
 
   const fullHtml = mammothResult.value;
 
-  // 3. Match questions strictly matching Q<number>.
-  const qRegex = /<h1[^>]*>(?:<a[^>]*><\/a>)?<strong>Q(\d+)\.\s*([^<]+)<\/strong><\/h1>/gi;
+  // 3. Match questions strictly matching Q<number>. inside <h1> (including <br> splits like Q44)
+  const h1Regex = /<h1[^>]*>([\s\S]*?)<\/h1>/gi;
   const matches: Array<{ num: number; title: string; index: number; fullMatch: string }> = [];
 
   let m: RegExpExecArray | null;
-  while ((m = qRegex.exec(fullHtml)) !== null) {
-    matches.push({
-      num: parseInt(m[1], 10),
-      title: m[2].trim(),
-      index: m.index,
-      fullMatch: m[0],
-    });
+  while ((m = h1Regex.exec(fullHtml)) !== null) {
+    const innerText = m[1]
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<[^>]+>/g, '')
+      .trim();
+    const firstLine = innerText.split(/\r?\n/)[0]?.trim() || '';
+    const qMatch = firstLine.match(/^Q(\d+)\.\s*(.+)$/i);
+    if (qMatch) {
+      matches.push({
+        num: parseInt(qMatch[1], 10),
+        title: qMatch[2].trim(),
+        index: m.index,
+        fullMatch: m[0],
+      });
+    }
   }
 
   // Fallback: If no h1 strong Q matches, search more broadly
@@ -111,11 +120,11 @@ export async function parseQbankDocx(
 
     const $ = cheerio.load(qHtml);
 
-    // 1. Locate Answer Choices boundary
+    // 1. Locate Answer Choices boundary (may be heading h1-h4 or bold paragraph)
     let answerChoicesElem: any = null;
-    $('h1, h2, h3, h4').each((_: any, elem: any) => {
+    $('h1, h2, h3, h4, p').each((_: any, elem: any) => {
       const text = $(elem).text().trim();
-      if (/answer\s*choices/i.test(text)) {
+      if (/^answer\s*choices$/i.test(text)) {
         answerChoicesElem = $(elem);
       }
     });
@@ -156,8 +165,8 @@ export async function parseQbankDocx(
         }
       }
 
-      // Add clean paragraph text
-      if (node.is('p') || node.is('table')) {
+      // Add clean paragraph / table / list text
+      if (node.is('p') || node.is('table') || node.is('ul') || node.is('ol')) {
         $vignette('div').append(node.clone());
       }
     });
@@ -165,7 +174,7 @@ export async function parseQbankDocx(
     const vignetteHtml = $vignette('div').html() || '';
 
     // 3. Options extraction
-    const rawOptions: { id: string; text: string }[] = [];
+    const rawOptions: { id: string; text: string; isYellowDistractor?: boolean }[] = [];
 
     // Check table of options first
     if (answerChoicesElem) {
@@ -177,8 +186,13 @@ export async function parseQbankDocx(
             const id = $(cells[0]).text().trim().replace(/[^\w]/g, '');
             const htmlContent = $(cells[1]).html()?.trim() || $(cells[1]).text().trim();
             const cleanText = htmlContent.replace(/^<p>/i, '').replace(/<\/p>$/i, '').trim();
+            const marker = cells.length >= 3 ? $(cells[2]).text().trim() : '';
             if (id && cleanText) {
-              rawOptions.push({ id: id.toUpperCase(), text: cleanText });
+              rawOptions.push({
+                id: id.toUpperCase(),
+                text: cleanText,
+                isYellowDistractor: marker.includes('~'),
+              });
             }
           }
         });
@@ -210,7 +224,7 @@ export async function parseQbankDocx(
     // 5. Distractor Rationales (Why each option is right or wrong)
     let whyElem: any = null;
     $('h1, h2, h3, h4, p').each((_: any, elem: any) => {
-      if (/why each option is right or wrong/i.test($(elem).text())) {
+      if (/why each option is right or wron/i.test($(elem).text())) {
         whyElem = $(elem);
       }
     });
@@ -221,7 +235,7 @@ export async function parseQbankDocx(
       while (
         nextNode.length > 0 &&
         !nextNode.is('h1, h2, h3') &&
-        !/clinical pearl/i.test(nextNode.text())
+        !/^(?:clinical pearl|references:?)$/i.test(nextNode.text().trim())
       ) {
         const text = nextNode.text().trim();
         const m = text.match(/^([A-E])\.\s*([\s\S]*)/);
@@ -236,14 +250,15 @@ export async function parseQbankDocx(
       id: opt.id,
       text: opt.text,
       isCorrect: opt.id === correctAnswer,
+      isYellowDistractor: Boolean(opt.isYellowDistractor),
       explanation: optRationales[opt.id] || null,
     }));
 
     // 6. Explanation Section
     let explanationElem: any = null;
-    $('h1, h2, h3, h4').each((_: any, elem: any) => {
+    $('h1, h2, h3, h4, p').each((_: any, elem: any) => {
       const text = $(elem).text().trim();
-      if (/concept\s*explanation/i.test(text) || /^explanation$/i.test(text)) {
+      if (/^concept\s*explanation$/i.test(text) || /^explanation$/i.test(text)) {
         if (!explanationElem && answerChoicesElem && $(elem).index() > answerChoicesElem.index()) {
           explanationElem = $(elem);
         }
@@ -278,7 +293,7 @@ export async function parseQbankDocx(
         }
 
         // 2. Option breakdown section header
-        if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^why each option is right or wrong/i.test(text)) {
+        if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^why each option is right or wron/i.test(text)) {
           const cleanHtml = cheerio.load(`
             <div class="mt-8 mb-4 pt-5 border-t-2 border-slate-200/80 flex items-center gap-2 text-slate-900 select-text">
               <span class="font-mono text-xs font-bold uppercase tracking-wider">🎯 Option-by-Option Clinical Rationale</span>
@@ -362,8 +377,8 @@ export async function parseQbankDocx(
       });
 
       // Style Clinical Pearl into clean callout card
-      $expl('h1, h2, h3, h4').each((_: any, el: any) => {
-        if (/clinical pearl/i.test($expl(el).text().trim())) {
+      $expl('h1, h2, h3, h4, p').each((_: any, el: any) => {
+        if (/^clinical\s*pearl$/i.test($expl(el).text().trim())) {
           const nextP = $expl(el).next('p');
           if (nextP.length > 0) {
             const pearlText = nextP.html() || '';

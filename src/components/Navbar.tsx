@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import {
+  Clapperboard,
   LogOut,
   ShieldAlert,
   ChevronDown,
@@ -16,16 +17,16 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { Logo } from '@/components/brand/Logo';
 import { ProfileModal } from './ProfileModal';
 import { SupportModal } from './SupportModal';
 import { ResultsModal, type UserOverview } from './ResultsModal';
 
 const PUBLIC_LINKS = [
-  { href: '/features', label: 'Features' },
   { href: '/store', label: 'Question banks' },
-  { href: '/faq', label: 'FAQ' },
+  { href: '/mnemonics', label: 'Mnemonics' },
+  { href: '/features', label: 'How it works' },
   { href: '/about', label: 'About' },
-  { href: '/contact', label: 'Contact' },
 ];
 
 export default function Navbar() {
@@ -39,6 +40,7 @@ export default function Navbar() {
   const [overview, setOverview] = useState<UserOverview | null>(null);
   const [overviewLoading, setOverviewLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
 
   const loadOverview = useCallback(async () => {
     setOverviewLoading(true);
@@ -80,6 +82,14 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // The landing page opens on a dark hero: the bar floats transparent until the page scrolls.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Close the mobile drawer whenever the route changes
   useEffect(() => {
     setMobileOpen(false);
@@ -89,23 +99,21 @@ export default function Navbar() {
 
   const isAdmin = session?.user?.role === 'SUPERADMIN' || session?.user?.role === 'ADMIN';
   const isSuper = session?.user?.role === 'SUPERADMIN';
+  const overHero = pathname === '/' && !scrolled && !mobileOpen;
   const navTabClass = (isActive: boolean) =>
-    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium transition-colors cursor-pointer after:absolute after:inset-x-3 after:-bottom-[17px] after:h-0.5 after:bg-teal-600 after:transition-opacity ${
-      isActive ? 'text-teal-800 after:opacity-100' : 'text-slate-600 hover:text-teal-800 after:opacity-0 hover:after:opacity-40'
+    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-300 cursor-pointer after:absolute after:inset-x-3 after:-bottom-[17px] after:h-px after:transition-opacity ${
+      overHero
+        ? `after:bg-white ${isActive ? 'text-white after:opacity-100' : 'text-white/65 hover:text-white after:opacity-0 hover:after:opacity-40'}`
+        : `after:bg-ink-950 ${isActive ? 'text-ink-950 after:opacity-100' : 'text-slate-600 hover:text-ink-950 after:opacity-0 hover:after:opacity-40'}`
     }`;
   const mobileItem =
     'flex w-full items-center gap-3 rounded-md px-3 py-3 text-left text-sm font-medium text-slate-700 hover:bg-slate-100';
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur">
+      <header className={`${pathname === '/' ? 'fixed inset-x-0' : 'sticky'} top-0 z-40 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${overHero ? 'border-transparent bg-transparent text-white' : 'border-ink-950/10 bg-white/95 text-ink-950 backdrop-blur-xl'}`}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-10">
-          <Link href={session ? '/dashboard' : '/'} className="flex items-center gap-2.5 select-none">
-            <span className="grid h-8 w-8 place-items-center rounded-md bg-teal-800 text-[15px] font-bold text-white">M</span>
-            <span className="hidden text-[17px] font-semibold tracking-tight text-teal-900 min-[420px]:block">
-              MicroQBank
-            </span>
-          </Link>
+          <Logo href={session ? '/dashboard' : '/'} />
 
           {session ? (
             <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
@@ -116,6 +124,10 @@ export default function Navbar() {
               <Link href="/store" className={navTabClass(pathname === '/store')}>
                 <Layers className="h-3.5 w-3.5 opacity-70" />
                 Question banks
+              </Link>
+              <Link href="/mnemonics" className={navTabClass(pathname.startsWith('/mnemonics'))}>
+                <Clapperboard className="h-3.5 w-3.5 opacity-70" />
+                Mnemonics
               </Link>
               <button type="button" onClick={openAnalytics} className={navTabClass(false)}>
                 <BarChart3 className="h-3.5 w-3.5 opacity-70" />
@@ -146,12 +158,12 @@ export default function Navbar() {
                   onClick={() => setProfileOpen(!profileOpen)}
                   aria-haspopup="menu"
                   aria-expanded={profileOpen}
-                  className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white p-1 pl-3 text-slate-700 transition-colors hover:border-teal-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+                  className={`flex cursor-pointer items-center gap-2 rounded-full border p-1 pl-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 ${overHero ? 'border-white/20 bg-white/5 text-white hover:border-white/40' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'}`}
                 >
                   <span className="hidden pr-0.5 text-[13px] font-medium sm:inline">
                     {session.user?.name?.split(' ')[0] || 'Profile'}
                   </span>
-                  <span className="grid h-7 w-7 place-items-center rounded bg-teal-800 text-xs font-semibold text-white">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-ink-950 text-xs font-semibold text-white ring-1 ring-white/20">
                     {session.user?.name?.[0]?.toUpperCase() || session.user?.email?.[0]?.toUpperCase() || 'U'}
                   </span>
                   <ChevronDown className={`mr-1 h-3 w-3 text-slate-400 transition-transform ${profileOpen ? 'rotate-180' : ''}`} />
@@ -214,10 +226,10 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link href="/login" className="whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold text-slate-700 transition-colors hover:text-teal-800 sm:px-4">
+                <Link href="/login" className={`whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-300 sm:px-4 ${overHero ? 'text-white/80 hover:text-white' : 'text-slate-700 hover:text-ink-950'}`}>
                   Log in
                 </Link>
-                <Link href="/signup" className="whitespace-nowrap rounded-md bg-teal-700 px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-teal-800 sm:px-5">
+                <Link href="/signup" className={`whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 sm:px-5 ${overHero ? 'bg-white text-ink-950 hover:bg-white/90' : 'bg-ink-950 text-white hover:bg-ink-800'}`}>
                   Create account
                 </Link>
               </div>
@@ -228,7 +240,7 @@ export default function Navbar() {
               onClick={() => setMobileOpen((v) => !v)}
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
-              className="grid h-9 w-9 place-items-center rounded-md text-slate-700 hover:bg-slate-100 md:hidden"
+              className={`grid h-9 w-9 place-items-center rounded-full md:hidden ${overHero ? 'text-white hover:bg-white/10' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -244,6 +256,9 @@ export default function Navbar() {
                 </Link>
                 <Link href="/store" className={mobileItem}>
                   <Layers className="h-4 w-4 text-teal-700" /> Question banks
+                </Link>
+                <Link href="/mnemonics" className={mobileItem}>
+                  <Clapperboard className="h-4 w-4 text-teal-700" /> Mnemonics
                 </Link>
                 <button type="button" onClick={openAnalytics} className={mobileItem}>
                   <BarChart3 className="h-4 w-4 text-teal-700" /> Results

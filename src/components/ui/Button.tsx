@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Loader } from './Loader';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -11,12 +11,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = '', variant = 'primary', size = 'md', isLoading = false, children, disabled, ...props }, ref) => {
 
     const baseStyles =
-      'inline-flex items-center justify-center rounded-md font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-50';
+      'inline-flex items-center justify-center rounded-lg font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950 disabled:cursor-not-allowed disabled:opacity-50';
 
     // Primary: teal fill, white text. Secondary: hairline, inherits text colour.
     const variants = {
-      primary: 'border border-teal-900 bg-teal-900 text-white shadow-sm hover:bg-teal-800',
-      secondary: 'border border-slate-300 bg-white text-teal-900 hover:border-teal-700 hover:bg-teal-50',
+      primary: 'border border-ink-950 bg-ink-950 text-white hover:bg-ink-800',
+      secondary: 'border border-ink-950/20 bg-white text-ink-950 hover:border-ink-950/45 hover:bg-ink-950/[0.03]',
       tertiary: 'bg-transparent text-inherit underline-offset-4 opacity-80 hover:underline hover:opacity-100',
       ghost: 'bg-transparent text-inherit opacity-80 hover:bg-slate-100 hover:opacity-100',
     };
