@@ -265,13 +265,6 @@ export function SettingsSidebar({ onClose }: SettingsSidebarProps) {
                 onChange={() => updateSetting('showShortcuts', !settings.showShortcuts)} 
               />
               <MinimalToggle 
-                icon={<Clock className="w-4 h-4" />}
-                label="Countdown Timer Display" 
-                description="Show or hide the block countdown timer in the top header"
-                checked={settings.showTimer} 
-                onChange={() => updateSetting('showTimer', !settings.showTimer)} 
-              />
-              <MinimalToggle 
                 icon={<AlertCircle className="w-4 h-4" />}
                 label="Confirm Omission Warning" 
                 description="Prompt a confirmation dialog when attempting to proceed past an unanswered question"

@@ -1,114 +1,106 @@
 import { useState, useEffect, useRef } from 'react';
 
 const formatTime = (seconds: number) => {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  const s = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const mm = String(m).padStart(2, '0');
+  const ss = String(sec).padStart(2, '0');
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 };
 
-export function TimerDisplay({ 
-  initialTimeLeft, 
-  initialElapsed, 
-  isTimed, 
+/** Re-render ~4x/second; every value shown is derived from the wall clock, never from counting ticks. */
+function useNow(active: boolean) {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const id = setInterval(() => setTick((t) => t + 1), 250);
+    return () => clearInterval(id);
+  }, [active]);
+  return Date.now();
+}
+
+/**
+ * Block timer. Counts up continuously (`elapsed`) and, for timed blocks, can show the time left (`remaining`).
+ * Wall-clock based: survives tab throttling, remounts and layout switches. Freezes only while `isPaused`.
+ */
+export function TimerDisplay({
+  initialTimeLeft,
+  initialElapsed,
+  isTimed,
   onTimeUp,
   isPaused = false,
-  type = 'combined',
-  className = ''
-}: { 
-  initialTimeLeft: number | null, 
-  initialElapsed: number, 
-  isTimed: boolean, 
-  onTimeUp: () => void,
-  isPaused?: boolean,
-  type?: 'elapsed' | 'remaining' | 'combined',
-  className?: string
+  type = 'elapsed',
+  className = '',
+}: {
+  initialTimeLeft: number | null;
+  initialElapsed: number;
+  isTimed: boolean;
+  onTimeUp: () => void;
+  isPaused?: boolean;
+  type?: 'elapsed' | 'remaining' | 'combined';
+  className?: string;
 }) {
-  // Wall-clock based so background-tab throttling or a slow render never loses seconds.
-  // `accruedMs` holds time banked before the last pause; `resumedAt` marks the current run.
-  const accruedMs = useRef(0);
+  const accruedMs = useRef(initialElapsed * 1000);
   const resumedAt = useRef<number | null>(isPaused ? null : Date.now());
-  const [, forceTick] = useState(0);
-
-  const onTimeUpRef = useRef(onTimeUp);
   const firedRef = useRef(false);
+  const onTimeUpRef = useRef(onTimeUp);
   useEffect(() => { onTimeUpRef.current = onTimeUp; }, [onTimeUp]);
 
   useEffect(() => {
-    if (isPaused) {
-      if (resumedAt.current !== null) {
-        accruedMs.current += Date.now() - resumedAt.current;
-        resumedAt.current = null;
-      }
-      return;
+    if (isPaused && resumedAt.current !== null) {
+      accruedMs.current += Date.now() - resumedAt.current;
+      resumedAt.current = null;
+    } else if (!isPaused && resumedAt.current === null) {
+      resumedAt.current = Date.now();
     }
-    if (resumedAt.current === null) resumedAt.current = Date.now();
-    const id = setInterval(() => forceTick(t => t + 1), 250);
-    return () => clearInterval(id);
   }, [isPaused]);
 
-  const runMs = accruedMs.current + (resumedAt.current !== null ? Date.now() - resumedAt.current : 0);
-  const runSec = Math.floor(runMs / 1000);
-  const timeElapsed = initialElapsed + runSec;
-  const timeLeft = initialTimeLeft === null ? null : Math.max(0, initialTimeLeft - runSec);
+  const now = useNow(!isPaused);
+  const elapsed = Math.floor((accruedMs.current + (resumedAt.current !== null ? now - resumedAt.current : 0)) / 1000);
+  const remaining = isTimed && initialTimeLeft !== null ? Math.max(0, initialTimeLeft - (elapsed - initialElapsed)) : null;
 
   useEffect(() => {
-    if (isTimed && timeLeft !== null && timeLeft <= 0 && !firedRef.current) {
+    if (remaining === 0 && !firedRef.current) {
       firedRef.current = true;
       onTimeUpRef.current();
     }
-  }, [isTimed, timeLeft]);
-  if (type === 'elapsed') {
-    return <span className={className}>{formatTime(timeElapsed)}</span>;
-  }
-  if (type === 'remaining') {
-    return <span className={className}>{timeLeft !== null ? formatTime(timeLeft) : '--:--:--'}</span>;
-  }
+  }, [remaining]);
 
-  let colorClass = "text-primary";
-  if (isTimed && timeLeft !== null) {
-    if (timeLeft < 60) colorClass = "text-red-600";
-    else if (timeLeft < 300) colorClass = "text-amber-600";
-  }
+  const text =
+    type === 'remaining' && remaining !== null
+      ? formatTime(remaining)
+      : type === 'combined' && remaining !== null
+        ? `${formatTime(elapsed)} / ${formatTime(remaining)}`
+        : formatTime(elapsed);
 
-  return (
-    <div className={`font-mono font-bold tracking-wider transition-colors duration-500 ${colorClass} ${className}`}>
-      {isTimed ? (timeLeft !== null ? formatTime(timeLeft) : '--:--:--') : formatTime(timeElapsed)}
-    </div>
-  );
+  return <span className={`tabular-nums ${className}`} suppressHydrationWarning>{text}</span>;
 }
 
+/**
+ * Per-question timer. Counts up while this question is on screen and the block is not paused.
+ * `getSeconds` returns the question's committed time plus its still-open interval, so the value is
+ * always correct after navigation, pause/resume or reload. `onCheckpoint` banks time every 10 s.
+ */
 export function QuestionTimerDisplay({
-  questionId,
-  baseSeconds,
+  getSeconds,
   isTicking,
   onCheckpoint,
   className = '',
 }: {
-  questionId: string;
-  baseSeconds: number;
+  getSeconds: () => number;
   isTicking: boolean;
   onCheckpoint: () => void;
   className?: string;
 }) {
-  const [localElapsed, setLocalElapsed] = useState(0);
-  const onCheckpointRef = useRef(onCheckpoint);
-  useEffect(() => { onCheckpointRef.current = onCheckpoint; }, [onCheckpoint]);
-
+  useNow(isTicking);
+  const checkpointRef = useRef(onCheckpoint);
+  useEffect(() => { checkpointRef.current = onCheckpoint; }, [onCheckpoint]);
   useEffect(() => {
-    setLocalElapsed(0);
     if (!isTicking) return;
-
-    let ticks = 0;
-    const interval = setInterval(() => {
-      ticks += 1;
-      setLocalElapsed(ticks);
-      if (ticks % 10 === 0) {
-        onCheckpointRef.current();
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [questionId, baseSeconds, isTicking]);
-
-  return <span className={className}>{formatTime(baseSeconds + localElapsed)}</span>;
+    const id = setInterval(() => checkpointRef.current(), 10000);
+    return () => clearInterval(id);
+  }, [isTicking]);
+  return <span className={`tabular-nums ${className}`} suppressHydrationWarning>{formatTime(getSeconds())}</span>;
 }

@@ -415,6 +415,10 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
   const currentQRef = useRef(currentQ);
   useEffect(() => { currentQRef.current = currentQ; }, [currentQ]);
 
+  // Seconds spent on the current question: committed time plus the still-open interval.
+  const questionSecondsNow = () =>
+    (currentQ?.timeTakenSec ?? 0) + (isPaused ? 0 : Math.max(0, Math.floor((Date.now() - questionStartTimeRef.current) / 1000)));
+
   // --- Single source of truth for question timing --------------------------------
   // Computes how much time has elapsed since the last commit (navigation, answer
   // selection, or a periodic checkpoint from the live QuestionTimerDisplay), adds it
@@ -1361,20 +1365,44 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         <footer className="h-[42px] bg-[#003366] text-white flex items-center justify-between px-4 shrink-0 select-none border-t border-[#002244] z-20">
           
           {/* Left Timer Box */}
-          <div className="border border-[#2a6699] bg-[#002244] text-white px-3 py-1 flex items-center gap-3 rounded-xs text-[11px] font-mono select-none">
-            <span className="text-slate-300">Block Time Remaining:</span>
-            {settings.showTimer !== false ? (
-              <TimerDisplay 
+          <div className="border border-[#2a6699] bg-[#002244] text-white px-3 py-1 flex items-center gap-4 rounded-xs text-[11px] font-mono select-none">
+            <span className="flex items-center gap-2">
+              <span className="text-slate-300">Block Time:</span>
+              <TimerDisplay
                 initialElapsed={blockElapsedNow()}
                 initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
-                isTimed={session.mode === 'timed'} 
+                isTimed={false}
                 isPaused={isPaused}
                 onTimeUp={handleTimeUp}
-                type="remaining"
+                type="elapsed"
                 className="font-bold text-white tracking-tight"
               />
-            ) : (
-              <span className="font-bold text-white">--:--</span>
+            </span>
+            {session.mode === 'timed' && session.durationSec ? (
+              <span className="flex items-center gap-2 border-l border-[#2a6699] pl-4">
+                <span className="text-slate-300">Time Left:</span>
+                <TimerDisplay
+                  initialElapsed={blockElapsedNow()}
+                  initialTimeLeft={Math.max(0, session.durationSec - blockElapsedNow())}
+                  isTimed
+                  isPaused={isPaused}
+                  onTimeUp={handleTimeUp}
+                  type="remaining"
+                  className="font-bold text-white tracking-tight"
+                />
+              </span>
+            ) : null}
+            {session.mode !== 'review' && (
+              <span className="flex items-center gap-2 border-l border-[#2a6699] pl-4">
+                <span className="text-slate-300">Question Time:</span>
+                <QuestionTimerDisplay
+                  key={currentQ.id}
+                  getSeconds={questionSecondsNow}
+                  isTicking={!isPaused}
+                  onCheckpoint={commitElapsedTime}
+                  className="font-bold text-white tracking-tight"
+                />
+              </span>
             )}
           </div>
           
@@ -1769,17 +1797,39 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
           <div className="flex items-center gap-1 font-mono text-sm tabular-nums text-slate-900">
             <Clock className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-            {settings.showTimer !== false ? (
+            <span title="Block time" className="text-slate-900">
               <TimerDisplay
                 initialElapsed={blockElapsedNow()}
                 initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
-                isTimed={session.mode === 'timed'}
+                isTimed={false}
                 isPaused={isPaused}
                 onTimeUp={handleTimeUp}
-                type={session.mode === 'timed' ? 'remaining' : 'elapsed'}
+                type="elapsed"
               />
-            ) : (
-              <span className="text-slate-500">--:--</span>
+            </span>
+            {session.mode === 'timed' && session.durationSec ? (
+              <span title="Time left in block" className="ml-3 flex items-center gap-1.5 border-l border-slate-300 pl-3">
+                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-slate-500">Left</span>
+                <TimerDisplay
+                  initialElapsed={blockElapsedNow()}
+                  initialTimeLeft={Math.max(0, session.durationSec - blockElapsedNow())}
+                  isTimed
+                  isPaused={isPaused}
+                  onTimeUp={handleTimeUp}
+                  type="remaining"
+                />
+              </span>
+            ) : null}
+            {session.mode !== 'review' && (
+              <span title="Time on this question" className="ml-3 flex items-center gap-1.5 border-l border-slate-300 pl-3 text-teal-700">
+                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-slate-500">Q</span>
+                <QuestionTimerDisplay
+                  key={currentQ.id}
+                  getSeconds={questionSecondsNow}
+                  isTicking={!isPaused}
+                  onCheckpoint={commitElapsedTime}
+                />
+              </span>
             )}
             {session.mode !== 'review' && (
               <button type="button" onClick={() => setIsPaused(true)} aria-label="Pause block" title="Pause" className={`${iconBtn} ml-1 h-7 w-7`}>
