@@ -7,7 +7,7 @@ export default function NotFound() {
     <div className="flex min-h-screen flex-col bg-bone text-ink-950">
       <div className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-center px-6 py-24 md:px-10">
         <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-teal-700">Error 404</p>
-        <h1 className="mt-6 max-w-2xl font-display text-[clamp(3rem,7vw,6rem)] font-normal leading-[1] tracking-[-0.02em]">
+        <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.5rem,5vw,4rem)] font-normal leading-[1.06] tracking-[-0.015em]">
           This page <em className="text-teal-700">does not exist.</em>
         </h1>
         <p className="mt-7 max-w-md text-[17px] leading-relaxed text-slate-600">It may have moved, or the link may be mistyped.</p>

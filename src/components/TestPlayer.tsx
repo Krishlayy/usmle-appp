@@ -137,6 +137,12 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
     } catch (e) {
       console.error('Failed to load local state', e);
     }
+    try {
+      if (typeof window !== 'undefined') {
+        const times = JSON.parse(localStorage.getItem(`qtime-${session.id}`) || '{}');
+        initialQs = initialQs.map(q => ({ ...q, timeTakenSec: Math.max(q.timeTakenSec || 0, times[q.id] || 0) }));
+      }
+    } catch { /* ignore corrupt local timing */ }
     useTestPlayerStore.setState({ sessionId: session.id, questions: initialQs, currentIndex: initialIndex, isPaused: false });
   }
   
@@ -244,6 +250,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      keepalive: true, // survives page unload so a refresh never drops the last seconds
     }).catch((err) => {
       console.error('Save failed', err);
       pushToSyncQueue(payload);
@@ -294,6 +301,10 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
   // Replaces the old `questionStartTime` state — nothing needs to re-render off of
   // this value directly, it's only read/written inside commitElapsedTime.
   const questionStartTimeRef = useRef(Date.now());
+  // Whole-block seconds: committed per-question time plus the still-open interval of the active question.
+  // Only read when a TimerDisplay mounts, so a remount (layout switch, resume) never resets to 0.
+  const blockElapsedNow = () =>
+    initialElapsed + (isPaused ? 0 : Math.max(0, Math.floor((Date.now() - questionStartTimeRef.current) / 1000)));
   const [isObscured, setIsObscured] = useState(false);
   
   const [showCalculator, setShowCalculator] = useState(false);
@@ -343,6 +354,16 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
     const targetRef = qContains ? questionContentRef : explanationContentRef;
     if (targetRef.current) {
+      // Images, figures, captions and image-only tables are never highlightable: lock them as
+      // non-editable islands so execCommand skips them instead of wrapping/corrupting them.
+      const NON_PROSE = 'img, figure, figcaption, .clinical-figure-caption, svg, video, table:has(img)';
+      const locked = Array.from(targetRef.current.querySelectorAll<HTMLElement>(NON_PROSE));
+      const startEl = range.startContainer instanceof Element ? range.startContainer : range.startContainer.parentElement;
+      const endEl = range.endContainer instanceof Element ? range.endContainer : range.endContainer.parentElement;
+      if (startEl?.closest(NON_PROSE) && endEl?.closest(NON_PROSE)) {
+        return; // selection lives entirely inside an image/caption
+      }
+      locked.forEach(el => el.setAttribute('contenteditable', 'false'));
       targetRef.current.contentEditable = 'true';
       try {
         document.execCommand('styleWithCSS', false, true as any);
@@ -364,6 +385,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
       
       targetRef.current.contentEditable = 'false';
       
+      locked.forEach(el => el.removeAttribute('contenteditable'));
       const newHtml = targetRef.current.innerHTML;
       const updates = qContains ? { highlightedQuestionText: newHtml } : { highlightedExplanation: newHtml };
       updateCurrentQuestionState(updates);
@@ -408,10 +430,34 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
     if (!q || deltaSec <= 0) return;
 
     const timeTakenSec = q.timeTakenSec + deltaSec;
+    // Synchronous local copy: on a refresh the next page can read the DB before the in-flight
+    // autosave lands, so the loader takes max(server, local) per question.
+    try {
+      const key = `qtime-${session.id}`;
+      const map = JSON.parse(localStorage.getItem(key) || '{}');
+      map[q.id] = Math.max(map[q.id] || 0, timeTakenSec);
+      localStorage.setItem(key, JSON.stringify(map));
+    } catch { /* storage unavailable: server copy still applies */ }
     setQuestions(prev => prev.map((qq, i) => (i === idx ? { ...qq, timeTakenSec } : qq)));
     scheduleAutosave(q.id, { timeTakenSec });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scheduleAutosave]);
+
+  // Refresh / tab close / tab switch: bank the open interval and send it immediately (keepalive),
+  // so per-question and block time are never lost between the 10s checkpoints.
+  useEffect(() => {
+    const flush = () => {
+      if (!useTestPlayerStore.getState().isPaused) commitElapsedTime();
+      flushPendingSaves();
+    };
+    const onHide = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
+    document.addEventListener('visibilitychange', onHide);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      document.removeEventListener('visibilitychange', onHide);
+    };
+  }, [commitElapsedTime, flushPendingSaves]);
 
   const finishSession = useCallback(async (finalQuestions: SessionQuestion[]) => {
     commitElapsedTime();
@@ -1319,8 +1365,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
             <span className="text-slate-300">Block Time Remaining:</span>
             {settings.showTimer !== false ? (
               <TimerDisplay 
-                initialElapsed={0} 
-                initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - initialElapsed) : null} 
+                initialElapsed={blockElapsedNow()}
+                initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
                 isTimed={session.mode === 'timed'} 
                 isPaused={isPaused}
                 onTimeUp={handleTimeUp}
@@ -1725,8 +1771,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
             <Clock className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
             {settings.showTimer !== false ? (
               <TimerDisplay
-                initialElapsed={0}
-                initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - initialElapsed) : null}
+                initialElapsed={blockElapsedNow()}
+                initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
                 isTimed={session.mode === 'timed'}
                 isPaused={isPaused}
                 onTimeUp={handleTimeUp}

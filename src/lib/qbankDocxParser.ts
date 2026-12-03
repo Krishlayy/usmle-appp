@@ -2,6 +2,7 @@ import mammoth from 'mammoth';
 import * as cheerio from 'cheerio';
 import fs from 'fs';
 import path from 'path';
+import { replaceOmmlInDocx } from './docxMath';
 
 export interface ParsedQuestion {
   num: number;
@@ -48,8 +49,10 @@ export async function parseQbankDocx(
   // 2. Convert DOCX with mammoth, extracting images
   let imageCounter = 0;
   const mammothResult = await mammoth.convertToHtml(
-    { buffer: fileBuffer },
+    { buffer: await replaceOmmlInDocx(fileBuffer) },
     {
+      // mammoth drops Word underline by default; keep it as <u>.
+      styleMap: ['u => u'],
       convertImage: mammoth.images.imgElement(async (image: any) => {
         imageCounter++;
         const extension = image.contentType.split('/')[1] || 'png';
@@ -147,7 +150,10 @@ export async function parseQbankDocx(
     const vignetteImages: string[] = [];
 
     vignetteNodes.forEach((node) => {
-      if (node.is('h1, h2, h3') && /clinical vignette/i.test(node.text())) {
+      if (
+        (node.is('h1, h2, h3') && /clinical vignette/i.test(node.text())) ||
+        (node.is('p') && /^clinical vignette:?$/i.test(node.text().trim()))
+      ) {
         return; // Skip "Clinical vignette" heading label
       }
 
@@ -277,8 +283,17 @@ export async function parseQbankDocx(
       }
 
       const $expl = cheerio.load('<div></div>');
+      // Append ONLY to this root. $expl('div') also matches the header boxes added below, which used to
+      // nest every following paragraph inside them and duplicate the whole explanation.
+      const root = $expl('div').first();
       explNodes.forEach((node) => {
         const text = node.text().trim();
+
+        // Part dividers (e.g. "II. Epithelium and the Cell Surface") sit between questions in the Word file;
+        // they belong to no question, so they must not trail the previous explanation.
+        if (node.is('h1, h2') && /^[IVX]+\.\s/.test(text)) return;
+        // Empty spacer paragraphs carry no content.
+        if (node.is('p') && !text && node.find('img').length === 0) return;
 
         // 1. Concept explanation section header
         if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^concept explanation/i.test(text)) {
@@ -288,7 +303,7 @@ export async function parseQbankDocx(
               <span class="font-mono text-xs font-bold uppercase tracking-wider">Clinical &amp; Pathophysiological Mechanism</span>
             </div>
           `)('div');
-          $expl('div').append(cleanHtml);
+          root.append(cleanHtml);
           return;
         }
 
@@ -299,7 +314,7 @@ export async function parseQbankDocx(
               <span class="font-mono text-xs font-bold uppercase tracking-wider">🎯 Option-by-Option Clinical Rationale</span>
             </div>
           `)('div');
-          $expl('div').append(cleanHtml);
+          root.append(cleanHtml);
           return;
         }
 
@@ -310,7 +325,7 @@ export async function parseQbankDocx(
               📚 References &amp; Clinical Literature
             </div>
           `)('div');
-          $expl('div').append(cleanHtml);
+          root.append(cleanHtml);
           return;
         }
 
@@ -373,7 +388,7 @@ export async function parseQbankDocx(
           );
         }
 
-        $expl('div').append(node.clone());
+        root.append(node.clone());
       });
 
       // Style Clinical Pearl into clean callout card
@@ -404,7 +419,7 @@ export async function parseQbankDocx(
         }
       });
 
-      explanationHtml = $expl('div').html() || '';
+      explanationHtml = root.html() || '';
     }
 
     const vInfo = videoMapping[current.num];

@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
-import { QuickPracticeModal, QBankData } from './QuickPracticeModal';
+import { ArrowUpRight, Loader2 } from 'lucide-react';
+import { useStartBlock } from '@/hooks/useStartBlock';
 import { QBankDetailModal, QBankDetailData } from './QBankDetailModal';
 import { SupportModal } from './SupportModal';
 import { Reveal } from '@/components/ui/Reveal';
@@ -35,9 +35,7 @@ interface DashboardQBanksGridProps {
 }
 
 export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: DashboardQBanksGridProps) {
-  const [practice, setPractice] = useState<QBankData | null>(null);
-  const [practiceMode, setPracticeMode] = useState<'tutor' | 'timed'>('tutor');
-  const [practiceOpen, setPracticeOpen] = useState(false);
+  const { start, pending, error, clearError } = useStartBlock();
   const [detail, setDetail] = useState<QBankDetailData | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -55,22 +53,9 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
     };
   };
 
-  const openPractice = (qbank: Bank, mode: 'tutor' | 'timed') => {
-    const s = stats(qbank);
-    setPractice({
-      id: qbank.id,
-      title: qbank.title,
-      slug: qbank.slug,
-      description: qbank.description || undefined,
-      totalQuestions: s.total,
-      specialtyTag: qbank.specialtyTag,
-      completionPercentage: s.pct,
-      accuracy: s.accuracy,
-      attemptedCount: s.attempted,
-    });
-    setPracticeMode(mode);
-    setPracticeOpen(true);
-  };
+  // One click = one block in the clicked mode; no second mode picker.
+  const launch = (qbank: Bank, mode: 'tutor' | 'timed') => start(qbank.slug, mode, stats(qbank).total);
+  const isPending = (slug: string, mode: 'tutor' | 'timed') => pending?.slug === slug && pending.mode === mode;
 
   const openDetail = (qbank: Bank) => {
     setDetail({
@@ -149,16 +134,22 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
                   <div className="grid grid-cols-2 gap-3" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
-                      onClick={() => openPractice(qbank, 'tutor')}
-                      className="cursor-pointer rounded-full border border-ink-950/20 bg-white py-3 text-center text-sm font-medium text-ink-950 transition-colors hover:border-ink-950/50"
+                      onClick={() => launch(qbank, 'tutor')}
+                      disabled={pending !== null}
+                      aria-busy={isPending(qbank.slug, 'tutor')}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-ink-950/20 bg-white py-3 text-center text-sm font-medium text-ink-950 transition-[border-color,transform] hover:border-ink-950/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     >
+                      {isPending(qbank.slug, 'tutor') && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
                       Tutor mode
                     </button>
                     <button
                       type="button"
-                      onClick={() => openPractice(qbank, 'timed')}
-                      className="cursor-pointer rounded-full bg-ink-950 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-ink-800"
+                      onClick={() => launch(qbank, 'timed')}
+                      disabled={pending !== null}
+                      aria-busy={isPending(qbank.slug, 'timed')}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-ink-950 py-3 text-center text-sm font-medium text-white transition-[background-color,transform] hover:bg-ink-800 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     >
+                      {isPending(qbank.slug, 'timed') && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
                       Timed mode
                     </button>
                   </div>
@@ -169,7 +160,14 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
         })}
       </div>
 
-      {practice && <QuickPracticeModal isOpen={practiceOpen} onClose={() => setPracticeOpen(false)} qbank={practice} defaultMode={practiceMode} />}
+      {error && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {error}{' '}
+          <button type="button" onClick={clearError} className="underline underline-offset-2">
+            Dismiss
+          </button>
+        </p>
+      )}
 
       <QBankDetailModal
         isOpen={detailOpen}
@@ -177,7 +175,10 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
         qbank={detail}
         onLaunchMode={(mode) => {
           const matched = purchases.find((p) => p.qbank.id === detail?.id)?.qbank;
-          if (matched) openPractice(matched, mode);
+          if (matched) {
+            setDetailOpen(false);
+            launch(matched, mode);
+          }
         }}
         onOpenSupport={(title) => {
           setSupportSubject(title);

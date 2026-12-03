@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 /* -- Clinical design system ---------------------------------------------
    White and cool-gray surfaces, one clinical teal accent, hairline borders,
@@ -276,19 +276,8 @@
   margin: 0.75rem 0 1.5rem 0;
 }
 
-.qbank-explanation-body p:has(> em:only-child),
-.qbank-explanation-body p > em:only-child {
-  font-size: 0.8125rem;
-  font-style: italic;
-  color: #64748b;
-  background-color: #f8fafc;
-  border-left: 3px solid #0d9488;
-  padding: 0.5rem 0.875rem;
-  border-radius: 0 0.5rem 0.5rem 0;
-  margin-top: 0.25rem;
-  margin-bottom: 1.25rem;
-  display: block;
-}
+/* Italic words inside a paragraph (e.g. species names) stay inline. Real figure captions are converted to
+   .clinical-figure-caption by formatExplanationHtml, so no caption styling is applied by element shape here. */
 
 /* Medical Comparison Tables */
 .qbank-explanation-body table {
@@ -364,7 +353,65 @@
 .mnemonic-prose th, .mnemonic-prose td { border: 1px solid #dde4ea; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
 .mnemonic-prose tr:first-child td, .mnemonic-prose th { background: #eef2f5; font-weight: 600; color: #0e3347; }
 
-/* Display serif (Instrument Serif ships a single 400 weight). */
+/* --------------------------------------------------------------------------
+   Explanation structure: headings, lists, rationales, references (typography only)
+   -------------------------------------------------------------------------- */
+.qbank-explanation-body { font-size: 0.9375rem; overflow-wrap: break-word; }
+.qbank-explanation-body h1,
+.qbank-explanation-body h2,
+.qbank-explanation-body h3,
+.qbank-explanation-body h4 {
+  color: #0f172a;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  margin: 1.75rem 0 0.6rem;
+}
+.qbank-explanation-body h1 { font-size: 1.125rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; }
+.qbank-explanation-body h1:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.qbank-explanation-body h2 { font-size: 1.0625rem; }
+.qbank-explanation-body h3,
+.qbank-explanation-body h4 { font-size: 0.9375rem; color: #0f766e; }
+.qbank-explanation-body strong { color: #0f172a; font-weight: 650; }
+.qbank-explanation-body ul,
+.qbank-explanation-body ol { margin: 0.75rem 0 1.1rem; padding-left: 1.5rem; }
+.qbank-explanation-body ul { list-style: disc; }
+.qbank-explanation-body ol { list-style: decimal; }
+.qbank-explanation-body li { margin: 0.4rem 0; padding-left: 0.2rem; line-height: 1.7; }
+.qbank-explanation-body li::marker { color: #0d9488; }
+.qbank-explanation-body li > p { margin-bottom: 0.35rem; }
+.qbank-explanation-body sup,
+.qbank-explanation-body sub { font-size: 0.75em; line-height: 0; }
+.qbank-explanation-body a { color: #0f766e; text-decoration: underline; text-underline-offset: 2px; }
+.qbank-explanation-body blockquote {
+  margin: 1rem 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid #cbd5e1;
+  color: #475569;
+}
+/* Wide tables scroll instead of crushing their columns. */
+/* formatExplanationHtml wraps every table in .qbank-table-scroll so wide tables scroll sideways on phones
+   while header and body columns stay aligned (a real table, not display:block). */
+.qbank-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.25rem 0; }
+.qbank-explanation-body table { margin: 0; min-width: 32rem; }
+/* Image-only tables (figure grids) must not look like data tables or zebra-stripe. */
+.qbank-explanation-body table:has(img) td { background: transparent; border-color: transparent; padding: 0.25rem; }
+.qbank-explanation-body table:has(img) tr:hover td { background: transparent; }
+.qbank-explanation-body table:has(img) { border-color: transparent; }
+
+@media (max-width: 640px) {
+  .qbank-explanation-body { font-size: 0.9rem; }
+  .mnemonic-prose { font-size: 0.875rem; }
+}
+.mnemonic-prose { overflow-wrap: break-word; }
+.mnemonic-prose .mnemonic-kicker { margin: 0 0 0.15rem; font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #155270; }
+.mnemonic-prose .mnemonic-kicker-sub { margin: 0 0 1.1rem; color: #4a5b6b; font-weight: 500; }
+.mnemonic-prose h3 { font-size: 0.9rem; margin: 1.25rem 0 0.35rem; }
+.mnemonic-prose strong { color: #0e3347; font-weight: 650; }
+.mnemonic-prose sup, .mnemonic-prose sub { font-size: 0.75em; line-height: 0; }
+.mnemonic-prose img { max-width: 100%; height: auto; border-radius: 0.5rem; }
+
+/* Display serif: Fraunces is variable; 380 + optical sizing reads refined at headline sizes. */
 @layer base {
-  .font-display { font-weight: 400; }
+  .font-display { font-weight: 380; font-variation-settings: 'SOFT' 30; font-optical-sizing: auto; }
 }

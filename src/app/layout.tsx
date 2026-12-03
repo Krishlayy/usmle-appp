@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Instrument_Serif } from "next/font/google";
+import { Inter, Fraunces } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { LayoutUIWrapper } from "@/components/LayoutUIWrapper";
 import "./globals.css";
 
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-body", display: "swap" });
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-display-face", display: "swap" });
+const display = Fraunces({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--font-display-face", display: "swap" });
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
 

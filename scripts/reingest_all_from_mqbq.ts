@@ -4,11 +4,13 @@ import mammoth from 'mammoth';
 import * as cheerio from 'cheerio';
 import { parseQbankDocx } from '../src/lib/qbankDocxParser';
 
-// Always target the verified Vercel production Neon database when present, or fall back to env.
-const PROD_DB =
-  'postgresql://neondb_owner:npg_dqHa0iF8nDVP@ep-cool-wildflower-atokg8fn-pooler.c-9.us-east-1.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require';
-if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('localhost')) {
-  process.env.DATABASE_URL = PROD_DB;
+// Target database comes ONLY from DATABASE_URL (never hardcode credentials).
+if (!process.env.DATABASE_URL) {
+  throw new Error('DATABASE_URL is not set.');
+}
+// This script DELETES all qbanks, purchases, sessions, progress and highlights before re-inserting.
+if (process.env.ALLOW_DESTRUCTIVE_REINGEST !== '1') {
+  throw new Error('Refusing to wipe the database. Set ALLOW_DESTRUCTIVE_REINGEST=1 to confirm, or use scripts/sync_explanations_from_mqbq.ts for a non-destructive update.');
 }
 
 const MQBQ_ROOT = 'C:\\Projects\\MQb-Q';

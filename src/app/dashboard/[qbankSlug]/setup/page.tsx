@@ -10,7 +10,7 @@ export default function SetupTestPage(props: { params: Promise<{ qbankSlug: stri
   const mode = searchParams.get('mode') || 'tutor';
 
   useEffect(() => {
-    // Automatically redirect back to the QBank dashboard where QuickPracticeModal handles test launch seamlessly
+    // Automatically redirect back to the QBank dashboard where QuickPracticeButtons starts the block in the requested mode
     router.replace(`/dashboard/${params.qbankSlug}?openPractice=${mode}`);
   }, [params.qbankSlug, mode, router]);
 

@@ -18,8 +18,8 @@ export default function GlobalError({
   return (
     <div className="flex min-h-screen flex-1 flex-col justify-center bg-bone px-6 py-24 text-ink-950 md:px-10">
       <div className="mx-auto w-full max-w-[1200px]">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-teal-700">Something went wrong</p>
-        <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.75rem,6vw,5rem)] font-normal leading-[1.02] tracking-[-0.02em]">
+        <p className="text-xs font-medium uppercase tracking-[0.16em] text-teal-700">Something went wrong</p>
+        <h1 className="mt-6 max-w-2xl font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.015em]">
           We hit an <em className="text-teal-700">unexpected error.</em>
         </h1>
         <p className="mt-7 max-w-md text-[17px] leading-relaxed text-slate-600">Your progress is saved. Try again, or head back to your dashboard.</p>

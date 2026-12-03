@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { Volume2, VolumeX, Sparkles, Maximize2, ArrowUpRight, CheckCircle2, MessageSquare } from 'lucide-react';
-import { QuickPracticeModal, QBankData } from './QuickPracticeModal';
+import { Volume2, VolumeX, Sparkles, ArrowUpRight, Loader2 } from 'lucide-react';
+import { useStartBlock } from '@/hooks/useStartBlock';
 import { QBankDetailModal, QBankDetailData } from './QBankDetailModal';
 import { SupportModal } from './SupportModal';
 import { Reveal } from '@/components/ui/Reveal';
@@ -22,10 +22,8 @@ interface LandingQBanksSectionProps {
 export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps) {
   const router = useRouter();
   const { data: session } = useSession();
-  const [selectedQBank, setSelectedQBank] = useState<QBankData | null>(null);
+  const { start, pending, error, clearError } = useStartBlock();
   const [selectedDetailQBank, setSelectedDetailQBank] = useState<QBankDetailData | null>(null);
-  const [selectedMode, setSelectedMode] = useState<'tutor' | 'timed'>('tutor');
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
   const [supportSubject, setSupportSubject] = useState('');
@@ -48,20 +46,11 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
       return;
     }
 
-    setSelectedQBank({
-      id: qbank.id,
-      title: qbank.title,
-      slug: qbank.slug,
-      description: qbank.description,
-      totalQuestions: qbank.totalQuestions,
-      specialtyTag: qbank.specialtyTag,
-      completionPercentage: 0,
-      accuracy: 0,
-      attemptedCount: 0,
-    });
-    setSelectedMode(mode);
-    setIsModalOpen(true);
+    // Signed in: the clicked mode starts the block directly (the API sends non-owners to purchase).
+    start(qbank.slug, mode, qbank.totalQuestions);
   };
+
+  const isPending = (slug: string, mode: 'tutor' | 'timed') => pending?.slug === slug && pending.mode === mode;
 
   const handleOpenDetail = (qbank: LandingQBankItem) => {
     setSelectedDetailQBank(qbank);
@@ -76,7 +65,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
         <div className="mb-16 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <div className="mb-5"><Eyebrow>Question banks</Eyebrow></div>
-            <h2 className="font-display text-4xl leading-[1.05] tracking-[-0.015em] text-ink-950 md:text-6xl">
+            <h2 className="font-display text-3xl leading-[1.1] tracking-[-0.015em] text-ink-950 md:text-[2.75rem]">
               Focused sets, one system at a time
             </h2>
           </div>
@@ -171,15 +160,21 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'tutor')}
-                      className="cursor-pointer rounded-full border border-ink-950/20 bg-white py-3 text-center text-sm font-medium text-ink-950 transition-colors hover:border-ink-950/50"
+                      disabled={pending !== null}
+                      aria-busy={isPending(qbank.slug, 'tutor')}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-ink-950/20 bg-white py-3 text-center text-sm font-medium text-ink-950 transition-[border-color,transform] hover:border-ink-950/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     >
+                      {isPending(qbank.slug, 'tutor') && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
                       Tutor mode
                     </button>
                     <button
                       type="button"
                       onClick={() => handleLaunchMode(qbank, 'timed')}
-                      className="cursor-pointer rounded-full bg-ink-950 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-ink-800"
+                      disabled={pending !== null}
+                      aria-busy={isPending(qbank.slug, 'timed')}
+                      className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-ink-950 py-3 text-center text-sm font-medium text-white transition-[background-color,transform] hover:bg-ink-800 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-60"
                     >
+                      {isPending(qbank.slug, 'timed') && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
                       Timed mode
                     </button>
                   </div>
@@ -190,14 +185,13 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
         })}
       </div>
 
-      {/* Quick Launch Modal */}
-      {selectedQBank && (
-        <QuickPracticeModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          qbank={selectedQBank}
-          defaultMode={selectedMode}
-        />
+      {error && (
+        <p role="alert" className="mt-6 text-sm text-red-700">
+          {error}{' '}
+          <button type="button" onClick={clearError} className="underline underline-offset-2">
+            Dismiss
+          </button>
+        </p>
       )}
 
       {/* Detail & Learning Modal */}
@@ -209,6 +203,7 @@ export function LandingQBanksSection({ customQBanks }: LandingQBanksSectionProps
           if (selectedDetailQBank) {
             const matched = qbanks.find((q) => q.id === selectedDetailQBank.id);
             if (matched) {
+              setIsDetailModalOpen(false);
               handleLaunchMode(matched, mode);
             }
           }

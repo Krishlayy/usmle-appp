@@ -119,10 +119,12 @@ export function formatExplanationHtml(rawHtml: string): string {
   }
 
   // 5. Transform Section Headers (e.g. <strong>Hypersensitivity Reactions...</strong> on their own line)
+  // Tables are matched first and returned untouched: a bold word in a header cell is a column label,
+  // not a section heading.
   html = html.replace(
-    /<p(?:\s+[^>]*)?>\s*<strong>([A-Z][^<]{3,60})<\/strong>\s*<\/p>/g,
-    (match, title) => {
-      if (/^(?:Figure|Exhibit|Table|Answer|Option|Mnemonic|Question)/i.test(title)) {
+    /(<table[\s\S]*?<\/table>)|<p(?:\s+[^>]*)?>\s*<strong>([A-Z][^<]{3,60})<\/strong>\s*<\/p>/g,
+    (match, table, title) => {
+      if (table || /^(?:Figure|Exhibit|Table|Answer|Option|Mnemonic|Question)/i.test(title)) {
         return match;
       }
       return `
@@ -135,6 +137,9 @@ export function formatExplanationHtml(rawHtml: string): string {
       `;
     }
   );
+
+  // Scroll wrapper per table (see .qbank-table-scroll in globals.css).
+  html = html.replace(/<table(?=[\s>])/gi, '<div class="qbank-table-scroll"><table').replace(/<\/table>/gi, '</table></div>');
 
   return html;
 }

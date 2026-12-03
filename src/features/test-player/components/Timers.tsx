@@ -23,37 +23,40 @@ export function TimerDisplay({
   type?: 'elapsed' | 'remaining' | 'combined',
   className?: string
 }) {
-  const [timeLeft, setTimeLeft] = useState(initialTimeLeft);
-  const [timeElapsed, setTimeElapsed] = useState(initialElapsed);
+  // Wall-clock based so background-tab throttling or a slow render never loses seconds.
+  // `accruedMs` holds time banked before the last pause; `resumedAt` marks the current run.
+  const accruedMs = useRef(0);
+  const resumedAt = useRef<number | null>(isPaused ? null : Date.now());
+  const [, forceTick] = useState(0);
 
   const onTimeUpRef = useRef(onTimeUp);
   const firedRef = useRef(false);
   useEffect(() => { onTimeUpRef.current = onTimeUp; }, [onTimeUp]);
 
   useEffect(() => {
-    if (!isTimed || timeLeft === null || isPaused) return;
-    if (timeLeft <= 0) {
-      // Fire once: the old code re-invoked onTimeUp on every re-render at 0.
-      if (!firedRef.current) {
-        firedRef.current = true;
-        onTimeUpRef.current();
+    if (isPaused) {
+      if (resumedAt.current !== null) {
+        accruedMs.current += Date.now() - resumedAt.current;
+        resumedAt.current = null;
       }
       return;
     }
-    const timer = setInterval(() => {
-      setTimeLeft(prev => (prev && prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isTimed, timeLeft, isPaused]);
-
-  useEffect(() => {
-    if (isPaused) return;
-    const elapsedTimer = setInterval(() => {
-      setTimeElapsed(prev => prev + 1);
-    }, 1000);
-    return () => clearInterval(elapsedTimer);
+    if (resumedAt.current === null) resumedAt.current = Date.now();
+    const id = setInterval(() => forceTick(t => t + 1), 250);
+    return () => clearInterval(id);
   }, [isPaused]);
 
+  const runMs = accruedMs.current + (resumedAt.current !== null ? Date.now() - resumedAt.current : 0);
+  const runSec = Math.floor(runMs / 1000);
+  const timeElapsed = initialElapsed + runSec;
+  const timeLeft = initialTimeLeft === null ? null : Math.max(0, initialTimeLeft - runSec);
+
+  useEffect(() => {
+    if (isTimed && timeLeft !== null && timeLeft <= 0 && !firedRef.current) {
+      firedRef.current = true;
+      onTimeUpRef.current();
+    }
+  }, [isTimed, timeLeft]);
   if (type === 'elapsed') {
     return <span className={className}>{formatTime(timeElapsed)}</span>;
   }

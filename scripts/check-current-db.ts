@@ -1,4 +1,6 @@
-process.env.DATABASE_URL = 'postgresql://neondb_owner:npg_dqHa0iF8nDVP@ep-cool-wildflower-atokg8fn-pooler.c-9.us-east-1.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require';
+export {};
+import 'dotenv/config';
+if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL.');
 
 async function main() {
   const { prisma } = await import('../src/lib/db');

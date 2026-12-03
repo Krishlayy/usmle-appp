@@ -34,7 +34,7 @@ export function LinkButton({
 
 export function Eyebrow({ children, tone = 'light' }: { children: ReactNode; tone?: 'light' | 'dark' }) {
   return (
-    <p className={`flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.22em] ${tone === 'dark' ? 'text-teal-300' : 'text-teal-700'}`}>
+    <p className={`flex items-center gap-3 text-xs font-medium uppercase tracking-[0.16em] ${tone === 'dark' ? 'text-teal-300' : 'text-teal-700'}`}>
       <span aria-hidden className="h-px w-8 bg-current opacity-60" />
       {children}
     </p>

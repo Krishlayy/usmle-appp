@@ -23,7 +23,7 @@ export function CtaBand({
       />
       <div className="mx-auto w-full max-w-[1200px] px-6 py-28 text-center md:px-10 md:py-40">
         <Reveal y={24} duration={0.9}>
-          <h2 className="mx-auto max-w-3xl font-display text-[clamp(2.5rem,6vw,5rem)] font-normal leading-[1.02] tracking-[-0.02em] text-white">{title}</h2>
+          <h2 className="mx-auto max-w-3xl font-display text-[clamp(2.125rem,4.4vw,3.5rem)] font-normal leading-[1.08] tracking-[-0.015em] text-white">{title}</h2>
           <p className="mx-auto mt-6 max-w-md text-[17px] leading-relaxed text-white/60">{body}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <LinkButton href={primary.href} tone="primary-dark" arrow>

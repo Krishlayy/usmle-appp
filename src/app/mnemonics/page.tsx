@@ -22,7 +22,7 @@ export default async function MnemonicsPage() {
       <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-28 pt-16 md:px-10 md:pt-24">
         <Reveal y={24} duration={0.9}>
           <Eyebrow>Mnemonic library</Eyebrow>
-          <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.75rem,6vw,5rem)] font-normal leading-[1.02] tracking-[-0.02em] text-ink-950">
+          <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ink-950">
             Every concept, <em className="text-teal-700">as a story.</em>
           </h1>
           <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-slate-600">

@@ -112,7 +112,7 @@ export default function Navbar() {
   return (
     <>
       <header className={`${pathname === '/' ? 'fixed inset-x-0' : 'sticky'} top-0 z-40 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${overHero ? 'border-transparent bg-transparent text-white' : 'border-ink-950/10 bg-white/95 text-ink-950 backdrop-blur-xl'}`}>
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-10">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-5 md:px-10">
           <Logo href={session ? '/dashboard' : '/'} />
 
           {session ? (
@@ -226,7 +226,7 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link href="/login" className={`whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-medium transition-colors duration-300 sm:px-4 ${overHero ? 'text-white/80 hover:text-white' : 'text-slate-700 hover:text-ink-950'}`}>
+                <Link href="/login" className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium transition-colors duration-300 sm:px-4 ${overHero ? 'text-white/80 hover:text-white' : 'text-slate-700 hover:text-ink-950'}`}>
                   Log in
                 </Link>
                 <Link href="/signup" className={`whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-medium transition-colors duration-300 sm:px-5 ${overHero ? 'bg-white text-ink-950 hover:bg-white/90' : 'bg-ink-950 text-white hover:bg-ink-800'}`}>

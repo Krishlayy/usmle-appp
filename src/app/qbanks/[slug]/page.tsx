@@ -88,7 +88,7 @@ export default async function QBankDetailPage(props: { params: Promise<{ slug: s
             </Link>
             <Reveal y={24} duration={0.9} className="mt-14">
               <Eyebrow tone="dark">{qbank.specialtyTag}</Eyebrow>
-              <h1 className="mt-6 font-display text-[clamp(2.75rem,5.5vw,4.75rem)] font-normal leading-[1.02] tracking-[-0.02em] text-white">{qbank.title}</h1>
+              <h1 className="mt-6 font-display text-[clamp(2.25rem,4.2vw,3.5rem)] font-normal leading-[1.08] tracking-[-0.015em] text-white">{qbank.title}</h1>
               <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-white/60">{qbank.description}</p>
             </Reveal>
             <dl className="mt-14 grid max-w-lg grid-cols-3 border-t border-white/10 pt-8">

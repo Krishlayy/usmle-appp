@@ -11,7 +11,7 @@ export function DashboardHeroSection({ displayName }: { displayName?: string }) 
       <section className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
         <div>
           <Eyebrow>Dashboard</Eyebrow>
-          <h1 className="mt-6 font-display text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.02em] text-ink-950">
+          <h1 className="mt-6 font-display text-[clamp(2.125rem,4vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ink-950">
             {first ? (
               <>
                 Welcome back, <em className="text-teal-700">{first}.</em>

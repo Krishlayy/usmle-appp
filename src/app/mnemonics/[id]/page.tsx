@@ -53,7 +53,7 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
           <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-teal-700">
             {item.bank.title} · Question {item.number}
           </p>
-          <h1 className="mt-4 font-display text-[clamp(2.5rem,5vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.02em] text-ink-950">{item.title}</h1>
+          <h1 className="mt-4 font-display text-[clamp(2.125rem,4vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ink-950">{item.title}</h1>
         </header>
 
         {item.owned ? (

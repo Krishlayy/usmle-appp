@@ -101,14 +101,14 @@ export default async function Home() {
               'radial-gradient(60% 55% at 72% 46%, rgba(42,129,155,0.22), transparent 70%), radial-gradient(40% 40% at 12% 100%, rgba(27,103,131,0.16), transparent 70%)',
           }}
         />
-        <HeroScene className="absolute inset-0 -z-10" />
+        <HeroScene variant="showcase" className="absolute inset-0 -z-10" />
 
         <div className={`${container} flex flex-1 items-center pb-12 pt-36`}>
           <div className="max-w-[44rem]">
             <FadeIn delay={0.1}>
               <Eyebrow tone="dark">USMLE Step 1 · Video-mnemonic question banks</Eyebrow>
             </FadeIn>
-            <h1 className="mt-8 font-display text-white text-[clamp(3rem,6.2vw,5.75rem)] leading-[0.98] tracking-[-0.012em]">
+            <h1 className="mt-8 font-display text-white text-[clamp(2.5rem,4.6vw,4.25rem)] leading-[1.06] tracking-[-0.015em]">
               <MaskedLines
                 delay={0.25}
                 lines={[
@@ -140,7 +140,7 @@ export default async function Home() {
           <div className={`${container} pb-10`}><dl className="grid grid-cols-3 border-t border-white/10 pt-8">
             {stats.map((s) => (
               <div key={s.label} className="pr-4">
-                <dd className="font-display text-4xl tabular-nums tracking-[-0.01em] md:text-5xl">{s.value}</dd>
+                <dd className="font-display text-3xl tabular-nums tracking-[-0.01em] md:text-4xl">{s.value}</dd>
                 <dt className="mt-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-white/50">{s.label}</dt>
               </div>
             ))}
@@ -152,12 +152,12 @@ export default async function Home() {
       {/* Try a question */}
       {sample && (
         <section className="bg-white">
-          <div className={`${container} grid gap-14 py-28 md:py-40 lg:grid-cols-12 lg:gap-20`}>
+          <div className={`${container} grid gap-14 py-24 md:py-32 lg:grid-cols-12 lg:gap-20`}>
             <div className="lg:col-span-4">
               <div className="lg:sticky lg:top-32">
                 <Reveal y={24} duration={0.9}>
                   <Eyebrow>Try one</Eyebrow>
-                  <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-[-0.015em] text-ink-950 md:text-6xl">
+                  <h2 className="mt-6 font-display text-3xl leading-[1.1] tracking-[-0.015em] text-ink-950 md:text-[2.75rem]">
                     This is the <em className="text-teal-700">real thing.</em>
                   </h2>
                   <p className="mt-6 max-w-sm text-[17px] leading-relaxed text-slate-600">
@@ -175,12 +175,12 @@ export default async function Home() {
 
       {/* Method */}
       <section id="method" className="scroll-mt-0 border-t border-ink-950/10 bg-bone">
-        <div className={`${container} grid gap-14 py-28 md:py-40 lg:grid-cols-12 lg:gap-20`}>
+        <div className={`${container} grid gap-14 py-24 md:py-32 lg:grid-cols-12 lg:gap-20`}>
           <div className="lg:col-span-4">
             <div className="lg:sticky lg:top-32">
               <Reveal y={24} duration={0.9}>
                 <Eyebrow>The method</Eyebrow>
-                <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-[-0.015em] md:text-6xl">
+                <h2 className="mt-6 font-display text-3xl leading-[1.1] tracking-[-0.015em] md:text-[2.75rem]">
                   Three ideas, applied consistently.
                 </h2>
               </Reveal>
@@ -192,7 +192,7 @@ export default async function Home() {
                 <Reveal y={24} duration={0.9} delay={i * 0.08} className="grid gap-4 py-10 md:grid-cols-[96px_1fr] md:gap-8 md:py-14">
                   <span className="font-display text-3xl tabular-nums text-teal-700/70">{p.n}</span>
                   <div>
-                    <h3 className="font-display text-3xl leading-tight tracking-[-0.01em] md:text-4xl">{p.title}</h3>
+                    <h3 className="font-display text-2xl leading-tight tracking-[-0.01em] md:text-[1.75rem]">{p.title}</h3>
                     <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-slate-600">{p.body}</p>
                   </div>
                 </Reveal>
@@ -205,11 +205,11 @@ export default async function Home() {
       {/* Mnemonic showcase */}
       {showcase?.previewVideoUrl && (
         <section className="bg-ink-950 text-white">
-          <div className={`${container} py-28 md:py-40`}>
+          <div className={`${container} py-24 md:py-32`}>
             <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
               <Reveal y={24} duration={0.9} className="lg:col-span-7">
                 <Eyebrow tone="dark">Video mnemonics</Eyebrow>
-                <h2 className="mt-6 font-display text-4xl leading-[1.05] tracking-[-0.015em] text-white md:text-6xl">
+                <h2 className="mt-6 font-display text-3xl leading-[1.1] tracking-[-0.015em] text-white md:text-[2.75rem]">
                   See the concept.
                   <br />
                   <em className="text-teal-200">Keep the concept.</em>

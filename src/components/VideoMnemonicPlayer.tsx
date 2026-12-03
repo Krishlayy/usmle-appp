@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Clapperboard, X } from 'lucide-react';
 import { MnemonicVideo } from '@/components/MnemonicVideo';
 import { sanitizeHTML } from '@/lib/sanitize';
@@ -18,7 +17,11 @@ interface VideoMnemonicPlayerProps {
   questionRange?: string;
 }
 
-/** Video with native controls plus one button that opens the written explanation in a dialog. */
+/**
+ * Video with native controls plus one toggle that slides the written explanation in over the
+ * right side of the player. The panel is non-modal: the video keeps playing and stays usable.
+ * Close with the X, the toggle, or Escape.
+ */
 export function VideoMnemonicPlayer({
   videoUrl,
   title = 'Video mnemonic',
@@ -28,20 +31,25 @@ export function VideoMnemonicPlayer({
   questionRange,
 }: VideoMnemonicPlayerProps) {
   const [open, setOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
     };
+    window.addEventListener('keydown', onKey, true);
+    closeRef.current?.focus({ preventScroll: true });
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [open]);
 
   const heading = mnemonicTitle || title;
+  const hasExplanation = Boolean(mnemonicExplanation);
 
   return (
     <section className={`overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
@@ -55,54 +63,63 @@ export function VideoMnemonicPlayer({
             <h3 className="truncate text-sm font-semibold text-slate-900">{heading}</h3>
           </div>
         </div>
-        {mnemonicExplanation && (
+        {hasExplanation && (
           <button
+            ref={toggleRef}
             type="button"
-            onClick={() => setOpen(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+            aria-expanded={open}
+            aria-controls="mnemonic-explanation-panel"
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-900 transition-colors hover:bg-teal-100 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
           >
             <BookOpen className="h-3.5 w-3.5" aria-hidden />
-            Read explanation
+            {open ? 'Hide explanation' : 'Read explanation'}
           </button>
         )}
       </header>
 
-      <MnemonicVideo url={videoUrl} className="aspect-video w-full" />
+      <div className="relative">
+        <MnemonicVideo url={videoUrl} className="aspect-video w-full" />
 
-      {open && mnemonicExplanation && typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
-            onMouseDown={(e) => e.target === e.currentTarget && setOpen(false)}
+        {hasExplanation && (
+          <aside
+            id="mnemonic-explanation-panel"
+            role="dialog"
+            aria-modal="false"
+            aria-label={`${heading} explanation`}
+            aria-hidden={!open}
+            inert={!open}
+            className={`absolute inset-y-0 right-0 z-10 flex w-full max-w-full flex-col border-l border-slate-200 bg-white shadow-[-12px_0_32px_-12px_rgba(15,23,42,0.28)] transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none sm:w-[min(26rem,58%)] ${
+              open ? 'translate-x-0 opacity-100' : 'pointer-events-none translate-x-4 opacity-0'
+            }`}
           >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={`${heading} explanation`}
-              className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
-            >
-              <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
-                <div>
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-700">Written explanation</p>
-                  <h2 className="mt-0.5 text-lg font-semibold text-slate-900">{heading}</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close explanation"
-                  className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
-                >
-                  <X className="h-5 w-5" />
-                </button>
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <div className="min-w-0">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-teal-700">
+                  Written explanation
+                </p>
+                <h4 className="mt-0.5 text-sm font-semibold leading-snug text-slate-900">{heading}</h4>
               </div>
-              <div
-                className="mnemonic-prose overflow-y-auto px-5 py-5 sm:px-6"
-                dangerouslySetInnerHTML={{ __html: sanitizeHTML(mnemonicExplanation) }}
-              />
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  toggleRef.current?.focus();
+                }}
+                aria-label="Close explanation"
+                className="shrink-0 rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          </div>,
-          document.body,
+            <div
+              className="mnemonic-prose min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4"
+              dangerouslySetInnerHTML={{ __html: sanitizeHTML(mnemonicExplanation ?? '') }}
+            />
+          </aside>
         )}
+      </div>
     </section>
   );
 }
