@@ -1,6 +1,7 @@
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { canOpenAllBanks } from '@/lib/access';
 
 export interface MnemonicSummary {
   id: string;
@@ -23,7 +24,7 @@ export interface MnemonicDetail extends MnemonicSummary {
 async function viewerAccess() {
   const session = await getServerSession(authOptions);
   const userId = session?.user?.id;
-  const isAdmin = session?.user?.role === 'ADMIN' || session?.user?.role === 'SUPERADMIN';
+  const isAdmin = canOpenAllBanks(session?.user?.role);
   const owned = new Set<string>();
   if (userId && !isAdmin) {
     const purchases = await prisma.purchase.findMany({ where: { userId, status: 'active' }, select: { qbankId: true } });

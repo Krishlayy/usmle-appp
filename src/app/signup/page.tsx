@@ -1,17 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { safeRedirect } from '@/lib/safeRedirect';
 import { Button } from '@/components/ui/Button';
-import {
-  AuthShell,
-  authInputClass,
-  authLabelClass,
-  authErrorClass,
-  authLinkClass,
-} from '@/components/ui/AuthShell';
+import { GoogleButton } from '@/components/ui/GoogleButton';
+import { AuthShell, authInputClass, authLabelClass, authErrorClass, authLinkClass } from '@/components/ui/AuthShell';
 
 export default function SignupPage() {
   const router = useRouter();
@@ -32,32 +27,26 @@ export default function SignupPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
       });
-
       const data = await res.json();
+      if (!res.ok) throw new Error(data.message || 'Something went wrong');
 
-      if (!res.ok) {
-        throw new Error(data.message || 'Something went wrong');
+      // Account is active immediately: sign in, then onboarding collects the learner's details.
+      const signed = await signIn('credentials', { redirect: false, email, password });
+      if (signed?.error) {
+        router.push('/login?registered=true');
+        return;
       }
-
-      const params = new URLSearchParams(window.location.search);
-      const next = safeRedirect(params.get('redirect') ?? params.get('callbackUrl'), '');
-      router.push(`/login?registered=true${next ? `&callbackUrl=${encodeURIComponent(next)}` : ''}`);
+      router.push('/onboarding');
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('An unexpected error occurred');
-      }
-    } finally {
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
       setLoading(false);
     }
   };
 
   return (
     <AuthShell
-      eyebrow="Sign up"
-      title="Create an account"
-      subtitle="Board-style practice with distractor rationales and video mnemonics."
+      title="Create your free account"
+      subtitle="Every question bank is free to start. Sign up, tell us a little about you, and begin your first block."
       footer={
         <>
           Already have an account?{' '}
@@ -67,62 +56,40 @@ export default function SignupPage() {
         </>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <GoogleButton label="Sign up with Google" />
+
+      <div className="my-6 flex items-center gap-4" aria-hidden>
+        <span className="h-px flex-1 bg-slate-200" />
+        <span className="text-xs font-medium text-slate-500">or use email</span>
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && (
           <div role="alert" className={authErrorClass}>
             {error}
           </div>
         )}
-
-        <div className="space-y-5">
-          <div>
-            <label className={authLabelClass} htmlFor="name">
-              Full Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className={authInputClass}
-              placeholder="John Doe"
-            />
-          </div>
-
-          <div>
-            <label className={authLabelClass} htmlFor="email">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={authInputClass}
-              placeholder="name@university.edu"
-            />
-          </div>
-
-          <div>
-            <label className={authLabelClass} htmlFor="password">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className={authInputClass}
-              placeholder="Create a password (min 6 chars)"
-            />
-          </div>
+        <div>
+          <label className={authLabelClass} htmlFor="name">
+            Full name
+          </label>
+          <input id="name" type="text" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={authInputClass} placeholder="Alex Mercer" />
         </div>
-
-        <Button type="submit" variant="primary" className="h-11 w-full text-sm" isLoading={loading}>
-          Sign Up
+        <div>
+          <label className={authLabelClass} htmlFor="email">
+            Email address
+          </label>
+          <input id="email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={authInputClass} placeholder="name@university.edu" />
+        </div>
+        <div>
+          <label className={authLabelClass} htmlFor="password">
+            Password
+          </label>
+          <input id="password" type="password" required minLength={6} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={authInputClass} placeholder="At least 6 characters" />
+        </div>
+        <Button type="submit" variant="primary" size="lg" className="w-full" isLoading={loading}>
+          Create account
         </Button>
       </form>
     </AuthShell>

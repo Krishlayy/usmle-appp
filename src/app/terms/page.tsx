@@ -8,12 +8,12 @@ export default function TermsPage() {
     <LegalPage
       title="Terms of Service"
       updated="29 November 2026"
-      intro="By creating an account or purchasing a question bank you agree to these terms."
+      intro="By creating an account you agree to these terms."
       sections={[
         {
           title: 'Licence',
           body: [
-            'A purchase grants you a personal, non-transferable licence to access the purchased question bank for your own study. Sharing credentials, copying, scraping or redistributing content is prohibited and may result in account suspension.',
+            'Your account grants you a personal, non-transferable licence to access the question banks for your own study. Sharing credentials, copying, scraping or redistributing content is prohibited and may result in account suspension.',
           ],
         },
         {
@@ -23,9 +23,9 @@ export default function TermsPage() {
           ],
         },
         {
-          title: 'Payments and refunds',
+          title: 'Access and fees',
           body: [
-            'Prices are shown in USD and charged once for lifetime access to the stated bank. Refund requests are handled through Support and assessed case by case.',
+            'Access to the question banks is currently provided without charge. We will give notice before any fee is introduced.',
           ],
         },
         {

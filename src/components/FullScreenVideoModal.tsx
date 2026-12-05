@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { X, RefreshCw, ShoppingCart } from 'lucide-react';
+import { X, RefreshCw, ArrowRight } from 'lucide-react';
 
 interface FullScreenVideoModalProps {
   isOpen: boolean;
@@ -70,7 +70,7 @@ export function FullScreenVideoModal({ isOpen, onClose }: FullScreenVideoModalPr
     <div className="fixed inset-0 z-[999999] bg-[#f8fafc] flex flex-col items-center justify-center overflow-hidden select-none animate-page-enter">
       {/* Top Floating Action Bar */}
       <div className="fixed top-6 right-8 flex items-center gap-3 z-[1000000]">
-        {/* Buy Now Button in Header when Video Ends or anytime */}
+        {/* Store link in header, highlighted when the video ends */}
         <Link
           href="/store"
           onClick={onClose}
@@ -80,8 +80,8 @@ export function FullScreenVideoModal({ isOpen, onClose }: FullScreenVideoModalPr
               : 'bg-teal-600 hover:bg-teal-500'
           }`}
         >
-          <ShoppingCart className="w-3.5 h-3.5" />
-          <span>Buy Now</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+          <span>Browse banks</span>
         </Link>
 
         <button

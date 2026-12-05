@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Navbar from './Navbar';
 import { SuccessToast } from './SuccessToast';
+import { ScrollProgress } from './ScrollProgress';
 
 const AUTH_ROUTES = ['/login', '/signup', '/forgot-password', '/reset-password', '/verify-email'];
 
@@ -16,6 +17,7 @@ export function LayoutUIWrapper() {
 
   return (
     <>
+      <ScrollProgress />
       <Navbar />
       <SuccessToast />
     </>

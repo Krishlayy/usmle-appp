@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const CARDS = [
   {
     title: 'Student support',
-    body: 'Account access, purchases, refunds, or a problem with a question.',
+    body: 'Account access, or a problem with a question.',
     email: 'support@microqbank.com',
   },
   {

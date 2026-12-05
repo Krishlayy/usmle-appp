@@ -27,7 +27,7 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
 
     const testSession = await prisma.testSession.findUnique({
       where: { id: params.sessionId },
-      select: { userId: true, status: true }
+      select: { userId: true, status: true, mode: true, durationSec: true }
     });
 
     if (!testSession || testSession.userId !== session.user.id) {
@@ -37,6 +37,18 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     if (testSession.status === 'completed') {
       // A trailing autosave can land after the block is submitted; the graded result is final, so ignore it.
       return NextResponse.json({ success: true, ignored: true });
+    }
+
+    // Timed blocks: time used is the sum of per-question time already banked on the server (pause-safe,
+    // not client-controlled). Once the limit plus a 30 s grace is spent, answers are frozen.
+    if (testSession.mode === 'timed' && testSession.durationSec && selectedOptionId !== undefined) {
+      const used = await prisma.userProgress.aggregate({
+        where: { testSessionId: params.sessionId },
+        _sum: { timeTakenSec: true },
+      });
+      if ((used._sum.timeTakenSec ?? 0) >= testSession.durationSec + 30) {
+        return NextResponse.json({ success: true, ignored: true, expired: true });
+      }
     }
 
     // The progress row must belong to THIS session and user (prevents writing to other rows).

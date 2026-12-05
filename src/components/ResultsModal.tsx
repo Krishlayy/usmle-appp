@@ -29,7 +29,7 @@ export function ResultsModal({ isOpen, onClose, overview, loading = false }: Res
 
   const stat = (label: string, value: string, tone = 'text-slate-900') => (
     <div className="px-3 py-4 text-center">
-      <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">{label}</p>
+      <p className="text-[10.5px] font-semibold tracking-normal text-slate-500">{label}</p>
       <p className={`mt-1.5 text-3xl font-semibold ${tone}`}>{value}</p>
     </div>
   );
@@ -74,12 +74,12 @@ export function ResultsModal({ isOpen, onClose, overview, loading = false }: Res
               </div>
 
               <div>
-                <h3 className="mb-3 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                <h3 className="mb-3 text-[10.5px] font-semibold tracking-normal text-slate-500">
                   Mastery by bank
                 </h3>
                 {overview.banks.length === 0 ? (
                   <p className="rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">
-                    No question banks unlocked yet. Browse the store to get started.
+                    No question banks available yet. Browse the question banks to get started.
                   </p>
                 ) : (
                   <ul className="space-y-3.5">

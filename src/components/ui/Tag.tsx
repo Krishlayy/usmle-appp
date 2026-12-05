@@ -8,7 +8,7 @@ export interface TagProps extends React.HTMLAttributes<HTMLSpanElement> {
 export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
   ({ className = '', variant = 'neutral', size = 'sm', children, ...props }, ref) => {
 
-    const baseStyles = 'inline-flex items-center justify-center rounded-sm border font-mono whitespace-nowrap';
+    const baseStyles = 'inline-flex items-center justify-center rounded-full border font-semibold whitespace-nowrap';
 
     const variants = {
       neutral: 'border-slate-300 bg-slate-50 text-slate-700',
@@ -19,7 +19,7 @@ export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
     };
 
     const sizes = {
-      sm: 'px-2 py-0.5 text-[11px] uppercase tracking-[0.18em]',
+      sm: 'px-2.5 py-0.5 text-xs',
       md: 'px-2.5 py-1 text-xs',
     };
 

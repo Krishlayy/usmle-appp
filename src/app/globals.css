@@ -1,82 +1,101 @@
 @import "tailwindcss";
 
-/* -- Clinical design system ---------------------------------------------
-   White and cool-gray surfaces, one clinical teal accent, hairline borders,
-   small radii, IBM Plex Sans throughout. The `teal-*` scale is the brand
-   accent; there is deliberately no second accent colour. */
+/* -- Index-card design system -------------------------------------------
+   One world: a drawer of index cards. Ink drawer, card stocks (canary,
+   cerulean, coral, mint, rose) as fields and card faces, white card faces
+   with a ruled hairline. The legacy `teal-*` scale now holds the cerulean
+   brand accent so every existing page re-skins from here. */
 @theme {
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 12px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
 
-  --color-teal-50: #f1f8fa;
-  --color-teal-100: #dcedf2;
-  --color-teal-200: #b8dbe5;
-  --color-teal-300: #85c0d0;
-  --color-teal-400: #4a9fb6;
-  --color-teal-500: #2a819b;
-  --color-teal-600: #1b6783;
-  --color-teal-700: #155270;
-  --color-teal-800: #12425b;
-  --color-teal-900: #0e3347;
-  --color-teal-950: #0a2332;
+  /* Brand accent: cerulean stock (kept under the teal-* names the app already uses) */
+  --color-teal-50: #f2f6fc;
+  --color-teal-100: #e1eaf7;
+  --color-teal-200: #c3d4ee;
+  --color-teal-300: #93b0de;
+  --color-teal-400: #5a82c4;
+  --color-teal-500: #2f5fa8;
+  --color-teal-600: #1f4a8f;
+  --color-teal-700: #173b74;
+  --color-teal-800: #112e5c;
+  --color-teal-900: #0b2447;
+  --color-teal-950: #071a34;
 
-  /* Cool clinical neutrals */
-  --color-slate-50: #f6f8fa;
-  --color-slate-100: #eef2f5;
-  --color-slate-200: #dde4ea;
-  --color-slate-300: #c3ced8;
+  /* Card stocks, one per QBank */
+  --color-stock-canary: #dbe6f5;
+  --color-stock-cerulean: #1f4a8f;
+  --color-stock-coral: #0b2447;
+  --color-stock-mint: #e6f4ee;
+  --color-stock-rose: #eef1f5;
+  --color-stock-canary-deep: #8a6a00;
+  --color-stock-coral-deep: #a63a1a;
+  --color-stock-mint-deep: #1f6f52;
+  --color-stock-rose-deep: #9c3856;
 
-  --color-primary: #0e3347;
-  --color-primary-hover: #12425b;
-  --color-accent: #1b6783;
+  /* Ink-tinted neutrals */
+  --color-slate-50: #f6f7f9;
+  --color-slate-100: #edeff3;
+  --color-slate-200: #dde1e8;
+  --color-slate-300: #c3cad5;
 
-  --color-text-primary: #0c2233;
-  --color-text-secondary: #4a5b6b;
-  --color-text-muted: #7b8b99;
+  --color-primary: #17202a;
+  --color-primary-hover: #243241;
+  --color-accent: #1f4a8f;
+
+  --color-text-primary: #17202a;
+  --color-text-secondary: #46515f;
+  --color-text-muted: #5e6e7f;
 
   --color-surface: #ffffff;
-  --color-surface-subtle: #f6f8fa;
+  --color-surface-subtle: #f6f7f9;
   --color-surface-elevated: #ffffff;
 
-  --color-border-subtle: #dde4ea;
+  --color-border-subtle: #dde1e8;
 
-  --color-success: #0f8a5f;
-  --color-warning: #b7791f;
-  --color-error: #c0392b;
+  --color-success: #1f6f52;
+  --color-warning: #8a6a00;
+  --color-error: #b3361a;
 
   --font-sans: var(--font-sans-body), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: var(--font-display-face), 'Times New Roman', serif;
-  --color-ink-950: #05080c;
-  --color-ink-900: #0a1017;
-  --color-ink-800: #111a24;
-  --color-bone: #f6f4ef;
+  --font-display: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
+  --font-stamp: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
+  --color-ink-950: #0b2447;
+  --color-ink-900: #0f2d5a;
+  --color-ink-800: #173b74;
+  --color-bone: #f5f7fa;
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
   --font-serif: var(--font-sans-body), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Headlines used `font-serif` (an editorial face). The clinical system uses one family. */
+/* Headlines that used `font-serif` now take the display face. */
 .font-serif {
-  font-family: var(--font-sans) !important;
-  letter-spacing: -0.015em;
+  font-family: var(--font-display) !important;
+  letter-spacing: -0.02em;
 }
 
 .font-sans {
   font-family: var(--font-sans) !important;
 }
 
-/* Legacy typewriter labels render as tabular sans so figures still align. */
+/* Legacy typewriter labels render as tabular sans so figures still align; real
+   card stamps opt in with `.font-stamp`. */
 .font-mono {
   font-family: var(--font-sans) !important;
   font-variant-numeric: tabular-nums;
 }
 
+.font-stamp {
+  font-family: var(--font-stamp) !important;
+  letter-spacing: 0.02em;
+}
 @layer base {
   :root {
-    --primary: #0e3347;
+    --primary: #17202a;
     --background: #ffffff;
   }
 }
@@ -89,8 +108,9 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply text-[var(--color-text-primary)] font-semibold;
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -413,5 +433,136 @@
 
 /* Display serif: Fraunces is variable; 380 + optical sizing reads refined at headline sizes. */
 @layer base {
-  .font-display { font-weight: 380; font-variation-settings: 'SOFT' 30; font-optical-sizing: auto; }
+  .font-display { font-weight: 600; font-optical-sizing: auto; }
 }
+
+/* ---------- Brand: logo draw-in and loader ---------- */
+.mqb-logo-ring, .mqb-logo-tail { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mqb-draw 900ms cubic-bezier(0.65, 0, 0.35, 1) 100ms forwards; }
+.mqb-logo-tail { animation-delay: 850ms; animation-duration: 300ms; }
+.mqb-logo-play { transform-box: fill-box; transform-origin: center; opacity: 0; animation: mqb-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 600ms forwards; }
+.mqb-logo-node { transform-box: fill-box; transform-origin: center; opacity: 0; animation: mqb-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) 1100ms forwards; }
+.mqb-logo-breathe { animation: mqb-breathe 2.8s ease-in-out 1.6s infinite; }
+.mqb-logo-word { opacity: 0; animation: mqb-fade-up 600ms cubic-bezier(0.16, 1, 0.3, 1) 900ms forwards; }
+.mqb-logo-sweep { animation: sweep 1.5s ease-in-out infinite; }
+@keyframes mqb-draw { to { stroke-dashoffset: 0; } }
+@keyframes mqb-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes mqb-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes mqb-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .mqb-logo-ring, .mqb-logo-tail { stroke-dashoffset: 0; animation: none; }
+  .mqb-logo-play, .mqb-logo-node, .mqb-logo-word { opacity: 1; animation: none; }
+  .mqb-logo-breathe, .mqb-logo-sweep { animation: none; }
+}
+
+/* ---------- Polish ---------- */
+::selection { background: rgba(31, 74, 143, 0.18); color: #0b2447; }
+html { scrollbar-width: thin; scrollbar-color: rgba(23, 32, 42, 0.3) transparent; }
+/* Two-tone focus ring: reads on ink, on card stock and on white. */
+:focus-visible { outline: 2px solid #1f4a8f; outline-offset: 2px; border-radius: 4px; }
+input, textarea { caret-color: var(--color-teal-600); accent-color: var(--color-teal-600); }
+
+/* One word set apart in a headline is a tell: headings carry their own weight, so emphasis tags in them render plain. */
+h1 em, h2 em, h3 em, h1 i, h2 i, h3 i { font-style: normal; color: inherit !important; }
+
+/* Display headings hold one weight scale in this face, whatever weight a page once asked for. */
+h1.font-display, h2.font-display { font-weight: 650; letter-spacing: -0.03em; }
+h3.font-display, h4.font-display { font-weight: 600; }
+
+/* ---------- Index-card world ---------- */
+.card-face {
+  background: #fff;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(11, 36, 71, 0.05);
+}
+/* Ruled index-card face: red header line, faint blue rules */
+.card-ruled {
+  background-color: #fff;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 1.65rem, #d3e2f2 1.65rem calc(1.65rem + 1px));
+  background-size: 100% 100%;
+  background-position: 0 3.2rem;
+  background-repeat: no-repeat;
+}
+.stock-canary { background: #f5f7fa; color: #0b2447; }
+.stock-cerulean { background: #e1eaf7; color: #0b2447; }
+.stock-coral { background: #0b2447; color: #ffffff; }
+.stock-mint { background: #f5f7fa; color: #0b2447; }
+.stock-rose { background: #f5f7fa; color: #0b2447; }
+.stock-ink { background: #0b2447; color: #ffffff; }
+/* Drawer divider tab */
+.divider-tab {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem 0.5rem;
+  border-radius: 9999px; font-weight: 600; font-size: 0.875rem; line-height: 1;
+  transition: transform 160ms var(--ease-out-expo), background-color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .divider-tab:hover { transform: translateY(-2px); } }
+.btn-press { transition: transform 160ms var(--ease-out-expo), background-color 160ms ease, box-shadow 160ms ease; }
+.btn-press:active { transform: scale(0.97); }
+/* Hero moment: cards settle into the drawer once, in sequence */
+@keyframes card-settle { from { opacity: 0; transform: translateY(-28px); } to { opacity: 1; transform: translateY(0); } }
+.card-settle { animation: card-settle 650ms var(--ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) { .card-settle { animation: none; } }
+/* Answer reveal develops in slowly, like a print in the tray */
+@keyframes develop { from { opacity: 0; filter: blur(6px) grayscale(1) brightness(0.7); } to { opacity: 1; filter: none; } }
+.develop-in { animation: develop 700ms var(--ease-out-expo) both; }
+@media (prefers-reduced-motion: reduce) { .develop-in { animation: none; } }
+
+/* ---------- First-arrival splash (class set by INTRO_BOOT_SCRIPT before paint) ---------- */
+.mqb-splash { display: none; position: fixed; inset: 0; z-index: 100000; flex-direction: column; align-items: center; justify-content: center; background: #17202a; }
+html.mqb-intro .mqb-splash { display: flex; animation: mqb-splash-out 600ms cubic-bezier(0.65, 0, 0.35, 1) 1.9s forwards; }
+html.mqb-intro body { overflow: hidden; }
+@keyframes mqb-splash-out { to { opacity: 0; visibility: hidden; } }
+
+/* ---------- Premium motion ---------- */
+.btn-premium { transition: transform 260ms var(--ease-out-expo), background-color 200ms ease, border-color 200ms ease, box-shadow 320ms var(--ease-out-expo); will-change: transform; }
+@media (hover: hover) and (pointer: fine) { .btn-premium:hover { transform: translateY(-2px); } }
+.btn-premium:active { transform: translateY(0) scale(0.97); transition-duration: 90ms; }
+/* A soft light band crosses the button once on hover */
+.btn-sheen::after, .btn-sheen-dark::after { content: ''; position: absolute; inset: 0; transform: translateX(-120%) skewX(-18deg); pointer-events: none; }
+.btn-sheen::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); }
+.btn-sheen-dark::after { background: linear-gradient(90deg, transparent, rgba(31,74,143,0.16), transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-sheen:hover::after, .btn-sheen-dark:hover::after { transform: translateX(120%) skewX(-18deg); transition: transform 700ms var(--ease-out-expo); }
+}
+
+/* Hero backdrop: faint dot grid with two slowly drifting glows */
+.hero-grid { background-image: radial-gradient(rgba(11,36,71,0.12) 1px, transparent 1px); background-size: 26px 26px; mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, #000 30%, transparent 75%); }
+@keyframes drift-a { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(40px,24px,0); } }
+@keyframes drift-b { 0%,100% { transform: translate3d(0,0,0); } 50% { transform: translate3d(-36px,-20px,0); } }
+.hero-glow-a { animation: drift-a 16s ease-in-out infinite; }
+.hero-glow-b { animation: drift-b 20s ease-in-out infinite; }
+@keyframes float-y { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.float-slow { animation: float-y 6s ease-in-out infinite; }
+.float-slower { animation: float-y 8s ease-in-out -2s infinite; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-glow-a, .hero-glow-b, .float-slow, .float-slower { animation: none; }
+  .btn-premium, .btn-sheen::after, .btn-sheen-dark::after { transition: none; }
+}
+
+/* ---------- Site-wide hover and motion utilities ---------- */
+.hover-lift { transition: transform 320ms var(--ease-out-expo), box-shadow 320ms var(--ease-out-expo), border-color 200ms ease; }
+@media (hover: hover) and (pointer: fine) { .hover-lift:hover { transform: translateY(-4px); box-shadow: 0 22px 44px -26px rgba(11,36,71,0.38); border-color: #c3d4ee; } }
+/* Text link whose underline draws in from the left */
+.link-underline { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: 0 100%; background-size: 0% 1px; transition: background-size 320ms var(--ease-out-expo), color 200ms ease; }
+.link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+/* Icon that nudges when its parent .group is hovered */
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .icon-nudge { transform: translateY(-2px) scale(1.08); }
+  .group:hover .icon-slide { transform: translateX(4px); }
+  .group:hover .icon-tilt { transform: rotate(-8deg) scale(1.1); }
+}
+.icon-nudge, .icon-slide, .icon-tilt { transition: transform 320ms var(--ease-out-expo); }
+/* Bars and progress that grow in when they first render */
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.bar-x { transform-origin: left center; animation: grow-x 900ms var(--ease-out-expo) both; }
+.bar-y { transform-origin: bottom center; animation: grow-y 800ms var(--ease-out-expo) both; }
+/* Soft shine passing over a surface on hover */
+.hover-shine { position: relative; overflow: hidden; }
+.hover-shine::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%); transform: translateX(-120%); }
+@media (hover: hover) and (pointer: fine) { .hover-shine:hover::after { transform: translateX(120%); transition: transform 900ms var(--ease-out-expo); } }
+/* Slow looping pulse for live badges and calls to attention */
+@keyframes soft-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(31,74,143,0.35); } 50% { box-shadow: 0 0 0 10px rgba(31,74,143,0); } }
+.pulse-ring { animation: soft-pulse 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .bar-x, .bar-y, .pulse-ring { animation: none; } .hover-lift, .link-underline, .icon-nudge, .icon-slide, .icon-tilt { transition: none; } }

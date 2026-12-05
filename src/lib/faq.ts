@@ -6,7 +6,7 @@ export interface FaqItem {
 export const FAQ: FaqItem[] = [
   {
     q: 'How is MicroQBank different from a large subscription bank?',
-    a: 'Each bank covers one system or topic in depth, and you buy only what you need. Every bank is a one-time purchase with lifetime access, so there is no recurring subscription.',
+    a: 'Each bank covers one system or topic in depth, and you study only what you need. Every bank is open to every student, so there is nothing to buy and no subscription.',
   },
   {
     q: 'Do all answer choices get an explanation?',
@@ -29,8 +29,8 @@ export const FAQ: FaqItem[] = [
     a: 'Short HD videos attached to selected questions that anchor a pathway or diagnostic criteria visually. They sit alongside the written explanation.',
   },
   {
-    q: 'Can I get a refund?',
-    a: 'Refund requests are handled case by case through support. Contact us from your account and include the question bank and purchase email.',
+    q: 'Do I need to pay to open a question bank?',
+    a: 'No. Create an account and every question bank is open to you. If something is not working, contact support from your account.',
   },
   {
     q: 'Is MicroQBank affiliated with the NBME or USMLE?',

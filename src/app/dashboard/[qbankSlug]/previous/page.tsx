@@ -47,9 +47,9 @@ export default async function PreviousTestsPage(props: { params: Promise<{ qbank
           >
             <ChevronLeft className="h-4 w-4" aria-hidden /> Back to {qbank.title}
           </Link>
-          <h1 className="font-serif text-4xl font-medium tracking-tight text-slate-900">Test History</h1>
+          <h1 className="font-display text-4xl font-medium tracking-tight text-slate-900">Test History</h1>
         </div>
-        <span className="shrink-0 font-mono text-[11px] uppercase tracking-[0.18em] tabular-nums text-slate-600">
+        <span className="shrink-0 text-[11px] tracking-normal tabular-nums text-slate-600">
           {testSessions.length} Sessions
         </span>
       </div>
@@ -57,7 +57,7 @@ export default async function PreviousTestsPage(props: { params: Promise<{ qbank
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         {testSessions.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-12 text-center">
-            <h2 className="mb-2 font-serif text-xl text-slate-900">No tests taken yet</h2>
+            <h2 className="mb-2 font-display text-xl text-slate-900">No tests taken yet</h2>
             <p className="mb-6 max-w-sm text-sm text-slate-600">
               You haven&apos;t started any practice blocks for this question bank.
             </p>
@@ -72,7 +72,7 @@ export default async function PreviousTestsPage(props: { params: Promise<{ qbank
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-left">
               <thead>
-                <tr className="border-b border-slate-200 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+                <tr className="border-b border-slate-200 text-[11px] tracking-normal text-slate-600">
                   <th scope="col" className="px-6 py-4 font-medium">Status</th>
                   <th scope="col" className="px-6 py-4 font-medium">Date Started</th>
                   <th scope="col" className="px-6 py-4 font-medium">Mode</th>
@@ -93,11 +93,11 @@ export default async function PreviousTestsPage(props: { params: Promise<{ qbank
                     <tr key={ts.id} className="transition-colors hover:bg-slate-50">
                       <td className="px-6 py-4">
                         {isCompleted ? (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-teal-700">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-teal-700">
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Completed
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber-700">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-amber-700">
                             <Clock className="h-3.5 w-3.5" aria-hidden /> In Progress
                           </span>
                         )}

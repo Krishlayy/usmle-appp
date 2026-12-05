@@ -7,7 +7,7 @@ import { FAQ } from '@/lib/faq';
 
 export const metadata: Metadata = {
   title: 'FAQ | MicroQBank',
-  description: 'Answers about question banks, tutor and timed modes, explanations, refunds and independence from the NBME.',
+  description: 'Answers about question banks, tutor and timed modes, explanations, access and independence from the NBME.',
 };
 
 export default function FaqPage() {

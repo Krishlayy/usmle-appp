@@ -99,9 +99,9 @@ export default function Navbar() {
 
   const isAdmin = session?.user?.role === 'SUPERADMIN' || session?.user?.role === 'ADMIN';
   const isSuper = session?.user?.role === 'SUPERADMIN';
-  const overHero = pathname === '/' && !scrolled && !mobileOpen;
+  const overHero = false;
   const navTabClass = (isActive: boolean) =>
-    `relative inline-flex items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-300 cursor-pointer after:absolute after:inset-x-3 after:-bottom-[17px] after:h-px after:transition-opacity ${
+    `group relative inline-flex items-center gap-2 px-3.5 py-2 text-[13.5px] font-medium transition-colors duration-300 cursor-pointer after:absolute after:inset-x-3 after:-bottom-[17px] after:h-px after:transition-opacity ${
       overHero
         ? `after:bg-white ${isActive ? 'text-white after:opacity-100' : 'text-white/65 hover:text-white after:opacity-0 hover:after:opacity-40'}`
         : `after:bg-ink-950 ${isActive ? 'text-ink-950 after:opacity-100' : 'text-slate-600 hover:text-ink-950 after:opacity-0 hover:after:opacity-40'}`
@@ -111,30 +111,30 @@ export default function Navbar() {
 
   return (
     <>
-      <header className={`${pathname === '/' ? 'fixed inset-x-0' : 'sticky'} top-0 z-40 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${overHero ? 'border-transparent bg-transparent text-white' : 'border-ink-950/10 bg-white/95 text-ink-950 backdrop-blur-xl'}`}>
+      <header className={`sticky top-0 z-40 w-full border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${overHero ? 'border-transparent bg-transparent text-white' : 'border-ink-950/10 bg-white/95 text-ink-950 backdrop-blur-xl'}`}>
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-5 md:px-10">
           <Logo href={session ? '/dashboard' : '/'} />
 
           {session ? (
             <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
               <Link href="/dashboard" className={navTabClass(pathname === '/dashboard')}>
-                <LayoutDashboard className="h-3.5 w-3.5 opacity-70" />
+                <LayoutDashboard className="icon-nudge h-3.5 w-3.5 opacity-70" />
                 Dashboard
               </Link>
               <Link href="/store" className={navTabClass(pathname === '/store')}>
-                <Layers className="h-3.5 w-3.5 opacity-70" />
+                <Layers className="icon-nudge h-3.5 w-3.5 opacity-70" />
                 Question banks
               </Link>
               <Link href="/mnemonics" className={navTabClass(pathname.startsWith('/mnemonics'))}>
-                <Clapperboard className="h-3.5 w-3.5 opacity-70" />
+                <Clapperboard className="icon-nudge h-3.5 w-3.5 opacity-70" />
                 Mnemonics
               </Link>
               <button type="button" onClick={openAnalytics} className={navTabClass(false)}>
-                <BarChart3 className="h-3.5 w-3.5 opacity-70" />
+                <BarChart3 className="icon-nudge h-3.5 w-3.5 opacity-70" />
                 Results
               </button>
               <button type="button" onClick={() => setIsSupportModalOpen(true)} className={navTabClass(false)}>
-                <HelpCircle className="h-3.5 w-3.5 opacity-70" />
+                <HelpCircle className="icon-nudge h-3.5 w-3.5 opacity-70" />
                 Support
               </button>
             </nav>
@@ -213,9 +213,9 @@ export default function Navbar() {
                     <button
                       type="button"
                       role="menuitem"
-                      onClick={() => {
+                      onClick={async () => {
                         setProfileOpen(false);
-                        signOut({ callbackUrl: '/' });
+                        await signOut({ callbackUrl: '/' });
                       }}
                       className="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2.5 text-left text-[13px] text-rose-700 transition-colors hover:bg-rose-50"
                     >

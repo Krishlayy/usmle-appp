@@ -43,8 +43,8 @@ export default async function NotesPage(props: { params: Promise<{ qbankSlug: st
     <div className="mx-auto max-w-4xl px-5 py-12 md:px-10 md:py-16">
       <div className="mb-10 flex items-end justify-between gap-4 border-b border-slate-200 pb-6">
         <div>
-          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Study tools</p>
-          <h1 className="font-serif text-4xl font-medium tracking-tight text-slate-900">My Notes</h1>
+          <p className="mb-3 text-[11px] tracking-normal text-teal-700">Study tools</p>
+          <h1 className="font-display text-4xl font-medium tracking-tight text-slate-900">My Notes</h1>
           <p className="mt-2 text-sm text-slate-600">Review notes you&apos;ve taken during {qbank.title} blocks</p>
         </div>
         <Link
@@ -57,7 +57,7 @@ export default async function NotesPage(props: { params: Promise<{ qbankSlug: st
 
       {validNotes.length === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-200 p-12 text-center">
-          <p className="font-serif text-xl text-slate-900">You haven&apos;t taken any notes yet.</p>
+          <p className="font-display text-xl text-slate-900">You haven&apos;t taken any notes yet.</p>
           <p className="mt-2 text-sm text-slate-600">Notes you take during a block will appear here.</p>
         </div>
       ) : (
@@ -65,7 +65,7 @@ export default async function NotesPage(props: { params: Promise<{ qbankSlug: st
           {validNotes.map((note) => (
             <article key={note.id} className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">QID: {note.question.qid}</span>
+                <span className="text-[11px] tracking-normal text-teal-700">QID: {note.question.qid}</span>
                 <span className="font-mono text-xs tabular-nums text-slate-500">
                   {new Date(note.attemptedAt).toLocaleDateString()}
                 </span>

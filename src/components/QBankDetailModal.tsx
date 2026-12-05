@@ -42,10 +42,10 @@ export function QBankDetailModal({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-slate-100 p-5 md:p-6 bg-slate-50/50">
           <div>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-teal-700 font-semibold">
+            <span className="text-[11px] uppercase tracking-wider text-teal-700 font-semibold">
               {qbank.specialtyTag}
             </span>
-            <h2 className="mt-1 font-serif text-2xl font-medium text-slate-900 leading-snug">
+            <h2 className="mt-1 font-display text-2xl font-medium text-slate-900 leading-snug">
               {qbank.title}
             </h2>
           </div>
@@ -67,10 +67,10 @@ export function QBankDetailModal({
                 src={qbank.previewVideoUrl}
                 muted={false}
                 controls={true}
-                preload="auto"
+                preload="metadata"
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-slate-200/90 bg-white/95 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-teal-700 font-bold shadow-xs">
+              <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-sm border border-slate-200/90 bg-white/95 px-2.5 py-1 text-[10px] uppercase tracking-wider text-teal-700 font-bold shadow-xs">
                 <Sparkles className="h-3.5 w-3.5 text-teal-600" />
                 Featured Video Mnemonic
               </div>

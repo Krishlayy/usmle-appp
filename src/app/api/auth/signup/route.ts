@@ -28,7 +28,8 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { name, email, password } = signupSchema.parse(body);
+    const { name, email: rawEmail, password } = signupSchema.parse(body);
+    const email = rawEmail.toLowerCase();
 
     const existingUser = await prisma.user.findUnique({
       where: { email },
@@ -43,36 +44,18 @@ export async function POST(req: Request) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
+    // No mail service is wired up yet, so a verification link could never be delivered.
+    // Accounts are therefore active on creation; add a verification step when a mailer exists.
     const user = await prisma.user.create({
       data: {
         name,
         email,
         passwordHash,
+        emailVerified: new Date(),
       },
     });
 
-    // Generate Verification Token
-    const token = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    const expires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
-
-    await prisma.verificationToken.create({
-      data: {
-        identifier: email,
-        token,
-        expires,
-      },
-    });
-
-    // TODO: Send email via Resend/SendGrid here
-    console.log(`\n\n[DUMMY EMAIL SERVICE]`);
-    console.log(`To: ${email}`);
-    console.log(`Subject: Verify your Micro Q-Bank account`);
-    console.log(`Click here to verify: http://localhost:3000/verify-email?token=${token}\n\n`);
-
-    return NextResponse.json(
-      { message: 'User created successfully. Please check your email to verify your account.', userId: user.id },
-      { status: 201 }
-    );
+    return NextResponse.json({ message: 'Account created.', userId: user.id }, { status: 201 });
   } catch (error) {
     if (error instanceof z.ZodError) {
       const zodError = error as z.ZodError<unknown>;

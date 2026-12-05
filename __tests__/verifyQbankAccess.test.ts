@@ -13,6 +13,11 @@ vi.mock('../src/lib/db', () => ({
   },
 }));
 
+// These tests cover purchase gating, so run them with the global unlock switch off.
+vi.mock('../src/lib/access', () => ({
+  canOpenAllBanks: (role?: string | null) => role === 'ADMIN' || role === 'SUPERADMIN',
+}));
+
 describe('verifyQbankAccess', () => {
   beforeEach(() => {
     vi.resetAllMocks();

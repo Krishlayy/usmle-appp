@@ -42,21 +42,21 @@ export default function ClientPerformanceView({ qbank, rows }: { qbank: any, row
           <ArrowLeft className="h-4 w-4" aria-hidden /> Back to Dashboard
         </Link>
 
-        <h1 className="mb-10 font-serif text-4xl font-medium tracking-tight text-slate-900">Performance Analytics</h1>
+        <h1 className="mb-10 font-display text-4xl font-medium tracking-tight text-slate-900">Performance Analytics</h1>
 
         {rows.length > 0 && (
           <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             <Card elevation="subtle" className="p-6">
-              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Strongest Subject</h3>
-              <div className="mb-1 font-serif text-xl text-slate-900">{strongest.name}</div>
+              <h3 className="mb-3 text-[11px] tracking-normal text-slate-600">Strongest Subject</h3>
+              <div className="mb-1 font-display text-xl text-slate-900">{strongest.name}</div>
               <div className="text-sm text-slate-600">
                 Score: <span className="font-mono tabular-nums text-teal-700">{strongest.correctPct}%</span>
               </div>
             </Card>
 
             <Card elevation="subtle" className="p-6">
-              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Weakest Subject</h3>
-              <div className="mb-1 font-serif text-xl text-slate-900">{weakest.name}</div>
+              <h3 className="mb-3 text-[11px] tracking-normal text-slate-600">Weakest Subject</h3>
+              <div className="mb-1 font-display text-xl text-slate-900">{weakest.name}</div>
               <div className="text-sm text-slate-600">
                 Score: <span className="font-mono tabular-nums text-rose-700">{weakest.correctPct}%</span>
               </div>
@@ -112,7 +112,7 @@ export default function ClientPerformanceView({ qbank, rows }: { qbank: any, row
           <div className="overflow-x-auto">
             <table className="w-full whitespace-nowrap text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+                <tr className="border-b border-slate-200 text-[11px] tracking-normal text-slate-600">
                   <th scope="col" className="min-w-[240px] px-6 py-4 font-medium">Topic Name</th>
                   <th scope="col" className="px-6 py-4 text-center font-medium">Usage</th>
                   <th scope="col" className="px-6 py-4 text-center font-medium">Correct</th>

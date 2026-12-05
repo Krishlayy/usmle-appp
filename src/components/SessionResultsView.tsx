@@ -126,7 +126,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
         <div className="relative mb-4 h-px w-40 overflow-hidden bg-slate-100">
           <div className="absolute inset-y-0 left-0 w-full bg-teal-600 motion-safe:animate-[sweep_1.6s_ease-in-out_infinite]" />
         </div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em]">Computing Exam Performance Analytics...</p>
+        <p className="text-[11px] tracking-normal">Computing Exam Performance Analytics...</p>
       </div>
     );
   }
@@ -246,12 +246,12 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
                 </svg>
                 <div className="absolute flex flex-col items-center justify-center">
                   <span className="text-4xl font-semibold tabular-nums text-slate-900">{scorePercentage}%</span>
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">Score</span>
+                  <span className="text-[10px] font-semibold tracking-normal text-slate-500">Score</span>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-teal-700">Block completed</p>
+                <p className="mb-2 text-xs font-semibold tracking-normal text-teal-700">Block completed</p>
                 <h1 className="mb-2 text-3xl font-semibold tracking-tight text-slate-900">
                   Examination Performance
                 </h1>
@@ -264,7 +264,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
             <dl className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-lg border border-slate-200 bg-slate-200 sm:grid-cols-3 md:w-auto">
               {metrics.map(({ label, value, Icon }, i) => (
                 <div key={label} className={`bg-slate-50 p-5 text-center ${i === 2 ? 'col-span-2 sm:col-span-1' : ''}`}>
-                  <dt className="mb-1.5 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <dt className="mb-1.5 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold tracking-normal text-slate-500">
                     <Icon className="h-3.5 w-3.5 text-teal-700" aria-hidden />
                     <span>{label}</span>
                   </dt>
@@ -282,7 +282,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
               <Icon className={`h-5 w-5 shrink-0 ${tone}`} strokeWidth={1.75} aria-hidden />
               <div>
                 <dd className={`font-mono text-2xl font-medium tabular-nums ${tone}`}>{value}</dd>
-                <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">{label}</dt>
+                <dt className="text-[11px] tracking-normal text-slate-600">{label}</dt>
               </div>
             </div>
           ))}
@@ -355,7 +355,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
                     {isOmitted && <span className="font-mono text-xs text-slate-500" aria-hidden>-</span>}
                   </div>
 
-                  <span className="font-mono text-[11px] tabular-nums text-slate-500">
+                  <span className="text-[11px] tabular-nums text-slate-500">
                     {q.timeTakenSec ? `${q.timeTakenSec}s` : '0s'}
                   </span>
                 </button>
@@ -383,7 +383,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
                 <X className="h-5 w-5" aria-hidden />
               </button>
 
-              <div className="mb-4 flex items-center gap-4 pr-10 font-mono text-[11px] uppercase tracking-[0.18em]">
+              <div className="mb-4 flex items-center gap-4 pr-10 text-[11px] tracking-normal">
                 <span className="text-teal-700">
                   Question {(previewQuestion.order ?? 0) + 1} of {totalQuestions}
                 </span>
@@ -398,7 +398,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
 
               {/* Options Breakdown */}
               <div className="mb-6 space-y-2">
-                <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+                <div className="mb-3 text-[11px] tracking-normal text-slate-600">
                   Answer Choices
                 </div>
                 {previewQuestion.question.options.map((opt, i) => {
@@ -416,12 +416,12 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
                       <div className="flex-1">
                         <div dangerouslySetInnerHTML={{ __html: sanitizeHTML(opt.text) }} />
                         {opt.isCorrect && (
-                          <span className="mt-1 inline-block font-mono text-[11px] uppercase tracking-wider text-teal-700">
+                          <span className="mt-1 inline-block text-[11px] uppercase tracking-wider text-teal-700">
                             Accurate Board Answer
                           </span>
                         )}
                         {opt.isYellowDistractor && (
-                          <span className="mt-1 inline-block font-mono text-[11px] uppercase tracking-wider text-amber-700">
+                          <span className="mt-1 inline-block text-[11px] uppercase tracking-wider text-amber-700">
                             High-Yield Distractor
                           </span>
                         )}
@@ -445,7 +445,7 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
               {/* Clinical Discussion */}
               {previewQuestion.question.explanation && (
                 <div className="rounded-xl border border-slate-200 p-6 bg-white shadow-2xs">
-                  <div className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700 font-bold border-b border-slate-100 pb-2">
+                  <div className="mb-3 flex items-center gap-2 text-[11px] tracking-normal text-teal-700 font-bold border-b border-slate-100 pb-2">
                     <Sparkles className="h-4 w-4 text-teal-600" aria-hidden />
                     Educational Discussion &amp; Key Takeaways
                   </div>

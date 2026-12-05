@@ -32,22 +32,21 @@ export default function PerformanceDashboardPage() {
     : [];
 
   return (
-    <div className="min-h-screen bg-slate-50 px-5 py-12 text-slate-900 md:px-10 md:py-16">
+    <div className="min-h-screen bg-slate-50 px-5 py-10 text-slate-900 md:px-10 md:py-14">
       <div className="mx-auto max-w-6xl space-y-12">
         <Reveal>
           <div className="flex flex-col justify-between gap-6 border-b border-slate-200 pb-8 md:flex-row md:items-end">
             <div>
-              <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.28em] text-teal-600">Performance</p>
-              <h1 className="font-serif text-4xl font-medium leading-[1.1] tracking-tight text-teal-900 md:text-5xl">
-                Your progress, <span className="text-teal-600">at a glance</span>
+              <h1 className="font-display text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-teal-900 md:text-4xl">
+                Your performance
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
-                Accuracy, pace and coverage calculated from the blocks you have completed.
+                Accuracy, pace and coverage across every question you have answered.
               </p>
             </div>
             <Link
               href="/dashboard/create-test"
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-teal-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-800"
+              className="inline-flex h-12 shrink-0 items-center gap-2 rounded-lg bg-teal-900 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-teal-800"
             >
               <Play className="h-4 w-4" aria-hidden />
               Generate new block
@@ -69,11 +68,11 @@ export default function PerformanceDashboardPage() {
               <dl className="grid grid-cols-1 overflow-hidden rounded-2xl border border-slate-200 bg-white sm:grid-cols-2 sm:divide-x sm:divide-slate-200 lg:grid-cols-4">
                 {kpis.map(({ label, value, sub, Icon }) => (
                   <div key={label} className="px-6 py-7">
-                    <dt className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+                    <dt className="flex items-center justify-between text-sm font-medium text-slate-500">
                       <span>{label}</span>
                       <Icon className="h-4 w-4 text-teal-500" aria-hidden />
                     </dt>
-                    <dd className="mt-3 font-serif text-4xl font-medium tabular-nums text-teal-900">{value}</dd>
+                    <dd className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-teal-900 md:text-4xl">{value}</dd>
                     <p className="mt-2 text-xs text-slate-500">{sub}</p>
                   </div>
                 ))}
@@ -82,7 +81,7 @@ export default function PerformanceDashboardPage() {
 
             <Reveal>
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,31,61,0.04)] sm:p-8">
-                <h2 className="border-b border-slate-200 pb-5 font-serif text-xl font-medium text-teal-900">Mastery by question bank</h2>
+                <h2 className="border-b border-slate-200 pb-5 font-display text-lg font-semibold tracking-[-0.02em] text-teal-900">Mastery by question bank</h2>
                 {data.banks.length === 0 ? (
                   <p className="pt-6 text-sm text-slate-500">
                     No question banks unlocked yet.{' '}

@@ -21,9 +21,10 @@ export default function OpengraphImage() {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, fontSize: 34, fontWeight: 600 }}>
           <svg width="52" height="52" viewBox="0 0 32 32" fill="none">
-            <circle cx="15" cy="15" r="11" stroke="#fff" strokeWidth="2" />
-            <path d="M12.4 10.6v8.8L19.6 15z" fill="#fff" />
-            <path d="M22.4 22.4 28 28" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M24.6 22.2A11 11 0 1 1 26 15" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+            <path d="M13 10.8v8.4a.6.6 0 0 0 .9.5l6.9-4.2a.6.6 0 0 0 0-1l-6.9-4.2a.6.6 0 0 0-.9.5Z" fill="#fff" />
+            <path d="M21.2 21.2 26.4 26.4" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="28" cy="28" r="2" fill="#fff" />
           </svg>
           MicroQBank
         </div>

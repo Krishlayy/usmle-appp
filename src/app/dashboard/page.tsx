@@ -5,12 +5,15 @@ import { redirect } from 'next/navigation';
 import { ArrowRight } from 'lucide-react';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { getUserGate } from '@/lib/userGate';
+import { canOpenAllBanks } from '@/lib/access';
 import { getCachedOrFetch } from '@/lib/redis';
 import { CheckoutButton } from '@/components/CheckoutButton';
 import { DashboardQBanksGrid } from '@/components/DashboardQBanksGrid';
 import { DashboardHeroSection } from '@/components/dashboard/DashboardHeroSection';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
-import { Eyebrow, LinkButton } from '@/components/marketing/LinkButton';
+import { LinkButton } from '@/components/marketing/LinkButton';
+import { DashboardOverview } from '@/components/dashboard/DashboardOverview';
 import { Reveal } from '@/components/ui/Reveal';
 
 export const metadata: Metadata = { title: 'Dashboard | MicroQBank' };
@@ -23,31 +26,22 @@ export default async function DashboardPage() {
   }
   const userId = session.user.id;
 
-  const allActiveQbanks = await getCachedOrFetch(
-    'qbanks:active',
-    () => prisma.qBank.findMany({ where: { isActive: true }, orderBy: { title: 'asc' } }),
-    3600,
-  );
+  const unlockAll = canOpenAllBanks(session.user.role);
+  const [allActiveQbanks, userProfile, purchases] = await Promise.all([
+    getCachedOrFetch('qbanks:active', () => prisma.qBank.findMany({ where: { isActive: true }, orderBy: { title: 'asc' } }), 3600),
+    getUserGate(userId),
+    unlockAll ? Promise.resolve([]) : prisma.purchase.findMany({ where: { userId, status: 'active' }, include: { qbank: true } }),
+  ]);
 
   const isStaff = ['ADMIN', 'SUPERADMIN'].includes(session.user.role);
-
-  const userProfile = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { onboardingCompleted: true, preferredName: true, role: true },
-  });
 
   if (!isStaff && userProfile && !userProfile.onboardingCompleted) {
     redirect('/onboarding');
   }
 
-  const purchases = await prisma.purchase.findMany({
-    where: { userId, status: 'active' },
-    include: { qbank: true },
-  });
-
-  // Staff can open every bank for quality checks; students only banks with an active purchase.
-  const purchasedQbankIds = isStaff ? allActiveQbanks.map((q) => q.id) : purchases.map((p) => p.qbankId);
-  const displayPurchases = isStaff
+  // Every bank is open to everyone while ALL_BANKS_UNLOCKED is on; otherwise staff plus purchasers.
+  const purchasedQbankIds = unlockAll ? allActiveQbanks.map((q) => q.id) : purchases.map((p) => p.qbankId);
+  const displayPurchases = unlockAll
     ? allActiveQbanks.map((qbank) => ({ qbankId: qbank.id, qbank }))
     : purchases.map((p) => ({ qbankId: p.qbankId, qbank: p.qbank }));
   const availableQbanks = allActiveQbanks.filter((qb) => !purchasedQbankIds.includes(qb.id));
@@ -55,7 +49,7 @@ export default async function DashboardPage() {
   const [userProgress, resume, mnemonicRows, topicRows] = await Promise.all([
     prisma.userProgress.findMany({
       where: { userId, qbankId: { in: purchasedQbankIds }, selectedAnswer: { not: null } },
-      select: { qbankId: true, questionId: true, isCorrect: true },
+      select: { qbankId: true, questionId: true, isCorrect: true, timeTakenSec: true, attemptedAt: true },
     }),
     purchasedQbankIds.length
       ? prisma.testSession.findFirst({
@@ -103,25 +97,47 @@ export default async function DashboardPage() {
   const totalCorrect = purchasedQbankIds.reduce((n, id) => n + analytics[id].correct.size, 0);
   const overallAccuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : null;
 
-  const stats = [
-    { label: 'Questions answered', value: totalAnswered.toLocaleString() },
-    { label: 'Accuracy', value: overallAccuracy === null ? '–' : `${overallAccuracy}%` },
-    { label: 'Banks unlocked', value: `${displayPurchases.length} of ${allActiveQbanks.length}` },
-  ];
+  // Project-wide results: totals, pace, and answers per day for the last 14 days.
+  // A single answer is capped at 10 minutes so an abandoned tab cannot inflate study time and pace.
+  const studySec = userProgress.reduce((n, p) => n + Math.min(p.timeTakenSec ?? 0, 600), 0);
+  const answeredEvents = userProgress.length;
+  const avgPaceSec = answeredEvents > 0 ? Math.round(studySec / answeredEvents) : null;
+  const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+  const activity: { day: string; count: number }[] = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date();
+    d.setUTCDate(d.getUTCDate() - i);
+    activity.push({ day: dayKey(d), count: 0 });
+  }
+  userProgress.forEach((p) => {
+    const slot = activity.find((a) => a.day === dayKey(p.attemptedAt));
+    if (slot) slot.count += 1;
+  });
+  const bankRows = displayPurchases.map(({ qbank }) => {
+    const a = analytics[qbank.id];
+    const attempted = a.attempted.size;
+    return {
+      id: qbank.id,
+      title: qbank.title,
+      total: qbank.totalQuestions,
+      attempted,
+      accuracy: attempted > 0 ? Math.round((a.correct.size / attempted) * 100) : null,
+    };
+  });
 
   return (
-    <div className="flex min-h-screen flex-col bg-bone text-ink-950">
-      <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-28 pt-12 md:px-10 md:pt-16">
-        <DashboardHeroSection displayName={displayName} />
+    <div className="flex min-h-screen flex-col bg-slate-50 text-ink-950">
+      <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-24 pt-10 md:px-10 md:pt-14">
+        <DashboardHeroSection displayName={displayName} answered={totalAnswered} />
 
         {resume && resumeBank && (
-          <Reveal y={20} duration={0.8} className="mt-12">
-            <div className="flex flex-col gap-8 rounded-3xl bg-ink-950 p-8 text-white md:flex-row md:items-center md:justify-between md:p-10">
+          <Reveal y={12} duration={0.5} className="mt-8">
+            <div className="flex flex-col gap-5 rounded-2xl border border-teal-900 bg-teal-900 p-6 text-white md:flex-row md:items-center md:justify-between md:p-7">
               <div>
-                <Eyebrow tone="dark">Continue where you left off</Eyebrow>
-                <p className="mt-5 font-display text-3xl leading-tight md:text-4xl">{resumeBank.title}</p>
-                <p className="mt-2 text-sm text-white/55">
-                  <span className="capitalize">{resume.mode}</span> mode · {resumeAnswered} answered
+                <p className="text-xs font-semibold tracking-normal text-white/60">Continue where you left off</p>
+                <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em]">{resumeBank.title}</p>
+                <p className="mt-1 text-sm text-white/65">
+                  <span className="capitalize">{resume.mode}</span> mode &middot; {resumeAnswered} answered
                 </p>
               </div>
               <LinkButton href={`/dashboard/${resumeBank.slug}/test/${resume.id}`} tone="primary-dark" arrow>
@@ -131,24 +147,31 @@ export default async function DashboardPage() {
           </Reveal>
         )}
 
-        <Reveal y={20} duration={0.8} delay={0.05} className="mt-12">
-          <dl className="grid grid-cols-1 border-y border-ink-950/10 sm:grid-cols-3 sm:divide-x sm:divide-ink-950/10">
-            {stats.map((s) => (
-              <div key={s.label} className="py-7 sm:px-8 sm:first:pl-0">
-                <dd className="font-display text-5xl tabular-nums leading-none">{s.value}</dd>
-                <dt className="mt-3 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">{s.label}</dt>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
+        <DashboardOverview
+          answered={totalAnswered}
+          accuracy={overallAccuracy}
+          studySec={studySec}
+          avgPaceSec={avgPaceSec}
+          banksUnlocked={displayPurchases.length}
+          banksTotal={allActiveQbanks.length}
+          activity={activity}
+          banks={bankRows}
+        />
 
-        <section className="mt-24">
-          <Reveal y={20} duration={0.8}>
-            <h2 className="font-display text-4xl font-normal leading-[1.05] tracking-[-0.015em] md:text-5xl">Your question banks</h2>
+        <section className="mt-14" aria-labelledby="your-banks">
+          <Reveal y={12} duration={0.5}>
+            <div className="flex items-end justify-between gap-4">
+              <h2 id="your-banks" className="font-display text-2xl font-semibold tracking-[-0.02em] text-teal-900 md:text-3xl">
+                Your question banks
+              </h2>
+              <Link href="/dashboard/create-test" className="text-sm font-semibold text-teal-700 hover:text-teal-900">
+                Create custom block
+              </Link>
+            </div>
           </Reveal>
-          <div className="mt-10">
+          <div className="mt-6">
             {displayPurchases.length === 0 ? (
-              <p className="max-w-md text-[17px] leading-relaxed text-slate-600">
+              <p className="max-w-md text-[16px] leading-relaxed text-slate-600">
                 You have not unlocked a question bank yet. Choose one below to begin.
               </p>
             ) : (
@@ -158,40 +181,40 @@ export default async function DashboardPage() {
         </section>
 
         {unlockedMnemonics > 0 && (
-          <Reveal y={20} duration={0.8} className="mt-16">
+          <Reveal y={12} duration={0.5} className="mt-10">
             <Link
               href="/mnemonics"
-              className="group flex items-center justify-between gap-6 rounded-3xl border border-ink-950/10 bg-white p-8 transition-[border-color,box-shadow] duration-500 hover:border-ink-950/25 hover:shadow-[0_28px_48px_-30px_rgba(5,8,12,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-950"
+              className="hover-lift group flex items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6"
             >
               <div>
-                <p className="font-display text-3xl">Mnemonic library</p>
-                <p className="mt-2 text-[15px] text-slate-600">
+                <p className="font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">Mnemonic library</p>
+                <p className="mt-1 text-[15px] text-slate-600">
                   Rewatch any of your {unlockedMnemonics} video mnemonics and read the written companions, outside a block.
                 </p>
               </div>
-              <ArrowRight className="h-5 w-5 shrink-0 text-slate-400 transition-[transform,color] duration-300 group-hover:translate-x-1 group-hover:text-ink-950" aria-hidden />
+              <ArrowRight className="icon-slide h-5 w-5 shrink-0 text-slate-400 group-hover:text-teal-900" aria-hidden />
             </Link>
           </Reveal>
         )}
 
         {availableQbanks.length > 0 && (
-          <section className="mt-24">
-            <Reveal y={20} duration={0.8}>
-              <h2 className="font-display text-4xl font-normal leading-[1.05] tracking-[-0.015em] md:text-5xl">Available to unlock</h2>
+          <section className="mt-14">
+            <Reveal y={12} duration={0.5}>
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-teal-900 md:text-3xl">Available to unlock</h2>
             </Reveal>
-            <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {availableQbanks.map((qbank, i) => (
-                <Reveal key={qbank.id} y={20} duration={0.7} delay={Math.min(i, 5) * 0.05}>
-                  <article className="flex h-full flex-col justify-between gap-8 rounded-3xl border border-ink-950/10 bg-white p-8">
+                <Reveal key={qbank.id} y={12} duration={0.5} delay={Math.min(i, 5) * 0.05}>
+                  <article className="flex h-full flex-col justify-between gap-8 rounded-2xl border border-slate-200 bg-white p-6">
                     <div>
-                      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-teal-700">{qbank.specialtyTag}</span>
-                      <h3 className="mt-5 font-display text-[1.75rem] leading-tight">{qbank.title}</h3>
-                      <p className="mt-3 line-clamp-3 text-[15px] leading-relaxed text-slate-600">{qbank.description}</p>
+                      <span className="text-xs font-semibold tracking-normal text-teal-700">{qbank.specialtyTag}</span>
+                      <h3 className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">{qbank.title}</h3>
+                      <p className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-slate-600">{qbank.description}</p>
                     </div>
                     <div>
-                      <div className="flex items-baseline justify-between border-t border-ink-950/10 pt-5">
-                        <span className="font-display text-3xl tabular-nums">${(qbank.price / 100).toFixed(2)}</span>
-                        <Link href={`/qbanks/${qbank.slug}`} className="text-sm font-medium text-ink-950 underline decoration-ink-950/30 underline-offset-4 hover:decoration-ink-950">
+                      <div className="flex items-baseline justify-between border-t border-slate-200 pt-5">
+                        <span className="text-2xl font-semibold tabular-nums text-teal-900">${(qbank.price / 100).toFixed(2)}</span>
+                        <Link href={`/qbanks/${qbank.slug}`} className="text-sm font-semibold text-teal-700 hover:text-teal-900">
                           View bank
                         </Link>
                       </div>

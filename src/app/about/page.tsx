@@ -38,7 +38,7 @@ export default function AboutPage() {
             Focused practice for a <em className="text-teal-700">high-stakes exam.</em>
           </>
         }
-        lead="MicroQBank exists for students who want to close specific gaps without paying for a bank they will not finish."
+        lead="MicroQBank exists for students who want to close specific gaps without working through a bank they do not need."
       />
 
       <SplitSection eyebrow="Principles" title="What we hold to" intro="Four commitments that shape every bank.">
@@ -62,7 +62,7 @@ export default function AboutPage() {
             distractor and, where it helps, a comparison table or a short video mnemonic.
           </p>
           <p>
-            Banks are sold individually with lifetime access, so you can start with the system you find hardest and add others as your
+            Every bank is open to every student, so you can start with the system you find hardest and add others as your
             preparation moves on.
           </p>
         </div>
@@ -75,7 +75,7 @@ export default function AboutPage() {
               Start with the system you need <em className="text-teal-200">most.</em>
             </>
           }
-          body="Create a free account, then unlock a bank whenever you are ready."
+          body="Create an account and open any bank whenever you are ready."
           primary={{ href: '/signup', label: 'Create account' }}
           secondary={{ href: '/store', label: 'Browse question banks' }}
         />

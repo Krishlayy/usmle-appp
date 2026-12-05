@@ -1,15 +1,15 @@
-import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { ButtonLink, type ButtonVariant } from '@/components/ui/Button';
 
-const TONES = {
-  'primary-dark': 'bg-white text-ink-950 hover:bg-white/90 focus-visible:outline-white',
-  'secondary-dark': 'border border-white/25 text-white hover:border-white/50 hover:bg-white/[0.06] focus-visible:outline-white',
-  'primary-light': 'bg-ink-950 text-white hover:bg-ink-800 focus-visible:outline-ink-950',
-  'secondary-light': 'border border-ink-950/20 text-ink-950 hover:border-ink-950/45 hover:bg-ink-950/[0.04] focus-visible:outline-ink-950',
-} as const;
+// Tone names are kept so existing pages keep working; each maps to a shared Button variant.
+const TONES: Record<string, ButtonVariant> = {
+  'primary-dark': 'inverse',
+  'secondary-dark': 'outline-inverse',
+  'primary-light': 'primary',
+  'secondary-light': 'secondary',
+};
 
-/** The one CTA shape used across the marketing site: pill, 48px high, arrow nudges on hover. */
+/** The one CTA used across the marketing site. A thin alias of ButtonLink. */
 export function LinkButton({
   href,
   tone,
@@ -17,26 +17,18 @@ export function LinkButton({
   children,
 }: {
   href: string;
-  tone: keyof typeof TONES;
+  tone: 'primary-dark' | 'secondary-dark' | 'primary-light' | 'secondary-light';
   arrow?: boolean;
   children: ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className={`group inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-medium tracking-[-0.005em] transition-colors duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 ${TONES[tone]}`}
-    >
+    <ButtonLink href={href} variant={TONES[tone]} size="lg" arrow={arrow}>
       {children}
-      {arrow && <ArrowRight className="h-4 w-4 transition-transform duration-300 ease-out-expo group-hover:translate-x-0.5" aria-hidden />}
-    </Link>
+    </ButtonLink>
   );
 }
 
-export function Eyebrow({ children, tone = 'light' }: { children: ReactNode; tone?: 'light' | 'dark' }) {
-  return (
-    <p className={`flex items-center gap-3 text-xs font-medium uppercase tracking-[0.16em] ${tone === 'dark' ? 'text-teal-300' : 'text-teal-700'}`}>
-      <span aria-hidden className="h-px w-8 bg-current opacity-60" />
-      {children}
-    </p>
-  );
+/** Retired: a label above a heading adds nothing the heading does not already say. */
+export function Eyebrow(_props: { children: ReactNode; tone?: 'light' | 'dark' }) {
+  return null;
 }

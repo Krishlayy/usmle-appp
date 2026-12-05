@@ -4,40 +4,43 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
-import { Eyebrow } from '@/components/marketing/LinkButton';
 import { Reveal } from '@/components/ui/Reveal';
 import type { BankStats } from '@/lib/catalog';
+
+import { stockFor } from '@/lib/stock';
 
 export default function StoreClient({ banks }: { banks: BankStats[] }) {
   const specialties = useMemo(() => [...new Set(banks.map((b) => b.specialtyTag).filter(Boolean))].sort(), [banks]);
   const [specialty, setSpecialty] = useState<string>('all');
   const shown = specialty === 'all' ? banks : banks.filter((b) => b.specialtyTag === specialty);
 
-  const chip = (active: boolean) =>
-    `cursor-pointer rounded-full border px-4 py-2 text-[13px] font-medium transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-950 ${
-      active ? 'border-ink-950 bg-ink-950 text-white' : 'border-ink-950/15 text-slate-600 hover:border-ink-950/40 hover:text-ink-950'
-    }`;
+  // Filters are divider tabs: the active one is lifted and inked.
+  const tab = (active: boolean) =>
+    `divider-tab cursor-pointer ${active ? 'bg-teal-900 text-white' : 'bg-white text-teal-900 ring-1 ring-inset ring-slate-300 hover:ring-teal-900'}`;
 
   return (
-    <div className="flex min-h-screen flex-col bg-bone text-ink-950">
-      <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-28 pt-16 md:px-10 md:pt-24">
-        <Reveal y={24} duration={0.9}>
-          <Eyebrow>Question banks</Eyebrow>
-          <h1 className="mt-6 max-w-3xl font-display text-[clamp(2.25rem,4.4vw,3.75rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ink-950">
-            One system at a time, <em className="text-teal-700">owned for life.</em>
-          </h1>
-          <p className="mt-7 max-w-xl text-[17px] leading-relaxed text-slate-600">
-            Buy only the systems you need. Each bank is a single payment with complete rationales for every answer choice and the video mnemonics that go with it.
-          </p>
-        </Reveal>
+    <div className="flex min-h-screen flex-col bg-white text-ink-950">
+      <header className="stock-canary">
+        <div className="mx-auto w-full max-w-[1200px] px-6 pb-14 pt-28 md:px-10 md:pb-20 md:pt-36">
+          <Reveal y={16} duration={0.6}>
+            <h1 className="max-w-3xl font-display text-[clamp(2.5rem,5.2vw,4.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-teal-900">
+              One system at a time. All unlocked.
+            </h1>
+            <p className="mt-6 max-w-xl text-[18px] leading-relaxed text-ink-950/80">
+              Study the systems you need. Every bank has complete rationales for every answer choice and the video mnemonics that go with it.
+            </p>
+          </Reveal>
+        </div>
+      </header>
 
+      <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-28 md:px-10">
         {specialties.length > 1 && (
-          <div role="group" aria-label="Filter by specialty" className="mt-14 flex flex-wrap gap-2 border-b border-ink-950/10 pb-8">
-            <button type="button" onClick={() => setSpecialty('all')} aria-pressed={specialty === 'all'} className={chip(specialty === 'all')}>
+          <div role="group" aria-label="Filter by specialty" className="flex flex-wrap items-end gap-1.5 pt-8">
+            <button type="button" onClick={() => setSpecialty('all')} aria-pressed={specialty === 'all'} className={tab(specialty === 'all')}>
               All ({banks.length})
             </button>
             {specialties.map((s) => (
-              <button key={s} type="button" onClick={() => setSpecialty(s)} aria-pressed={specialty === s} className={chip(specialty === s)}>
+              <button key={s} type="button" onClick={() => setSpecialty(s)} aria-pressed={specialty === s} className={tab(specialty === s)}>
                 {s}
               </button>
             ))}
@@ -51,29 +54,26 @@ export default function StoreClient({ banks }: { banks: BankStats[] }) {
         ) : (
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {shown.map((b, i) => (
-              <Reveal key={b.id} y={20} duration={0.7} delay={Math.min(i % 3, 2) * 0.07}>
+              <Reveal key={b.id} y={16} duration={0.5} delay={Math.min(i % 3, 2) * 0.06}>
                 <Link
                   href={`/qbanks/${b.slug}`}
-                  className="group flex h-full flex-col justify-between rounded-3xl border border-ink-950/10 bg-white p-8 transition-[border-color,box-shadow,transform] duration-500 ease-out-expo hover:-translate-y-0.5 hover:border-ink-950/25 hover:shadow-[0_32px_56px_-34px_rgba(5,8,12,0.4)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-950"
+                  className={`group flex h-full flex-col justify-between rounded-2xl p-7 hover-lift ${stockFor(b.slug)}`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-4">
-                      <span className="text-[11px] font-medium uppercase tracking-[0.18em] text-teal-700">{b.specialtyTag}</span>
-                      <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition-[color,transform] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink-950" aria-hidden />
+                      <span className="font-stamp text-[13px] text-ink-950/80">{b.specialtyTag}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-ink-950/60 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
                     </div>
-                    <h2 className="mt-6 font-display text-[2rem] leading-[1.1] tracking-[-0.01em]">{b.title}</h2>
-                    <p className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-slate-600">{b.description}</p>
+                    <h2 className="mt-6 font-display text-[2rem] font-bold leading-[1.05] tracking-[-0.025em]">{b.title}</h2>
+                    <p className="mt-4 line-clamp-4 text-[15px] leading-relaxed text-ink-950/80">{b.description}</p>
                   </div>
                   <div className="mt-10">
-                    <p className="text-[13px] tabular-nums text-slate-500">
-                      {b.questionCount} questions{b.mnemonicCount > 0 ? ` · ${b.mnemonicCount} video mnemonics` : ''}
+                    <p className="text-[14px] tabular-nums text-ink-950/80">
+                      {b.questionCount} questions{b.mnemonicCount > 0 ? `, ${b.mnemonicCount} video mnemonics` : ''}
                     </p>
-                    <div className="mt-4 flex items-end justify-between border-t border-ink-950/10 pt-5">
-                      <div>
-                        <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-slate-400">Lifetime access</p>
-                        <p className="font-display text-3xl tabular-nums">${(b.price / 100).toFixed(2)}</p>
-                      </div>
-                      <span className="text-sm font-medium text-ink-950 underline decoration-ink-950/30 underline-offset-4 group-hover:decoration-ink-950">View bank</span>
+                    <div className="mt-4 flex items-end justify-between border-t border-ink-950/25 pt-5">
+                      <span className="text-sm text-ink-950/75">Included</span>
+                      <span className="text-sm font-semibold underline decoration-ink-950/40 underline-offset-4 group-hover:decoration-ink-950">View bank</span>
                     </div>
                   </div>
                 </Link>

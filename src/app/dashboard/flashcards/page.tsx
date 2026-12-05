@@ -91,7 +91,7 @@ export default function FlashcardsReviewPage() {
       <div className="mx-auto flex max-w-3xl flex-col gap-6">
 
         {/* Header Bar */}
-        <div className="flex w-full items-center justify-between border-b border-slate-200 pb-4 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+        <div className="flex w-full items-center justify-between border-b border-slate-200 pb-4 text-[11px] tracking-normal text-slate-600">
           <div className="flex items-center gap-6">
             <span className="flex items-center gap-2">
               <Brain className="h-4 w-4 text-teal-700" aria-hidden />
@@ -121,7 +121,7 @@ export default function FlashcardsReviewPage() {
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-teal-700">
+                  <span className="text-[11px] uppercase tracking-wider text-teal-700">
                     {currentCard.category}
                   </span>
                   <span className="flex items-center gap-1.5 text-xs text-slate-500">
@@ -130,7 +130,7 @@ export default function FlashcardsReviewPage() {
                   </span>
                 </div>
 
-                <h2 className="pt-2 font-serif text-lg font-medium leading-relaxed text-slate-900 md:text-xl">
+                <h2 className="pt-2 font-display text-lg font-medium leading-relaxed text-slate-900 md:text-xl">
                   {currentCard.front}
                 </h2>
               </div>
@@ -146,11 +146,11 @@ export default function FlashcardsReviewPage() {
               className="absolute inset-0 flex flex-col justify-between rounded-lg border border-slate-200 bg-white p-8 [backface-visibility:hidden] [transform:rotateY(180deg)]"
             >
               <div className="space-y-3">
-                <span className="inline-block font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">
+                <span className="inline-block text-[11px] tracking-normal text-teal-700">
                   High-Yield Recall Pearl &amp; Synthesis
                 </span>
 
-                <h3 className="font-serif text-lg font-medium leading-snug text-slate-900">
+                <h3 className="font-display text-lg font-medium leading-snug text-slate-900">
                   {currentCard.backHeading}
                 </h3>
 
@@ -208,7 +208,7 @@ export default function FlashcardsReviewPage() {
               className={`flex flex-col items-center rounded-md border border-slate-200 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:border-slate-300 hover:text-slate-900 ${focusRing}`}
             >
               <span>{r.label}</span>
-              <span className="font-mono text-[11px] font-normal text-slate-500">{r.interval}</span>
+              <span className="text-[11px] font-normal text-slate-500">{r.interval}</span>
             </button>
           ))}
         </div>
@@ -255,7 +255,7 @@ export default function FlashcardsReviewPage() {
             <div className="flex items-center justify-between text-slate-900">
               <div className="flex items-center gap-2">
                 <Video className="h-4 w-4 text-teal-700" aria-hidden />
-                <h3 className="font-serif text-base font-medium">{currentCard.mnemonicTitle}</h3>
+                <h3 className="font-display text-base font-medium">{currentCard.mnemonicTitle}</h3>
               </div>
               <button
                 type="button"

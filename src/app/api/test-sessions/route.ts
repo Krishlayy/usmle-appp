@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { verifyQbankAccess } from "@/lib/verifyQbankAccess";
-import { getCachedOrFetch } from "@/lib/redis";
+import { isStaffRole } from "@/lib/access";
 
 export async function POST(req: Request) {
   try {
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
       filter = "all", 
       subtopics = [], 
       questionCount,
+      durationMin,
       shuffle = false
     } = await req.json();
 
@@ -53,6 +54,37 @@ export async function POST(req: Request) {
       },
       orderBy: { qid: "asc" }
     });
+
+    // Custom blocks (subset by count, filter or subtopic) unlock only after the learner has answered
+    // every published question in the selected banks. Full-bank blocks are always allowed. Staff bypass.
+    const poolSize = questions.length;
+    const isCustom =
+      subtopics.length > 0 ||
+      filter !== "all" ||
+      (questionCount > 0 && questionCount < poolSize);
+    if (isCustom && !isStaffRole(session.user.role)) {
+      const answered = await prisma.userProgress.findMany({
+        where: {
+          userId: session.user.id,
+          qbankId: { in: targetQBankIds },
+          selectedAnswer: { not: null },
+          question: { status: "PUBLISHED" },
+        },
+        select: { questionId: true },
+        distinct: ["questionId"],
+      });
+      if (answered.length < poolSize) {
+        return NextResponse.json(
+          {
+            error: "Custom blocks unlock after you answer every question in the bank.",
+            code: "CUSTOM_LOCKED",
+            answered: answered.length,
+            total: poolSize,
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     // Apply question filters when advanced filters are requested
     if (filter !== "all" || subtopics.length > 0) {
@@ -102,7 +134,14 @@ export async function POST(req: Request) {
     questions = questions.slice(0, maxBlockCount);
 
     const primaryQBankId = targetQBankIds[0];
-    const durationSec = mode === "timed" ? questions.length * 90 : null;
+    // Timed blocks count down from a chosen length (5-240 min), default 90 s per question.
+    const requestedMin = Number(durationMin);
+    const durationSec =
+      mode === "timed"
+        ? Number.isFinite(requestedMin) && requestedMin >= 5 && requestedMin <= 240
+          ? Math.round(requestedMin * 60)
+          : questions.length * 90
+        : null;
 
     const testSession = await prisma.testSession.create({
       data: {

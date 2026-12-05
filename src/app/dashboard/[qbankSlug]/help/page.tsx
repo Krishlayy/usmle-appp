@@ -40,18 +40,18 @@ export default function HelpPage() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12 md:px-10 md:py-16">
       <div className="mb-10 border-b border-slate-200 pb-6">
-        <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">Support</p>
-        <h1 className="font-serif text-4xl font-medium tracking-tight text-slate-900">Help &amp; Support</h1>
+        <p className="mb-3 text-[11px] tracking-normal text-teal-700">Support</p>
+        <h1 className="font-display text-4xl font-medium tracking-tight text-slate-900">Help &amp; Support</h1>
         <p className="mt-2 text-sm text-slate-600">We&apos;re here to help you get the most out of your QBank.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         <section>
-          <h2 className="mb-5 text-xs font-medium uppercase tracking-[0.2em] text-slate-600">Frequently Asked Questions</h2>
+          <h2 className="mb-5 text-xs font-medium tracking-normal text-slate-600">Frequently Asked Questions</h2>
           <div className="space-y-4">
             {faqs.map((f) => (
               <div key={f.q} className="rounded-lg border border-slate-200 bg-white shadow-sm p-5">
-                <h3 className="mb-2 font-serif text-lg font-medium text-slate-900">{f.q}</h3>
+                <h3 className="mb-2 font-display text-lg font-medium text-slate-900">{f.q}</h3>
                 <p className="text-sm leading-relaxed text-slate-600">{f.a}</p>
               </div>
             ))}
@@ -60,12 +60,12 @@ export default function HelpPage() {
 
         <section>
           <div className="rounded-lg border border-slate-200 bg-white shadow-sm p-6">
-            <h2 className="mb-2 font-serif text-xl font-medium text-slate-900">Contact Support</h2>
+            <h2 className="mb-2 font-display text-xl font-medium text-slate-900">Contact Support</h2>
             <p className="mb-6 text-sm text-slate-600">Which difficulty are you facing? Select an option below to generate an email to our support team.</p>
 
             <div className="space-y-5">
               <div>
-                <label htmlFor="issue-category" className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Issue Category</label>
+                <label htmlFor="issue-category" className="mb-2 block text-[11px] tracking-normal text-slate-600">Issue Category</label>
                 <select
                   id="issue-category"
                   value={difficulty}
@@ -80,7 +80,7 @@ export default function HelpPage() {
               </div>
 
               <div>
-                <label htmlFor="issue-details" className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Additional Details</label>
+                <label htmlFor="issue-details" className="mb-2 block text-[11px] tracking-normal text-slate-600">Additional Details</label>
                 <textarea
                   id="issue-details"
                   value={customText}

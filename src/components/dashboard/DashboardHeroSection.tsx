@@ -1,27 +1,34 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Reveal } from '@/components/ui/Reveal';
-import { Eyebrow, LinkButton } from '@/components/marketing/LinkButton';
+import { LinkButton } from '@/components/marketing/LinkButton';
 
-export function DashboardHeroSection({ displayName }: { displayName?: string }) {
+function greetingFor(hour: number) {
+  if (hour < 5) return 'Still up';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+export function DashboardHeroSection({ displayName, answered = 0 }: { displayName?: string; answered?: number }) {
   const first = displayName?.trim().split(/\s+/)[0];
+  // Local time is only known in the browser; start neutral so server and client markup match.
+  const [greeting, setGreeting] = useState('Welcome back');
+  useEffect(() => setGreeting(greetingFor(new Date().getHours())), []);
+  const isNew = answered === 0;
 
   return (
-    <Reveal y={24} duration={0.9}>
-      <section className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+    <Reveal y={12} duration={0.5}>
+      <section className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <Eyebrow>Dashboard</Eyebrow>
-          <h1 className="mt-6 font-display text-[clamp(2.125rem,4vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.015em] text-ink-950">
-            {first ? (
-              <>
-                Welcome back, <em className="text-teal-700">{first}.</em>
-              </>
-            ) : (
-              'Welcome back.'
-            )}
+          <h1 className="font-display text-[clamp(1.75rem,3.2vw,2.5rem)] font-semibold leading-[1.1] tracking-[-0.03em] text-teal-900">
+            {first ? `${greeting}, ${first}` : greeting}
           </h1>
-          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-slate-600">
-            Resume a bank below, or build a custom block in tutor or timed mode.
+          <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-slate-600">
+            {isNew
+              ? 'Open any bank below and start a short block in tutor mode.'
+              : `${answered.toLocaleString()} questions answered so far. Here is how you are doing.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -29,7 +36,7 @@ export function DashboardHeroSection({ displayName }: { displayName?: string }) 
             Create custom block
           </LinkButton>
           <LinkButton href="/dashboard/performance" tone="secondary-light">
-            Performance
+            Full performance
           </LinkButton>
         </div>
       </section>

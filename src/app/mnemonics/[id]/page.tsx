@@ -88,7 +88,7 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
               Part of <em className="text-teal-200">{item.bank.title}.</em>
             </h2>
             <p className="mx-auto mt-5 max-w-md text-[17px] leading-relaxed text-white/60">
-              Unlock this question bank to watch the mnemonic and read its complete written companion.
+              Sign in to watch the mnemonic and read its complete written companion.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
               <LinkButton href={`/qbanks/${item.bank.slug}`} tone="primary-dark" arrow>

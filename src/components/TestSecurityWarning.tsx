@@ -1,6 +1,7 @@
 'use client';
 
 import { ShieldAlert, AlertTriangle } from 'lucide-react';
+import { MAX_SECURITY_VIOLATIONS } from '@/lib/security';
 
 interface TestSecurityWarningProps {
   onAccept: () => void;
@@ -11,7 +12,7 @@ interface TestSecurityWarningProps {
 export function TestSecurityWarning({ onAccept, userEmail = 'Unknown', userIp = 'Unknown' }: TestSecurityWarningProps) {
   return (
     <div className="fixed inset-0 z-[100] bg-slate-900 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-8 border-t-8 border-red-600">
+      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full p-8 border-2 border-red-600">
         
         <div className="flex items-center gap-4 mb-6">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center shrink-0">
@@ -37,7 +38,7 @@ export function TestSecurityWarning({ onAccept, userEmail = 'Unknown', userIp = 
         </div>
 
         <div className="bg-red-50 text-red-700 p-4 rounded-lg mb-4 text-sm font-semibold border border-red-200">
-          WARNING: 3 violations will result in an immediate and permanent account suspension. You will be locked out of the dashboard.
+          WARNING: {MAX_SECURITY_VIOLATIONS} violations will result in an immediate account lock. You will be locked out of the dashboard.
         </div>
 
         <div className="bg-slate-100 p-4 rounded-lg mb-8 text-sm text-slate-600 border border-slate-200">

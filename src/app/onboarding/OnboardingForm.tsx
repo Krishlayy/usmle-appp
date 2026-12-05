@@ -94,15 +94,15 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
           <Stethoscope className="h-4 w-4 text-teal-700" />
-          <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-700">
-            1. Candidate Identification
+          <h2 className="text-sm font-semibold text-teal-900">
+            About you
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="preferredName" className="block text-xs font-medium text-slate-700 mb-1">
-              Full or Preferred Name
+              Your name
             </label>
             <input
               id="preferredName"
@@ -111,19 +111,19 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
               value={preferredName}
               onChange={(e) => setPreferredName(e.target.value)}
               placeholder="e.g. Dr. Alex Mercer"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-hidden focus:ring-1 focus:ring-teal-600"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 transition-[border-color,box-shadow] focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-100"
             />
           </div>
 
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">
-              Registered Email (Verified)
+              Email
             </label>
             <input
               type="email"
               disabled
               value={userEmail}
-              className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 text-sm text-slate-500 cursor-not-allowed"
+              className="h-11 w-full cursor-not-allowed rounded-lg border border-slate-200 bg-slate-100 px-3.5 text-sm text-slate-500"
             />
           </div>
         </div>
@@ -133,8 +133,8 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
           <GraduationCap className="h-4 w-4 text-teal-700" />
-          <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-700">
-            2. Target Examination Track
+          <h2 className="text-sm font-semibold text-teal-900">
+            Which exam are you preparing for?
           </h2>
         </div>
 
@@ -142,7 +142,7 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
           {EXAM_OPTIONS.map((exam) => (
             <label
               key={exam.id}
-              className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition-all ${
+              className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition-[border-color,box-shadow,background-color] duration-200 hover:-translate-y-0.5 ${
                 targetExam === exam.id
                   ? 'border-teal-700 bg-teal-50/60 ring-1 ring-teal-700'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
@@ -172,8 +172,8 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
           <Calendar className="h-4 w-4 text-teal-700" />
-          <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-700">
-            3. Attempt & Study Timeline
+          <h2 className="text-sm font-semibold text-teal-900">
+            Attempt and timeline
           </h2>
         </div>
 
@@ -181,7 +181,7 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
           {ATTEMPT_OPTIONS.map((attempt) => (
             <label
               key={attempt.id}
-              className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition-all ${
+              className={`relative flex cursor-pointer flex-col rounded-xl border p-4 transition-[border-color,box-shadow,background-color] duration-200 hover:-translate-y-0.5 ${
                 examAttempt === attempt.id
                   ? 'border-teal-700 bg-teal-50/60 ring-1 ring-teal-700'
                   : 'border-slate-200 hover:border-slate-300 bg-white'
@@ -208,13 +208,13 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
 
         <div className="pt-2">
           <label htmlFor="targetDate" className="block text-xs font-medium text-slate-700 mb-1">
-            Target Test Date / Dedicated Period
+            When do you plan to sit the exam?
           </label>
           <select
             id="targetDate"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-hidden focus:ring-1 focus:ring-teal-600"
+            className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 transition-[border-color,box-shadow] focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-100"
           >
             {TIMELINE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -229,15 +229,15 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
       <div className="space-y-4">
         <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
           <ShieldCheck className="h-4 w-4 text-teal-700" />
-          <h2 className="text-xs font-mono font-semibold uppercase tracking-wider text-slate-700">
-            4. Academic Institution & Current Status
+          <h2 className="text-sm font-semibold text-teal-900">
+            Your training
           </h2>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="medicalSchool" className="block text-xs font-medium text-slate-700 mb-1">
-              Medical School / Hospital (Optional)
+              Medical school (optional)
             </label>
             <input
               id="medicalSchool"
@@ -245,19 +245,19 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
               value={medicalSchool}
               onChange={(e) => setMedicalSchool(e.target.value)}
               placeholder="e.g. Johns Hopkins SOM, AIIMS, St. George's"
-              className="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-hidden focus:ring-1 focus:ring-teal-600"
+              className="h-11 w-full rounded-lg border border-slate-300 px-3.5 text-sm text-slate-900 transition-[border-color,box-shadow] focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-100"
             />
           </div>
 
           <div>
             <label htmlFor="graduationYear" className="block text-xs font-medium text-slate-700 mb-1">
-              Current Medical Training Stage
+              Current stage
             </label>
             <select
               id="graduationYear"
               value={graduationYear}
               onChange={(e) => setGraduationYear(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-2xs focus:border-teal-600 focus:outline-hidden focus:ring-1 focus:ring-teal-600"
+              className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 transition-[border-color,box-shadow] focus:border-teal-700 focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
               {STAGE_OPTIONS.map((stage) => (
                 <option key={stage} value={stage}>
@@ -273,10 +273,11 @@ export function OnboardingForm({ initialName, userEmail }: OnboardingFormProps) 
         <Button
           type="submit"
           variant="primary"
+          size="lg"
           isLoading={loading}
-          className="w-full h-12 text-sm font-semibold rounded-lg shadow-sm"
+          className="w-full"
         >
-          {loading ? 'Configuring Study Engine...' : 'Complete Setup & Launch Dashboard'}
+          {loading ? 'Setting up...' : 'Finish and start practising'}
         </Button>
       </div>
     </form>

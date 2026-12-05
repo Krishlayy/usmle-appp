@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Fraunces } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { LayoutUIWrapper } from "@/components/LayoutUIWrapper";
 import "./globals.css";
 
+// One family: Inter for interface text and headlines.
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans-body", display: "swap" });
-const display = Fraunces({ subsets: ["latin"], axes: ["opsz"], style: ["normal", "italic"], variable: "--font-display-face", display: "swap" });
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/+$/, "");
 
@@ -13,12 +13,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "MicroQBank | USMLE Step 1 Question Banks",
   description:
-    "Focused USMLE Step 1 question banks with complete rationales and video mnemonics. One payment, lifetime access.",
+    "Focused USMLE Step 1 question banks with complete rationales and video mnemonics.",
   openGraph: { type: "website", siteName: "MicroQBank", title: "MicroQBank | Board preparation, made memorable", description: "Focused USMLE Step 1 question banks with complete rationales and video mnemonics." },
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#05080c" };
+export const viewport: Viewport = { themeColor: "#0B2447" };
 
 export default function RootLayout({
   children,
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en" className={sans.variable} suppressHydrationWarning>
       <body className={`font-sans antialiased min-h-screen flex flex-col`}>
         <Providers>
           <a href="#main" className="sr-only z-[100] rounded-full bg-white px-5 py-3 text-sm font-medium text-ink-950 shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

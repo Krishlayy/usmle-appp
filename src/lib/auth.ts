@@ -9,6 +9,8 @@ if (!process.env.NEXTAUTH_SECRET) {
   console.warn("NEXTAUTH_SECRET is not set. Please add it to your .env file.");
 }
 
+const ROLE_REFRESH_MS = 5 * 60 * 1000;
+
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   session: {
@@ -42,9 +44,6 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
-        if (!user.emailVerified) {
-          throw new Error("Please verify your email before logging in.");
-        }
 
         const isPasswordValid = await bcrypt.compare(
           credentials.password,
@@ -69,15 +68,7 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (token && session.user && token.sub) {
         session.user.id = token.sub as string;
-        try {
-          const dbUser = await prisma.user.findUnique({
-            where: { id: token.sub as string },
-            select: { role: true },
-          });
-          session.user.role = dbUser?.role || (token.role as string) || 'STUDENT';
-        } catch {
-          session.user.role = (token.role as string) || 'STUDENT';
-        }
+        session.user.role = (token.role as string) || 'STUDENT';
       }
       return session;
     },
@@ -85,6 +76,16 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.sub = user.id;
         token.role = user.role || 'STUDENT';
+        token.roleCheckedAt = Date.now();
+      } else if (token.sub && Date.now() - ((token.roleCheckedAt as number) || 0) > ROLE_REFRESH_MS) {
+        // Role changes (promotion, demotion) reach the token within minutes without a DB read per request.
+        try {
+          const dbUser = await prisma.user.findUnique({ where: { id: token.sub }, select: { role: true } });
+          if (dbUser) token.role = dbUser.role;
+          token.roleCheckedAt = Date.now();
+        } catch {
+          /* keep the current role; retry on the next request */
+        }
       }
       return token;
     },

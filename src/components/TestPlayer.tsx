@@ -336,6 +336,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
   const questionContentRef = useRef<HTMLDivElement>(null);
   const explanationContentRef = useRef<HTMLDivElement>(null);
+  /** Top of the whole feedback block (video card and explanation). */
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const autoNextTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const applyTextFormatting = (type: 'highlight' | 'strikethrough', explicitColor?: string) => {
@@ -644,9 +646,11 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
     const showIt = () => {
       setTutorRevealedMap(prev => ({ ...prev, [q.id]: true }));
+      // Present the feedback from its very top. 'nearest' used to land on the far end of a tall
+      // explanation, which skipped most of it.
       setTimeout(() => {
-        explanationContentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }, 150);
+        feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
     };
 
     // Mock/simulator sessions already carry the key locally.
@@ -1221,7 +1225,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
                   {/* Tutor / Review Mode: Rich Feedback & Explanations */}
                   {showFeedback && (
-                    <div className="mt-6 pt-6 border-t-2 border-slate-300 space-y-6">
+                    <div ref={feedbackRef} className="develop-in mt-6 scroll-mt-4 pt-6 border-t-2 border-slate-300 space-y-6">
                       {/* Video Mnemonic Player & Breakdown */}
                       {currentQ.question.videoUrl && (
                         <div>
@@ -1366,7 +1370,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
           
           {/* Left Timer Box */}
           <div className="border border-[#2a6699] bg-[#002244] text-white px-3 py-1 flex items-center gap-4 rounded-xs text-[11px] font-mono select-none">
-            <span className="flex items-center gap-2">
+            <span className={`flex items-center gap-2 ${session.mode === 'timed' && session.durationSec ? 'hidden' : ''}`}>
               <span className="text-slate-300">Block Time:</span>
               <TimerDisplay
                 initialElapsed={blockElapsedNow()}
@@ -1797,7 +1801,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
           <div className="flex items-center gap-1 font-mono text-sm tabular-nums text-slate-900">
             <Clock className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-            <span title="Block time" className="text-slate-900">
+            <span title="Block time" className={`text-slate-900 ${session.mode === 'timed' && session.durationSec ? 'hidden' : ''}`}>
               <TimerDisplay
                 initialElapsed={blockElapsedNow()}
                 initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
@@ -1990,7 +1994,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                 )}
 
                 {showFeedback && (
-                  <div className="mt-10 space-y-8">
+                  <div ref={feedbackRef} className="mt-10 scroll-mt-4 space-y-8">
                     {currentQ.question.videoUrl && (
                       <div>
                         <VideoMnemonicPlayer

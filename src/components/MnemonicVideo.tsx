@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { videoSrc, fallbackVideoSrc, localVideoSrc } from '@/lib/videoUrl';
 
 /** Native-controls video that walks the CDN -> secondary CDN -> local fallback chain on error. */
-export function MnemonicVideo({ url, className = '' }: { url: string; className?: string }) {
+export function MnemonicVideo({ url, className = '', autoPlay = false }: { url: string; className?: string; autoPlay?: boolean }) {
   const sources = Array.from(new Set([videoSrc(url), fallbackVideoSrc(url), localVideoSrc(url)].filter(Boolean)));
   const [idx, setIdx] = useState(0);
   useEffect(() => setIdx(0), [url]);
@@ -21,6 +21,7 @@ export function MnemonicVideo({ url, className = '' }: { url: string; className?
       key={sources[idx]}
       src={sources[idx]}
       controls
+      autoPlay={autoPlay}
       playsInline
       preload="metadata"
       controlsList="nodownload"

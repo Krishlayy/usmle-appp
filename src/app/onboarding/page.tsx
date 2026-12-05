@@ -2,11 +2,13 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { prisma } from '@/lib/db';
+import { Logo } from '@/components/brand/Logo';
+import { Reveal } from '@/components/ui/Reveal';
 import { OnboardingForm } from './OnboardingForm';
 
 export const metadata = {
-  title: 'Candidate Profile Setup | Micro Q-Bank',
-  description: 'Customize your USMLE board review telemetry and study plan.',
+  title: 'Set up your profile | MicroQBank',
+  description: 'Tell us a little about you, then start practising.',
 };
 
 export default async function OnboardingPage() {
@@ -18,18 +20,7 @@ export default async function OnboardingPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      preferredName: true,
-      onboardingCompleted: true,
-      targetExam: true,
-      examAttempt: true,
-      targetDate: true,
-      medicalSchool: true,
-      graduationYear: true,
-    },
+    select: { email: true, name: true, preferredName: true, onboardingCompleted: true },
   });
 
   if (user?.onboardingCompleted) {
@@ -37,33 +28,27 @@ export default async function OnboardingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      {/* Ambient medical accent background */}
-      <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-50 via-slate-50 to-white" />
-
-      <div className="sm:mx-auto sm:w-full sm:max-w-2xl px-4">
-        <div className="text-center mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3 py-1 font-mono text-xs uppercase tracking-wider text-teal-800 font-semibold mb-3">
-            USMLE&reg; Candidate Onboarding
-          </span>
-          <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl">
-            Tailor Your Board Review Experience
+    <div className="relative isolate flex min-h-screen flex-col bg-slate-50 px-4 py-10 sm:px-6">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="hero-grid absolute inset-0 opacity-70" />
+        <div className="hero-glow-a absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-teal-100/70 blur-3xl" />
+      </div>
+      <div className="mx-auto w-full max-w-2xl">
+        <Logo />
+        <Reveal y={16} duration={0.6} className="mt-10">
+          <h1 className="font-display text-[clamp(2rem,4vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-teal-900">
+            Welcome. Let&apos;s set you up.
           </h1>
-          <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-            Provide your examination timeline and training background to personalize question stems and performance analytics.
+          <p className="mt-3 max-w-lg text-[16px] leading-relaxed text-slate-600">
+            A few quick details so we can tailor your practice. Every question bank is free, so you can start straight after this.
           </p>
-        </div>
+        </Reveal>
 
-        <div className="bg-white py-8 px-6 shadow-sm border border-slate-200 rounded-2xl sm:px-10">
-          <OnboardingForm
-            initialName={user?.preferredName || user?.name || ''}
-            userEmail={user?.email || ''}
-          />
-        </div>
-
-        <p className="mt-6 text-center text-xs text-slate-500 font-mono">
-          Micro Q-Bank Medical Assessment Engine &bull; Enterprise Telemetry
-        </p>
+        <Reveal y={20} duration={0.7} delay={0.1} className="mt-8">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_60px_-40px_rgba(11,36,71,0.4)] sm:p-9">
+            <OnboardingForm initialName={user?.preferredName || user?.name || ''} userEmail={user?.email || ''} />
+          </div>
+        </Reveal>
       </div>
     </div>
   );

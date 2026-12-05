@@ -10,10 +10,17 @@ const videoOrigin = (() => {
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   transpilePackages: ['recharts', 'es-toolkit'],
+  // Lets phones/laptops on the same Wi-Fi load dev resources (hot reload) from this machine.
+  allowedDevOrigins: ['192.168.1.7'],
   // /api/admin/* passes through the auth proxy, which buffers request bodies (default cap 10 MB).
   // Q-bank .docx uploads with embedded figures run well past that.
-  experimental: { proxyClientMaxBodySize: '200mb' },
+  experimental: {
+    proxyClientMaxBodySize: '200mb',
+    // Tree-shake barrel imports per route.
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'recharts'],
+  },
   images: {
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',
@@ -27,6 +34,11 @@ const nextConfig = {
   },
   async headers() {
     return [
+      {
+        // Static media in /public: browser + CDN cache for a week, revalidate in the background.
+        source: '/:path(images|fonts)/:rest*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }],
+      },
       {
         source: '/(.*)',
         headers: [

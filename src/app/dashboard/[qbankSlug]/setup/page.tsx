@@ -16,7 +16,7 @@ export default function SetupTestPage(props: { params: Promise<{ qbankSlug: stri
 
   return (
     <div role="status" className="flex h-screen w-full items-center justify-center bg-white">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Preparing your block...</p>
+      <p className="text-[11px] tracking-normal text-slate-600">Preparing your block...</p>
     </div>
   );
 }

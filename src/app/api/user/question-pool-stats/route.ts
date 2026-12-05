@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
+import { canOpenAllBanks } from '@/lib/access';
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -11,7 +12,7 @@ export async function GET() {
   }
 
   try {
-    const isStaff = ['ADMIN', 'SUPERADMIN'].includes(session.user.role);
+    const isStaff = canOpenAllBanks(session.user.role);
 
     // 1. Get all active QBanks
     const qbanks = await prisma.qBank.findMany({
@@ -75,6 +76,9 @@ export async function GET() {
         currency: q.currency,
         total: totalPublished,
         unused: unusedCount,
+        answered: answeredSet.size,
+        // Every published question answered at least once: unlocks custom-sized blocks.
+        completed: totalPublished > 0 && unusedCount === 0,
         incorrect: incorrectSet.size,
         flagged: flaggedSet.size,
         isPurchased: purchasedQBankIds.has(q.id),

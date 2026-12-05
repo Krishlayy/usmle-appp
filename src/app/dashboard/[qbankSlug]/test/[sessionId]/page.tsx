@@ -7,6 +7,7 @@ import { TestPlayer } from '@/components/TestPlayer';
 import { TestSecurityOverlay } from '@/components/TestSecurityOverlay';
 import { headers } from 'next/headers';
 import { parseOptions } from '@/lib/grading';
+import { isStaffRole } from '@/lib/access';
 
 export default async function TestSessionPage(
   props: { params: Promise<{ qbankSlug: string, sessionId: string }>, searchParams: Promise<{ mode?: string, item?: string }> }
@@ -115,7 +116,7 @@ export default async function TestSessionPage(
   const email = session.user.email || 'Unknown Email';
 
   return (
-    <TestSecurityOverlay userEmail={email} userIp={ip}>
+    <TestSecurityOverlay userEmail={email} userIp={ip} sessionId={testSession.id} enforce={!isStaffRole(session.user.role)}>
       <TestPlayer session={mappedSession} initialIndex={!isNaN(initialIndex) ? initialIndex : 0} userEmail={email} userIp={ip} />
     </TestSecurityOverlay>
   );

@@ -38,7 +38,7 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       where: { id: params.sessionId },
       include: {
         progress: {
-          select: { id: true, question: { select: { correctAnswer: true, options: true } } },
+          select: { id: true, timeTakenSec: true, question: { select: { correctAnswer: true, options: true } } },
         },
       },
     });
@@ -54,6 +54,7 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     // Only rows that belong to this session are writable; correctness is computed here,
     // never taken from the client.
     const rows = new Map(testSession.progress.map(p => [p.id, p.question]));
+    const bankedTime = new Map(testSession.progress.map(p => [p.id, p.timeTakenSec ?? 0]));
 
     const saveResults = await Promise.allSettled(
       questions
@@ -64,7 +65,9 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
             typeof q.selectedOptionId === 'string' && getOptionIds(question.options).includes(q.selectedOptionId)
               ? q.selectedOptionId
               : null;
-          const time = Number.isFinite(q.timeTakenSec) ? Math.max(0, Math.floor(q.timeTakenSec)) : 0;
+          // Never accept less time than autosave already banked (a client cannot shrink its own clock).
+          const clientTime = Number.isFinite(q.timeTakenSec) ? Math.max(0, Math.floor(q.timeTakenSec)) : 0;
+          const time = Math.max(clientTime, bankedTime.get(q.id) ?? 0);
           return prisma.userProgress.update({
             where: { id: q.id },
             data: {

@@ -54,8 +54,8 @@ export default async function SessionReviewPage(props: { params: Promise<{ qbank
             <span>Return to Test</span>
           </Link>
           <div>
-            <h1 className="font-serif text-xl font-medium tracking-tight text-slate-900">Block Review</h1>
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-500">Session ID: {testSession.id.slice(0, 8)}</p>
+            <h1 className="font-display text-xl font-medium tracking-tight text-slate-900">Block Review</h1>
+            <p className="text-[11px] tracking-normal text-slate-500">Session ID: {testSession.id.slice(0, 8)}</p>
           </div>
         </div>
 
@@ -73,7 +73,7 @@ export default async function SessionReviewPage(props: { params: Promise<{ qbank
         <dl className="grid grid-cols-2 divide-slate-200 border-y border-slate-200 sm:grid-cols-4 sm:divide-x">
           {stats.map((s) => (
             <div key={s.label} className="px-4 py-5 first:pl-0">
-              <dt className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">{s.label}</dt>
+              <dt className="text-[11px] tracking-normal text-slate-600">{s.label}</dt>
               <dd className={`mt-2 font-mono text-3xl font-medium tabular-nums ${s.tone}`}>{s.value}</dd>
             </div>
           ))}
@@ -81,14 +81,14 @@ export default async function SessionReviewPage(props: { params: Promise<{ qbank
 
         <section className="flex flex-1 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
           <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-            <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-700">Item Status Table</h2>
+            <h2 className="text-[11px] tracking-normal text-slate-700">Item Status Table</h2>
             <span className="text-xs text-slate-500">Select any row to jump directly to that question</span>
           </div>
 
           <div className="flex-1 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">
+                <tr className="border-b border-slate-200 text-[11px] tracking-normal text-slate-600">
                   <th scope="col" className="w-20 px-6 py-3 font-medium">Item #</th>
                   <th scope="col" className="px-6 py-3 font-medium">Question Subject &amp; Topic</th>
                   <th scope="col" className="w-36 px-6 py-3 font-medium">Status</th>
@@ -122,12 +122,12 @@ export default async function SessionReviewPage(props: { params: Promise<{ qbank
                       </td>
                       <td className="px-6 py-3.5">
                         {isDone ? (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-teal-700">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-teal-700">
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                             Complete
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-amber-700">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-amber-700">
                             <AlertCircle className="h-3.5 w-3.5" aria-hidden />
                             Incomplete
                           </span>

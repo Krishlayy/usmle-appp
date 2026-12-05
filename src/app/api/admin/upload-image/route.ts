@@ -33,6 +33,7 @@ export async function POST(req: Request) {
 
     const s3Client = new S3Client({
       region: process.env.AWS_REGION,
+      requestHandler: { connectionTimeout: 5_000, requestTimeout: 30_000 },
       credentials: {
         accessKeyId: process.env.AWS_ACCESS_KEY_ID,
         secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,

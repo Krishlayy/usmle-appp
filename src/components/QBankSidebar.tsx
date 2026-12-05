@@ -41,7 +41,7 @@ export function QBankSidebar({ qbankSlug }: QBankSidebarProps) {
       className="sticky top-14 flex h-[calc(100vh-56px)] w-[240px] shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-slate-100 text-slate-800 backdrop-blur-xl"
     >
       <div className="border-b border-slate-200 px-5 py-4">
-        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700">
+        <span className="text-sm font-semibold text-teal-900">
           Q-Bank Navigation
         </span>
       </div>

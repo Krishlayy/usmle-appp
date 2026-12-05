@@ -36,7 +36,7 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-white/10 bg-ink-950 text-white">
+    <footer className="border-t border-slate-200 bg-teal-950 text-white">
       <div className="mx-auto max-w-[1200px] px-6 py-16 md:px-10">
         <div className="grid gap-12 md:grid-cols-[1.5fr_repeat(4,1fr)]">
           <div>
@@ -47,11 +47,11 @@ export function SiteFooter() {
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
-              <h2 className="text-[11px] font-medium uppercase tracking-[0.2em] text-white/40">{c.title}</h2>
+              <h2 className="font-display text-sm font-semibold text-white">{c.title}</h2>
               <ul className="mt-5 space-y-3">
                 {c.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-sm text-white/70 transition-colors duration-300 hover:text-white">
+                    <Link href={l.href} className="link-underline text-sm text-white/70 hover:text-white">
                       {l.label}
                     </Link>
                   </li>

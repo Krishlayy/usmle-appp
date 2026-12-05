@@ -44,11 +44,11 @@ export function ProfileModal({ isOpen, onClose, answeredCount = 0, accuracy = 0 
         </button>
 
         <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
-          <div className="grid h-12 w-12 place-items-center rounded-full bg-teal-50 border border-teal-200 text-teal-700 font-serif text-xl font-bold">
+          <div className="grid h-12 w-12 place-items-center rounded-full bg-teal-50 border border-teal-200 text-teal-700 font-display text-xl font-bold">
             {name?.[0]?.toUpperCase() || session?.user?.email?.[0]?.toUpperCase() || 'U'}
           </div>
           <div>
-            <h2 className="font-serif text-xl font-medium text-slate-900">Student Profile & Settings</h2>
+            <h2 className="font-display text-xl font-medium text-slate-900">Student Profile & Settings</h2>
             <p className="text-xs text-slate-500">Manage your credentials, target exam date, and study stats</p>
           </div>
         </div>

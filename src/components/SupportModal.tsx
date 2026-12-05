@@ -43,7 +43,7 @@ export function SupportModal({ isOpen, onClose, qbankTitle }: SupportModalProps)
             <HelpCircle className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="font-serif text-xl font-medium text-slate-900">Medical Faculty Support</h2>
+            <h2 className="font-display text-xl font-medium text-slate-900">Medical Faculty Support</h2>
             <p className="text-xs text-slate-500">Contact our board physicians & technical support team</p>
           </div>
         </div>
@@ -53,7 +53,7 @@ export function SupportModal({ isOpen, onClose, qbankTitle }: SupportModalProps)
             <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-teal-50 text-teal-700">
               <CheckCircle2 className="h-8 w-8" />
             </div>
-            <h3 className="font-serif text-lg font-medium text-slate-900">Message Dispatched</h3>
+            <h3 className="font-display text-lg font-medium text-slate-900">Message Dispatched</h3>
             <p className="mt-2 text-sm text-slate-600 max-w-xs mx-auto">
               Our clinical faculty will review your inquiry and reply via email within 4 hours.
             </p>

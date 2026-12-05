@@ -22,10 +22,10 @@ describe("HomePage", () => {
     render(await HomePage())
 
     expect(
-      screen.getByRole("heading", { level: 1, name: /board preparation,\s*made\s*memorable/i })
+      screen.getByRole("heading", { level: 1, name: /board practice that stays with you\./i })
     ).toBeInTheDocument()
     expect(
-      screen.getByRole("link", { name: /explore question banks/i })
+      screen.getByRole("link", { name: /start free/i })
     ).toBeInTheDocument()
   })
 })

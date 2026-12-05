@@ -6,6 +6,9 @@ import Link from 'next/link';
 import { Play, Lock, ShieldCheck, Check, Sparkles, BookOpen, AlertCircle, ShoppingCart } from 'lucide-react';
 import { Reveal } from '@/components/ui/Reveal';
 import { CheckoutButton } from '@/components/CheckoutButton';
+import { AutoPlayVideo } from '@/components/ui/AutoPlayVideo';
+import { LogoMark } from '@/components/brand/Logo';
+import { QBANK_PREVIEWS } from '@/lib/qbankPreviews';
 
 interface QBankStat {
   id: string;
@@ -18,6 +21,8 @@ interface QBankStat {
   currency: string;
   total: number;
   unused: number;
+  answered: number;
+  completed: boolean;
   incorrect: number;
   flagged: number;
   isPurchased: boolean;
@@ -31,9 +36,11 @@ export default function CreateTestPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [examMode, setExamMode] = useState<'tutor' | 'timed'>('tutor');
-  const [questionStatus, setQuestionStatus] = useState<'unused' | 'incorrect' | 'flagged' | 'all'>('unused');
+  const [questionStatus, setQuestionStatus] = useState<'unused' | 'incorrect' | 'flagged' | 'all'>('all');
   const [selectedQBankId, setSelectedQBankId] = useState<string>('');
   const [questionCount, setQuestionCount] = useState<number>(20);
+  // Timed block length in minutes; null = automatic (90 s per question).
+  const [durationMin, setDurationMin] = useState<number | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
 
   useEffect(() => {
@@ -65,14 +72,19 @@ export default function CreateTestPage() {
   const unlockedBanks = qbanks.filter(q => q.isPurchased);
   const lockedBanks = qbanks.filter(q => !q.isPurchased);
   const activeBank = qbanks.find(q => q.id === selectedQBankId);
+  // Custom sizes and filtered pools unlock once every question in the bank has been answered.
+  const customUnlocked = !!activeBank?.completed;
+  const effectiveStatus = customUnlocked ? questionStatus : 'all';
 
   // Compute maximum available questions for active selection
   const availableInSelectedPool = activeBank
-    ? (questionStatus === 'unused' ? activeBank.unused :
-       questionStatus === 'incorrect' ? activeBank.incorrect :
-       questionStatus === 'flagged' ? activeBank.flagged :
+    ? (effectiveStatus === 'unused' ? activeBank.unused :
+       effectiveStatus === 'incorrect' ? activeBank.incorrect :
+       effectiveStatus === 'flagged' ? activeBank.flagged :
        activeBank.total)
     : 0;
+  const blockSize = customUnlocked ? Math.min(questionCount, availableInSelectedPool || questionCount) : availableInSelectedPool;
+  const timedMinutes = durationMin ?? Math.ceil((blockSize * 90) / 60);
 
   const handleGenerateBlock = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,8 +103,10 @@ export default function CreateTestPage() {
         body: JSON.stringify({
           qbankId: selectedQBankId,
           mode: examMode,
-          filter: questionStatus,
-          questionCount: Math.min(questionCount, availableInSelectedPool || questionCount),
+          filter: effectiveStatus,
+          // Locked banks always run the full pool; the server enforces the same rule.
+          ...(customUnlocked ? { questionCount: blockSize } : {}),
+          ...(examMode === 'timed' && durationMin ? { durationMin } : {}),
         }),
       });
 
@@ -110,7 +124,7 @@ export default function CreateTestPage() {
     }
   };
 
-  const legend = 'font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600';
+  const legend = 'text-[11px] tracking-normal text-slate-600';
 
   return (
     <div className="min-h-screen bg-white px-5 py-12 text-slate-900 md:px-10 md:py-16">
@@ -125,7 +139,7 @@ export default function CreateTestPage() {
               </span>
               <span className="font-mono text-xs text-slate-400">USMLE Step 1 & 2 CK</span>
             </div>
-            <h1 className="font-serif text-4xl font-medium tracking-tight text-slate-900 md:text-5xl">
+            <h1 className="font-display text-4xl font-medium tracking-tight text-slate-900 md:text-5xl">
               Create Custom <span className="text-teal-700">Exam Block</span>
             </h1>
             <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
@@ -157,19 +171,18 @@ export default function CreateTestPage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-100 text-amber-800 mb-4">
                 <Lock className="h-7 w-7 text-amber-700" />
               </div>
-              <h2 className="font-serif text-2xl font-bold text-slate-900">
+              <h2 className="font-display text-2xl font-bold text-slate-900">
                 All Question Banks Are Currently Locked
               </h2>
               <p className="mt-2 max-w-lg mx-auto text-sm text-slate-600 leading-relaxed">
-                To generate test blocks, unlock one of the specialized question banks below. Test cards are supported in checkout for candidate and team verification.
-              </p>
+                To generate test blocks, unlock one of the specialized question banks below.              </p>
 
               <div className="mt-8 grid gap-4 sm:grid-cols-2 text-left">
                 {lockedBanks.map((qb) => (
                   <div key={qb.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between">
                     <div>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
                           {qb.specialtyTag}
                         </span>
                         <span className="font-mono font-bold text-slate-900 text-sm">
@@ -205,6 +218,25 @@ export default function CreateTestPage() {
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
+                    {QBANK_PREVIEWS[qb.slug] ? (
+                      <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl bg-ink-900">
+                        <AutoPlayVideo
+                          src={QBANK_PREVIEWS[qb.slug]}
+                          label={`${qb.title} mnemonic preview`}
+                          maxDuration={3}
+                          preload="none"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="mb-4 flex aspect-video w-full flex-col justify-between rounded-xl bg-bone p-5">
+                        <LogoMark className="h-6 w-6 text-ink-950/30" />
+                        <div>
+                          <p className="font-display text-4xl tabular-nums leading-none text-ink-950">{qb.total}</p>
+                          <p className="mt-2 text-[11px] font-medium tracking-normal text-slate-500">Board-style questions</p>
+                        </div>
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <input
@@ -217,7 +249,7 @@ export default function CreateTestPage() {
                         />
                         <span className="font-semibold text-slate-900 text-sm">{qb.title}</span>
                       </div>
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         <ShieldCheck className="h-3 w-3" /> Unlocked
                       </span>
                     </div>
@@ -277,8 +309,10 @@ export default function CreateTestPage() {
                 ].map((s) => (
                   <label
                     key={s.id}
-                    className={`block cursor-pointer rounded-lg border p-4 text-center transition-all ${
-                      questionStatus === s.id
+                    className={`block rounded-lg border p-4 text-center transition-all ${
+                      !customUnlocked && s.id !== 'all' ? 'cursor-not-allowed opacity-50 ' : 'cursor-pointer '
+                    }${
+                      effectiveStatus === s.id
                         ? 'border-teal-600 bg-teal-50/50 text-teal-950 font-medium'
                         : 'border-slate-200 bg-white hover:border-slate-300 text-slate-700'
                     }`}
@@ -287,7 +321,8 @@ export default function CreateTestPage() {
                       type="radio"
                       name="status"
                       value={s.id}
-                      checked={questionStatus === s.id}
+                      disabled={!customUnlocked && s.id !== 'all'}
+                      checked={effectiveStatus === s.id}
                       onChange={() => setQuestionStatus(s.id)}
                       className="sr-only"
                     />
@@ -305,26 +340,69 @@ export default function CreateTestPage() {
               <div className="flex items-center justify-between">
                 <legend className={legend}>4. Block Size</legend>
                 <span className="font-mono text-xs font-semibold text-teal-700">
-                  {questionCount} Questions ({examMode === 'timed' ? `${questionCount * 1.5} min` : 'Self-paced'})
+                  {blockSize} Questions ({examMode === 'timed' ? `${timedMinutes} min` : 'Self-paced'})
                 </span>
               </div>
-              <div className="flex items-center gap-3">
-                {[10, 20, 30, 40, 50].map((num) => (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => setQuestionCount(num)}
-                    className={`flex-1 py-2.5 rounded-lg border font-mono text-xs font-bold transition-all ${
-                      questionCount === num
-                        ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                    }`}
-                  >
-                    {num} Qs
-                  </button>
-                ))}
-              </div>
+              {customUnlocked ? (
+                <div className="flex items-center gap-3">
+                  {[10, 20, 30, 40, 50].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setQuestionCount(num)}
+                      className={`flex-1 py-2.5 rounded-lg border font-mono text-xs font-bold transition-all ${
+                        questionCount === num
+                          ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      {num} Qs
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4" role="status">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                    <Lock className="h-4 w-4 text-slate-500" /> Custom blocks unlock after you finish the bank
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Answer every question once to choose your own block size and question pool. Until then each block runs the full bank.
+                  </p>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+                    <div
+                      className="h-full bg-teal-600"
+                      style={{ width: `${activeBank?.total ? Math.round(((activeBank.answered ?? 0) / activeBank.total) * 100) : 0}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-slate-600">
+                    {activeBank?.answered ?? 0} / {activeBank?.total ?? 0} answered
+                  </p>
+                </div>
+              )}
             </fieldset>
+
+            {examMode === 'timed' && (
+              <fieldset className="space-y-3">
+                <legend className={`${legend} mb-3`}>5. Countdown Length</legend>
+                <div className="flex flex-wrap items-center gap-3">
+                  {[null, 30, 60, 90, 120].map((min) => (
+                    <button
+                      key={min ?? 'auto'}
+                      type="button"
+                      onClick={() => setDurationMin(min)}
+                      className={`flex-1 min-w-24 py-2.5 rounded-lg border font-mono text-xs font-bold transition-all ${
+                        durationMin === min
+                          ? 'border-teal-600 bg-teal-600 text-white shadow-xs'
+                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
+                      }`}
+                    >
+                      {min === null ? 'Auto (90s/Q)' : `${min} min`}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-slate-500">The clock counts down from this time and the block submits automatically at zero.</p>
+              </fieldset>
+            )}
 
             {/* SUBMIT BUTTON */}
             <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -355,7 +433,7 @@ export default function CreateTestPage() {
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-slate-900 text-sm">{qb.title}</span>
-                      <span className="font-mono text-[10px] text-slate-500 font-bold uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-slate-200">
+                      <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider bg-white px-2 py-0.5 rounded border border-slate-200">
                         ${(qb.price / 100).toFixed(2)}
                       </span>
                     </div>

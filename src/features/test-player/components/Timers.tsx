@@ -75,7 +75,13 @@ export function TimerDisplay({
         ? `${formatTime(elapsed)} / ${formatTime(remaining)}`
         : formatTime(elapsed);
 
-  return <span className={`tabular-nums ${className}`} suppressHydrationWarning>{text}</span>;
+  // Countdown urgency: amber under 10 min, red and pulsing under 5 min.
+  const urgency =
+    type === 'remaining' && remaining !== null
+      ? remaining <= 300 ? 'text-red-500 animate-pulse' : remaining <= 600 ? 'text-amber-500' : ''
+      : '';
+
+  return <span className={`tabular-nums ${className} ${urgency}`} suppressHydrationWarning>{text}</span>;
 }
 
 /**

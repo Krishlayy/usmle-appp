@@ -1,7 +1,7 @@
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import { prisma } from '@/lib/db';
+import { getUserGate } from '@/lib/userGate';
 import { ReactNode } from 'react';
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
@@ -10,16 +10,19 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   if (session?.user?.id) {
     let user = null;
     try {
-      user = await prisma.user.findUnique({
-        where: { id: session.user.id },
-        select: { isBlocked: true }
-      });
+      user = await getUserGate(session.user.id);
     } catch (err) {
       console.error("DashboardLayout DB Error:", err);
     }
 
     if (user?.isBlocked) {
       redirect('/blocked');
+    }
+
+    // First sign-in: collect the learner's details before any dashboard page opens.
+    const isStaff = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
+    if (user && !user.onboardingCompleted && !isStaff) {
+      redirect('/onboarding');
     }
   }
 

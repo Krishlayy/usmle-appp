@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/db';
 import { Purchase } from '@prisma/client';
+import { canOpenAllBanks } from '@/lib/access';
 
 export class ForbiddenError extends Error {
   constructor(message = 'Forbidden') {
@@ -10,7 +11,7 @@ export class ForbiddenError extends Error {
 
 export async function verifyQbankAccess(userId: string, qbankId: string): Promise<Purchase> {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
-  if (user?.role === 'ADMIN' || user?.role === 'SUPERADMIN') {
+  if (canOpenAllBanks(user?.role)) {
     return {
       id: `admin_bypass_${qbankId}`,
       userId,
