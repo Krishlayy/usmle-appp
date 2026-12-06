@@ -7,7 +7,8 @@ import { webhookRateLimiter, redis } from '@/lib/redis';
 
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
-  const { success } = await webhookRateLimiter.limit(ip);
+  // Fail open: an unreachable Redis must not make Stripe's signed webhooks fail.
+  const { success } = await webhookRateLimiter.limit(ip).catch(() => ({ success: true }));
   if (!success) {
     return new NextResponse('Too Many Requests', { status: 429 });
   }
