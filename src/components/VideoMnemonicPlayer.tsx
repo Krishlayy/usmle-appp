@@ -7,6 +7,7 @@ import { BookOpen, Clapperboard, Maximize2, Minimize2, Play, X } from 'lucide-re
 import { MnemonicVideo } from '@/components/MnemonicVideo';
 import { Button } from '@/components/ui/Button';
 import { sanitizeHTML } from '@/lib/sanitize';
+import { wrapTablesForScroll } from '@/lib/formatExplanation';
 import { videoSrc, fallbackVideoSrc } from '@/lib/videoUrl';
 
 interface VideoMnemonicPlayerProps {
@@ -191,7 +192,7 @@ export function VideoMnemonicPlayer({
             </p>
             <div
               className={`mnemonic-prose min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-4 ${full ? 'lg:px-8 lg:text-[1.02rem]' : ''}`}
-              dangerouslySetInnerHTML={{ __html: sanitizeHTML(mnemonicExplanation) }}
+              dangerouslySetInnerHTML={{ __html: sanitizeHTML(wrapTablesForScroll(mnemonicExplanation)) }}
             />
           </div>
           </div>

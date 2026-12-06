@@ -4,14 +4,15 @@ import path from 'path';
 import mammoth from 'mammoth';
 import * as cheerio from 'cheerio';
 import { parseQbankDocx } from '../src/lib/qbankDocxParser';
+import { formatExplanationHtml } from '../src/lib/formatExplanation';
 import { replaceOmmlInDocx } from '../src/lib/docxMath';
 
 /**
- * Word-for-word proof. For every question, compares the words of the parsed explanation (and vignette)
- * with the words in the .docx, read independently with mammoth. Multiset equality: nothing missing,
- * nothing duplicated. The only words allowed to differ are the section labels the app restyles:
- *   "Why each option is right or wrong" / "References:" / "Clinical pearl" / "Concept explanation"
- * and the part-divider headings ("II. Epithelium...") that belong to no question.
+ * Word-for-word proof. For every question, compares the words of the parsed AND formatted explanation
+ * (and vignette) with the words in the .docx, read independently with mammoth. Multiset equality:
+ * nothing missing, nothing duplicated, nothing added.
+ * The only skipped markers are the outer structural delimiters ("Concept explanation",
+ * "Clinical vignette", "Answer choices") and part-divider headings ("II. Epithelium...") between questions.
  */
 const ROOT = 'C:/Projects/MQb-Q';
 const FOLDERS: Record<string, [string, string]> = {
@@ -23,19 +24,14 @@ const FOLDERS: Record<string, [string, string]> = {
 };
 
 const norm = (s: string) =>
-  s.normalize('NFC').replace(/[\u{1F300}-\u{1FAFF}\u2B50\u2600-\u27BF]/gu, ' ').replace(/\u00A0/g, ' ');
+  s.normalize('NFC').replace(/\u00A0/g, ' ');
 const words = (text: string) => norm(text).split(/\s+/).filter(Boolean);
 
-const OUT_LABELS = [
-  'Clinical & Pathophysiological Mechanism',
-  'Option-by-Option Clinical Rationale',
-  'References & Clinical Literature',
-  'High-Yield Clinical Pearl',
-];
-const SRC_LABEL = /^(?:concept\s*explanation|why each option is right or wron\w*|references:|clinical\s*pearl|clinical vignette|answer choices)$/i;
+const SRC_DELIM = /^(?:concept\s*explanation|clinical\s*vignette:?|answer\s*choices)$/i;
 
-/** Text of an HTML fragment with a space at every tag boundary (so adjacent blocks never glue words). */
-const htmlText = (h: string) => cheerio.load(h.replace(/<\/?[a-z][^>]*>/gi, ' ')).root().text();
+/** Text of an HTML fragment with spaces at block tag boundaries (inline tags stay joined). */
+const htmlText = (h: string) =>
+  cheerio.load(h.replace(/<\/?(?:div|p|h[1-6]|li|ul|ol|tr|td|th|br|table|thead|tbody|blockquote)[^>]*>/gi, ' ')).root().text();
 
 function multiset(ws: string[]): Map<string, number> {
   const m = new Map<string, number>();
@@ -79,7 +75,7 @@ function diff(a: string[], b: string[]) {
       if ($el.is('h1, h2') && /^[IVX]+\.\s/.test(text)) continue; // part divider
       if (/^answer\s*choices$/i.test(text)) { phase = 'choices'; continue; }
       if (/^concept\s*explanation$/i.test(text)) { phase = 'expl'; continue; }
-      if (SRC_LABEL.test(text)) continue;
+      if (SRC_DELIM.test(text)) continue;
       const blockWords = words(htmlText($.html(el)));
       if (phase === 'vignette') cur.vignette.push(...blockWords);
       else if (phase === 'expl') cur.expl.push(...blockWords);
@@ -89,13 +85,16 @@ function diff(a: string[], b: string[]) {
     for (const p of parsed) {
       const src = bySrc.get(p.num);
       if (!src) { bad++; examples.push(`Q${p.num}: not found in source`); continue; }
-      let outExpl = htmlText(p.explanation);
-      for (const l of OUT_LABELS) outExpl = outExpl.split(l).join(' ');
-      const e = diff(src.expl, words(outExpl));
+      const e = diff(src.expl, words(htmlText(p.explanation)));
+      const ef = diff(src.expl, words(htmlText(formatExplanationHtml(p.explanation))));
       const v = diff(src.vignette, words(htmlText(p.questionText)));
-      if (e.missing.length || e.extra.length || v.missing.length || v.extra.length) {
+      if (e.missing.length || e.extra.length || ef.missing.length || ef.extra.length || v.missing.length || v.extra.length) {
         bad++;
-        if (examples.length < 4) examples.push(`Q${p.num} expl -${e.missing.length}/+${e.extra.length} [${e.missing.slice(0, 5)}|${e.extra.slice(0, 5)}] vignette -${v.missing.length}/+${v.extra.length}`);
+        if (examples.length < 4) {
+          examples.push(
+            `Q${p.num} expl -${e.missing.length}/+${e.extra.length} fmt -${ef.missing.length}/+${ef.extra.length} [${e.missing.slice(0, 5)}|${e.extra.slice(0, 5)}] vignette -${v.missing.length}/+${v.extra.length}`
+          );
+        }
       }
     }
     failed += bad;

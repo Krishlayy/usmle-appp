@@ -444,13 +444,13 @@ export function SessionResultsView({ initialData, qbankSlug, sessionId }: Sessio
 
               {/* Clinical Discussion */}
               {previewQuestion.question.explanation && (
-                <div className="rounded-xl border border-slate-200 p-6 bg-white shadow-2xs">
+                <div className="min-w-0 max-w-full rounded-xl border border-slate-200 p-6 bg-white shadow-2xs">
                   <div className="mb-3 flex items-center gap-2 text-[11px] tracking-normal text-teal-700 font-bold border-b border-slate-100 pb-2">
                     <Sparkles className="h-4 w-4 text-teal-600" aria-hidden />
                     Educational Discussion &amp; Key Takeaways
                   </div>
                   <div 
-                    className="qbank-explanation-body select-text text-sm md:text-[15px] leading-relaxed text-slate-700"
+                    className="qbank-explanation-body min-w-0 max-w-full select-text text-sm md:text-[15px] leading-relaxed text-slate-700"
                     dangerouslySetInnerHTML={{ __html: sanitizeHTML(formatExplanationHtml(previewQuestion.question.explanation)) }}
                   />
                 </div>

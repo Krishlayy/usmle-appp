@@ -20,7 +20,7 @@ import { TimerDisplay, QuestionTimerDisplay } from '@/features/test-player/compo
 
 import { useTestPlayerStore } from '@/store/useTestPlayerStore';
 import { HighlightToolbar } from '@/components/HighlightToolbar';
-import { formatExplanationHtml } from '@/lib/formatExplanation';
+import { formatExplanationHtml, wrapTablesForScroll } from '@/lib/formatExplanation';
 
 const sanitizeHTML = (html: string) => {
   return DOMPurify.sanitize(html, { 
@@ -392,9 +392,12 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
       
       locked.forEach(el => el.removeAttribute('contenteditable'));
       const newHtml = targetRef.current.innerHTML;
-      const updates = qContains ? { highlightedQuestionText: newHtml } : { highlightedExplanation: newHtml };
-      updateCurrentQuestionState(updates);
-      scheduleAutosave(currentQRef.current.id, updates);
+      const targetQId = currentQRef.current?.id;
+      if (targetQId) {
+        const updates = qContains ? { highlightedQuestionText: newHtml } : { highlightedExplanation: newHtml };
+        useTestPlayerStore.getState().updateQuestionById(targetQId, updates);
+        scheduleAutosave(targetQId, updates);
+      }
       
       window.getSelection()?.removeAllRanges();
     }
@@ -824,7 +827,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         e.preventDefault();
         e.stopPropagation();
         setZoomImage(imgElement.src);
-      } else if (tableElement) {
+      } else if (tableElement && !tableElement.closest('.qbank-explanation-body')) {
         e.preventDefault();
         e.stopPropagation();
         setZoomImage(tableElement.outerHTML);
@@ -1065,11 +1068,11 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
           {/* Center Main Question Panel */}
           <main 
             ref={testPlayerMainRef}
-            className={`flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 select-text cursor-text transition-colors ${isReverseColor ? 'bg-[#18181b] text-slate-100' : 'bg-white text-slate-900'}`}
+            className={`min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 select-text cursor-text transition-colors ${isReverseColor ? 'uworld-dark bg-[#18181b] text-slate-100' : 'bg-white text-slate-900'}`}
             style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.5 }}
           >
             {/* Centered Maximum Reading Workspace (Centered on all monitors) */}
-            <div className="w-full max-w-7xl mx-auto">
+            <div key={currentQ.id} className="w-full max-w-7xl mx-auto">
 
               {/* Mark Question Checkbox Row */}
               <div className="flex items-center mb-4 select-none">
@@ -1093,15 +1096,18 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               <div className={`grid gap-8 items-start ${currentQ.question.media && currentQ.question.media.length > 0 ? 'grid-cols-1 lg:grid-cols-12' : 'grid-cols-1 max-w-4xl mx-auto'}`}>
                 
                 {/* Question Stem and Options */}
-                <div className={`${currentQ.question.media && currentQ.question.media.length > 0 ? 'lg:col-span-7 xl:col-span-8' : ''} w-full`}>
+                <div className={`${currentQ.question.media && currentQ.question.media.length > 0 ? 'lg:col-span-7 xl:col-span-8' : ''} min-w-0 w-full`}>
                   {/* Question Stem Text */}
                   <div 
+                    key={`stem-${currentQ.id}`}
                     ref={questionContentRef}
                     dangerouslySetInnerHTML={{ 
                       __html: sanitizeHTML(
-                        (currentQ.question.media && currentQ.question.media.length > 0)
-                          ? (currentQ.highlightedQuestionText || currentQ.question.questionText).replace(/<img[^>]*>/gi, '')
-                          : (currentQ.highlightedQuestionText || currentQ.question.questionText)
+                        wrapTablesForScroll(
+                          (currentQ.question.media && currentQ.question.media.length > 0)
+                            ? (currentQ.highlightedQuestionText || currentQ.question.questionText).replace(/<img[^>]*>/gi, '')
+                            : (currentQ.highlightedQuestionText || currentQ.question.questionText)
+                        )
                       ) 
                     }}
                     className={`vignette-text text-[15px] leading-relaxed cursor-text mb-6 font-sans select-text selection:bg-teal-100 selection:text-teal-900 ${isReverseColor ? 'text-slate-100 [&_*]:!text-slate-100' : 'text-slate-900'}`}
@@ -1228,11 +1234,12 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
                   {/* Tutor / Review Mode: Rich Feedback & Explanations */}
                   {showFeedback && (
-                    <div ref={feedbackRef} className="develop-in mt-6 scroll-mt-4 pt-6 border-t-2 border-slate-300 space-y-6">
+                    <div ref={feedbackRef} className="develop-in mt-6 min-w-0 scroll-mt-4 pt-6 border-t-2 border-slate-300 space-y-6">
                       {/* Video Mnemonic Player & Breakdown */}
                       {currentQ.question.videoUrl && (
                         <div>
                           <VideoMnemonicPlayer 
+                            key={currentQ.id}
                             videoUrl={currentQ.question.videoUrl} 
                             title={`High-Yield Video Mnemonic (Item ${currentIndex + 1})`}
                             userEmail={userEmail}
@@ -1244,7 +1251,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                       )}
                       
                       {/* Comprehensive Explanation & Educational Discussion */}
-                      <div className={`border-2 rounded-md p-6 shadow-xs select-text ${
+                      <div className={`min-w-0 max-w-full border-2 rounded-md p-6 shadow-xs select-text ${
                         isReverseColor 
                           ? 'bg-slate-900 border-slate-700 text-slate-100' 
                           : 'bg-white border-[#6894be]/60 text-slate-900'
@@ -1265,6 +1272,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                               </span>
                             )}
                             <ExplanationExpand
+                              key={currentQ.id}
                               html={sanitizeHTML(formatExplanationHtml(currentQ.highlightedExplanation || currentQ.question.explanation || ''))}
                               isCorrect={currentQ.isCorrect}
                             />
@@ -1273,8 +1281,9 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
                         {/* Full Vignette Explanation with click-to-zoom on images and professional clinical formatting */}
                         <div 
+                          key={`expl-${currentQ.id}`}
                           ref={explanationContentRef}
-                          className={`text-[15px] leading-relaxed select-text cursor-text qbank-explanation-body selection:bg-teal-100 selection:text-teal-900 ${
+                          className={`min-w-0 max-w-full text-[15px] leading-relaxed select-text cursor-text qbank-explanation-body selection:bg-teal-100 selection:text-teal-900 ${
                             isReverseColor ? 'text-slate-100 [&_*]:!text-slate-100' : 'text-slate-900'
                           }`}
                           onClick={(e) => {
@@ -1922,7 +1931,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
           </nav>
 
           {/* Reading canvas */}
-          <main ref={testPlayerMainRef} className="flex-1 overflow-y-auto px-5 pb-24 pt-8 md:px-10 lg:px-16">
+          <main ref={testPlayerMainRef} className="min-w-0 flex-1 overflow-y-auto px-5 pb-24 pt-8 md:px-10 lg:px-16">
             <div
               key={currentQ.id}
               className={`mqb-rise mx-auto ${settings.splitScreen ? 'grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-2' : 'max-w-3xl'}`}
@@ -1931,14 +1940,17 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               <section aria-label="Question" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
                 <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-700">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
                 <div
+                  key={`stem-${currentQ.id}`}
                   ref={questionContentRef}
                   style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.7 }}
-                  className="vignette-text select-text text-slate-900"
+                  className="vignette-text min-w-0 max-w-full select-text text-slate-900"
                   dangerouslySetInnerHTML={{ 
                     __html: sanitizeHTML(
-                      hasExhibits
-                        ? (currentQ.highlightedQuestionText || currentQ.question.questionText).replace(/<img[^>]*>/gi, '')
-                        : (currentQ.highlightedQuestionText || currentQ.question.questionText)
+                      wrapTablesForScroll(
+                        hasExhibits
+                          ? (currentQ.highlightedQuestionText || currentQ.question.questionText).replace(/<img[^>]*>/gi, '')
+                          : (currentQ.highlightedQuestionText || currentQ.question.questionText)
+                      )
                     ) 
                   }}
                 />
@@ -2013,10 +2025,11 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                 )}
 
                 {showFeedback && (
-                  <div ref={feedbackRef} className="mt-10 scroll-mt-4 space-y-8">
+                  <div ref={feedbackRef} className="mt-10 min-w-0 scroll-mt-4 space-y-8">
                     {currentQ.question.videoUrl && (
                       <div>
                         <VideoMnemonicPlayer
+                          key={currentQ.id}
                           videoUrl={currentQ.question.videoUrl}
                           title={`Video Mnemonic · Question ${currentIndex + 1}`}
                           userEmail={userEmail}
@@ -2027,7 +2040,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                       </div>
                     )}
 
-                    <div className="mqb-rise rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
+                    <div className="mqb-rise min-w-0 max-w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
                       <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
                         <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">Explanation</h2>
                         <div className="flex items-center gap-2">
@@ -2037,14 +2050,16 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                             </span>
                           )}
                           <ExplanationExpand
+                            key={currentQ.id}
                             html={sanitizeHTML(formatExplanationHtml(currentQ.highlightedExplanation || currentQ.question.explanation || ''))}
                             isCorrect={currentQ.isCorrect}
                           />
                         </div>
                       </div>
                       <div
+                        key={`expl-${currentQ.id}`}
                         ref={explanationContentRef}
-                        className="qbank-explanation-body select-text text-[15px] leading-relaxed text-slate-700"
+                        className="qbank-explanation-body min-w-0 max-w-full select-text text-[15px] leading-relaxed text-slate-700"
                         onClick={(e) => {
                           const target = e.target as HTMLElement;
                           if (target && target.tagName === 'IMG') {

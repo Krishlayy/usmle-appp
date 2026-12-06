@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import sanitizeHtml from 'sanitize-html';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { getMnemonic } from '@/lib/mnemonics';
+import { wrapTablesForScroll } from '@/lib/formatExplanation';
 import { MnemonicVideo } from '@/components/MnemonicVideo';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
 import { LinkButton } from '@/components/marketing/LinkButton';
@@ -72,7 +73,16 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
               {item.explanation ? (
                 <div
                   className="mnemonic-prose mt-5"
-                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.explanation) }}
+                  dangerouslySetInnerHTML={{
+                    __html: sanitizeHtml(wrapTablesForScroll(item.explanation), {
+                      allowedTags: sanitizeHtml.defaults.allowedTags.concat(['img']),
+                      allowedAttributes: {
+                        ...sanitizeHtml.defaults.allowedAttributes,
+                        img: ['src', 'alt'],
+                        '*': ['class'],
+                      },
+                    }),
+                  }}
                 />
               ) : (
                 <p className="mt-5 text-slate-500">No written companion is available for this mnemonic yet.</p>

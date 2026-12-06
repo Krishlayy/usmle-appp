@@ -71,7 +71,7 @@ export function ExplanationExpand({ html, title = 'Explanation', isCorrect = nul
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               <div
-                className="qbank-explanation-body mx-auto max-w-3xl select-text px-5 py-8 text-[1.0625rem] leading-relaxed text-slate-800 md:py-12"
+                className="qbank-explanation-body mx-auto w-full min-w-0 max-w-3xl select-text px-5 py-8 text-[1.0625rem] leading-relaxed text-slate-800 md:py-12"
                 onClick={(e) => {
                   const t = e.target as HTMLElement;
                   if (t.tagName === 'IMG' && onImageClick) onImageClick((t as HTMLImageElement).src);

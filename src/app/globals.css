@@ -303,6 +303,13 @@
 /* ==========================================================================
    ENTERPRISE CLINICAL EXPLANATION & FIGURE FORMATTING
    ========================================================================== */
+.qbank-explanation-body,
+.vignette-text {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
 .qbank-explanation-body {
   font-family: var(--font-sans);
   color: #1e293b;
@@ -321,17 +328,56 @@
 /* Italic words inside a paragraph (e.g. species names) stay inline. Real figure captions are converted to
    .clinical-figure-caption by formatExplanationHtml, so no caption styling is applied by element shape here. */
 
-/* Medical Comparison Tables */
-.qbank-explanation-body table {
+/* Responsive Table Scroll Container (single wrapper emitted by wrapTablesForScroll / formatExplanationHtml) */
+.qbank-table-scroll {
+  display: block;
   width: 100%;
-  border-collapse: collapse;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
   margin: 1.25rem 0;
   border: 1px solid #e2e8f0;
-  border-radius: 0.5rem;
-  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
-.qbank-explanation-body th {
+.qbank-table-scroll:has(table:has(img)) {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Medical Comparison Tables (explanations + vignettes) */
+.qbank-explanation-body table,
+.vignette-text table {
+  display: table;
+  width: 100%;
+  min-width: 0;
+  border-collapse: collapse;
+  margin: 0;
+  border: 0;
+}
+
+/* Unwrapped legacy tables still get a crisp outer border */
+.qbank-explanation-body > table,
+.vignette-text > table {
+  margin: 1.25rem 0;
+  border: 1px solid #e2e8f0;
+}
+
+/* Only multi-column comparative tables (4+ cols) enforce a readable minimum width inside .qbank-table-scroll;
+   1-3 column tables and figure grids fit 100% cleanly at any viewport width without forced horizontal scroll. */
+.qbank-table-scroll table:not(:has(img)):has(tr > :is(th, td):nth-child(4)) {
+  min-width: 34rem;
+}
+.qbank-table-scroll table:not(:has(img)):has(tr > :is(th, td):nth-child(5)) {
+  min-width: 42rem;
+}
+
+.qbank-explanation-body th,
+.vignette-text th {
   background-color: #f1f5f9;
   font-weight: 700;
   font-size: 0.78rem;
@@ -341,23 +387,63 @@
   letter-spacing: 0.04em;
   border: 1px solid #cbd5e1;
   text-align: left;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
 }
 
-.qbank-explanation-body td {
+.qbank-explanation-body td,
+.vignette-text td {
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   color: #334155;
   border: 1px solid #e2e8f0;
   vertical-align: top;
   line-height: 1.6;
+  overflow-wrap: break-word;
+  word-break: normal;
+  white-space: normal;
 }
 
-.qbank-explanation-body tr:nth-child(even) td {
+.qbank-explanation-body tr:nth-child(even) td,
+.vignette-text tr:nth-child(even) td {
   background-color: #f8fafc;
 }
 
-.qbank-explanation-body tr:hover td {
+.qbank-explanation-body tr:hover td,
+.vignette-text tr:hover td {
   background-color: #f1f5f9;
+}
+
+/* Dark / reverse-color mode overrides for UWorld theme */
+.uworld-dark .qbank-table-scroll {
+  background-color: #0f172a;
+  border-color: #334155;
+}
+.uworld-dark .qbank-explanation-body th,
+.uworld-dark .vignette-text th {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f1f5f9 !important;
+}
+.uworld-dark .qbank-explanation-body td,
+.uworld-dark .vignette-text td {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #e2e8f0 !important;
+}
+.uworld-dark .qbank-explanation-body tr:nth-child(even) td,
+.uworld-dark .vignette-text tr:nth-child(even) td {
+  background-color: #162032;
+}
+.uworld-dark .qbank-explanation-body tr:hover td,
+.uworld-dark .vignette-text tr:hover td {
+  background-color: #1e293b;
+}
+.uworld-dark .clinical-figure-caption,
+.uworld-dark .clinical-callout {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
 }
 
 /* Clinical Images in Explanations */
@@ -378,8 +464,8 @@
 }
 
 
-/* Written companion for video mnemonics (rendered inside VideoMnemonicPlayer's dialog). */
-.mnemonic-prose { color: #1e2d3a; font-size: 0.9rem; line-height: 1.7; }
+/* Written companion for video mnemonics (rendered inside VideoMnemonicPlayer's dialog and /mnemonics/[id]). */
+.mnemonic-prose { min-width: 0; max-width: 100%; overflow-wrap: break-word; color: #1e2d3a; font-size: 0.9rem; line-height: 1.7; }
 .mnemonic-prose h1, .mnemonic-prose h2, .mnemonic-prose h3 { color: #0e3347; font-weight: 600; letter-spacing: -0.01em; }
 .mnemonic-prose h1 { font-size: 1.05rem; margin: 1.75rem 0 0.5rem; padding-top: 1.25rem; border-top: 1px solid #dde4ea; }
 .mnemonic-prose h1:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -391,8 +477,10 @@
 .mnemonic-prose li { margin: 0.3rem 0; }
 .mnemonic-prose em { color: #4a5b6b; }
 .mnemonic-prose a { color: #1b6783; text-decoration: underline; }
-.mnemonic-prose table { display: block; overflow-x: auto; width: 100%; margin: 1rem 0; border-collapse: collapse; font-size: 0.8rem; }
-.mnemonic-prose th, .mnemonic-prose td { border: 1px solid #dde4ea; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }
+.mnemonic-prose .qbank-table-scroll { margin: 1rem 0; border-color: #dde4ea; border-radius: 0.5rem; }
+.mnemonic-prose table { display: table; width: 100%; min-width: 0; margin: 0; border-collapse: collapse; font-size: 0.8rem; }
+.mnemonic-prose > table { display: block; overflow-x: auto; margin: 1rem 0; }
+.mnemonic-prose th, .mnemonic-prose td { border: 1px solid #dde4ea; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; overflow-wrap: break-word; word-break: normal; white-space: normal; }
 .mnemonic-prose tr:first-child td, .mnemonic-prose th { background: #eef2f5; font-weight: 600; color: #0e3347; }
 
 /* --------------------------------------------------------------------------
@@ -431,14 +519,11 @@
   border-left: 3px solid #cbd5e1;
   color: #475569;
 }
-/* Wide tables scroll instead of crushing their columns. */
-/* formatExplanationHtml wraps every table in .qbank-table-scroll so wide tables scroll sideways on phones
-   while header and body columns stay aligned (a real table, not display:block). */
-.qbank-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.25rem 0; }
-.qbank-explanation-body table { margin: 0; min-width: 32rem; }
 /* Image-only tables (figure grids) must not look like data tables or zebra-stripe. */
-.qbank-explanation-body table:has(img) td { background: transparent; border-color: transparent; padding: 0.25rem; }
-.qbank-explanation-body table:has(img) tr:hover td { background: transparent; }
+.qbank-explanation-body table:has(img) td,
+.uworld-dark .qbank-explanation-body table:has(img) td { background: transparent !important; border-color: transparent !important; padding: 0.25rem; }
+.qbank-explanation-body table:has(img) tr:hover td,
+.uworld-dark .qbank-explanation-body table:has(img) tr:hover td { background: transparent !important; }
 .qbank-explanation-body table:has(img) { border-color: transparent; }
 
 @media (max-width: 640px) {

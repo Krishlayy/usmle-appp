@@ -62,7 +62,7 @@ export default async function SimulatorTestPlayerPage(props: {
   const userEmail = session.user.email || 'Candidate';
 
   const examSession: TestSession = {
-    id: 'usmle-exam-block-1',
+    id: `usmle-exam-${qbank.slug}-${requestedMode}`,
     qbankSlug: qbank.slug,
     mode: requestedMode,
     durationSec: requestedMode === 'timed' ? 3600 : null,
@@ -70,7 +70,7 @@ export default async function SimulatorTestPlayerPage(props: {
     questions: questions.map((q, index) => {
       const parsedOptions = parseOptions(q.options);
       return {
-        id: `exam-progress-${index + 1}`,
+        id: `exam-progress-${qbank.slug}-${q.id}`,
         order: index,
         selectedOptionId: null,
         isCorrect: null,

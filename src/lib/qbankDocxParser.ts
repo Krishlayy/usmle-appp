@@ -295,34 +295,37 @@ export async function parseQbankDocx(
         // Empty spacer paragraphs carry no content.
         if (node.is('p') && !text && node.find('img').length === 0) return;
 
-        // 1. Concept explanation section header
+        // 1. Concept explanation section header (word-exact from source .docx, styled only)
         if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^concept explanation/i.test(text)) {
+          const originalHtml = node.html() || text;
           const cleanHtml = cheerio.load(`
             <div class="my-5 flex items-center gap-2 pb-2.5 border-b border-teal-200/80 text-teal-900 select-text">
               <span class="inline-block h-2 w-2 rounded-full bg-teal-600"></span>
-              <span class="font-mono text-xs font-bold uppercase tracking-wider">Clinical &amp; Pathophysiological Mechanism</span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">${originalHtml}</span>
             </div>
           `)('div');
           root.append(cleanHtml);
           return;
         }
 
-        // 2. Option breakdown section header
+        // 2. Option breakdown section header (word-exact from source .docx, styled only)
         if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^why each option is right or wron/i.test(text)) {
+          const originalHtml = node.html() || text;
           const cleanHtml = cheerio.load(`
             <div class="mt-8 mb-4 pt-5 border-t-2 border-slate-200/80 flex items-center gap-2 text-slate-900 select-text">
-              <span class="font-mono text-xs font-bold uppercase tracking-wider">🎯 Option-by-Option Clinical Rationale</span>
+              <span class="font-mono text-xs font-bold uppercase tracking-wider">${originalHtml}</span>
             </div>
           `)('div');
           root.append(cleanHtml);
           return;
         }
 
-        // 3. References section header
+        // 3. References section header (word-exact from source .docx, styled only)
         if ((node.is('p') || node.is('h1, h2, h3, h4')) && /^references:/i.test(text)) {
+          const originalHtml = node.html() || text;
           const cleanHtml = cheerio.load(`
             <div class="mt-8 pt-4 border-t border-slate-200 text-slate-500 font-mono text-[11px] uppercase tracking-wider font-semibold select-text">
-              📚 References &amp; Clinical Literature
+              ${originalHtml}
             </div>
           `)('div');
           root.append(cleanHtml);
@@ -391,16 +394,17 @@ export async function parseQbankDocx(
         root.append(node.clone());
       });
 
-      // Style Clinical Pearl into clean callout card
+      // Style Clinical Pearl into clean callout card (word-exact heading from source .docx)
       $expl('h1, h2, h3, h4, p').each((_: any, el: any) => {
         if (/^clinical\s*pearl$/i.test($expl(el).text().trim())) {
           const nextP = $expl(el).next('p');
           if (nextP.length > 0) {
+            const headingHtml = $expl(el).html() || $expl(el).text().trim();
             const pearlText = nextP.html() || '';
             const card = cheerio.load(`
-              <div class="my-6 p-4 bg-amber-50/80 border-l-4 border-amber-500 rounded-r-lg text-slate-800 text-sm shadow-xs select-text">
-                <div class="font-bold text-amber-900 mb-1 flex items-center gap-2">
-                  <span class="text-amber-600">⭐</span> High-Yield Clinical Pearl
+              <div class="clinical-callout clinical-callout-pearl my-6 p-4 bg-amber-50/80 border-l-4 border-amber-500 rounded-r-lg text-slate-800 text-sm shadow-xs select-text">
+                <div class="font-bold text-amber-900 mb-1 uppercase tracking-wider text-xs font-mono">
+                  ${headingHtml}
                 </div>
                 <div class="leading-relaxed">${pearlText}</div>
               </div>
