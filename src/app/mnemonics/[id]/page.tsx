@@ -57,8 +57,8 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
         </header>
 
         {item.owned ? (
-          <div className="mt-12 grid gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="lg:col-span-7">
+          <div className="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
+            <div className="min-w-0 lg:col-span-7">
               <div className="lg:sticky lg:top-24">
                 <MnemonicVideo url={item.videoUrl} className="aspect-video w-full overflow-hidden rounded-2xl" />
                 <div className="mt-8 flex items-start justify-between gap-6 border-t border-ink-950/10 pt-6">
@@ -67,7 +67,7 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
                 </div>
               </div>
             </div>
-            <article className="lg:col-span-5">
+            <article className="min-w-0 break-words lg:col-span-5">
               <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-slate-500">Written companion</p>
               {item.explanation ? (
                 <div
