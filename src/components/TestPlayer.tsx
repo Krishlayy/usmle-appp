@@ -7,6 +7,7 @@ import dynamic from 'next/dynamic';
 import { HelpCircle, TestTubes, FileText, Calculator as CalcIcon, Settings as SettingsIcon, ChevronLeft, ChevronRight, Bookmark, X, Clock, FlaskConical, PenLine, ArrowLeftCircle, ArrowRightCircle, Lock, XCircle, Flag, Strikethrough, AlertTriangle, Highlighter, Pause, Sparkles, Sun, ZoomIn, Play, Clapperboard } from 'lucide-react';
 import { MediaRenderer } from '@/components/MediaRenderer';
 import { VideoMnemonicPlayer } from '@/components/VideoMnemonicPlayer';
+import { ExplanationExpand } from '@/components/ExplanationExpand';
 import { QuestionNotesModal } from './QuestionNotesModal';
 import { TestSettingsProvider, useTestSettings, TestSettings } from '@/components/TestSettingsProvider';
 import { Button } from '@/components/ui/Button';
@@ -1253,15 +1254,21 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                             <Sparkles className="w-4 h-4 text-teal-500" />
                             Explanation &amp; Educational Discussion
                           </span>
-                          {currentQ.isCorrect !== null && (
-                            <span className={`text-xs px-3 py-1 rounded font-bold uppercase ${
-                              currentQ.isCorrect 
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' 
-                                : 'bg-rose-100 text-rose-800 border border-rose-300'
-                            }`}>
-                              {currentQ.isCorrect ? '✓ Correct Answer' : '✗ Incorrect'}
-                            </span>
-                          )}
+                          <div className="flex items-center gap-2">
+                            {currentQ.isCorrect !== null && (
+                              <span className={`text-xs px-3 py-1 rounded font-bold uppercase ${
+                                currentQ.isCorrect
+                                  ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                  : 'bg-rose-100 text-rose-800 border border-rose-300'
+                              }`}>
+                                {currentQ.isCorrect ? '✓ Correct Answer' : '✗ Incorrect'}
+                              </span>
+                            )}
+                            <ExplanationExpand
+                              html={sanitizeHTML(formatExplanationHtml(currentQ.highlightedExplanation || currentQ.question.explanation || ''))}
+                              isCorrect={currentQ.isCorrect}
+                            />
+                          </div>
                         </div>
 
                         {/* Full Vignette Explanation with click-to-zoom on images and professional clinical formatting */}
@@ -2023,11 +2030,17 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                     <div className="mqb-rise rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
                       <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
                         <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">Explanation</h2>
-                        {currentQ.isCorrect !== null && (
-                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${currentQ.isCorrect ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-rose-50 text-rose-800 ring-rose-200'}`}>
-                            {currentQ.isCorrect ? 'Correct' : 'Incorrect'}
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {currentQ.isCorrect !== null && (
+                            <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${currentQ.isCorrect ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-rose-50 text-rose-800 ring-rose-200'}`}>
+                              {currentQ.isCorrect ? 'Correct' : 'Incorrect'}
+                            </span>
+                          )}
+                          <ExplanationExpand
+                            html={sanitizeHTML(formatExplanationHtml(currentQ.highlightedExplanation || currentQ.question.explanation || ''))}
+                            isCorrect={currentQ.isCorrect}
+                          />
+                        </div>
                       </div>
                       <div
                         ref={explanationContentRef}
