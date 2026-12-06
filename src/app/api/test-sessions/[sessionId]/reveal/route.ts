@@ -28,32 +28,35 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       return new NextResponse('Invalid request', { status: 400 });
     }
 
-    const testSession = await prisma.testSession.findUnique({
-      where: { id: params.sessionId },
-      select: { userId: true, mode: true, status: true },
-    });
+    // Independent lookups run together (one database round trip instead of two). The progress query is
+    // already scoped to this session and user, and its result is only used after the checks below.
+    const [testSession, progress] = await Promise.all([
+      prisma.testSession.findUnique({
+        where: { id: params.sessionId },
+        select: { userId: true, mode: true, status: true },
+      }),
+      prisma.userProgress.findFirst({
+        where: { id: questionProgressId, testSessionId: params.sessionId, userId: session.user.id },
+        select: {
+          question: {
+            select: {
+              correctAnswer: true,
+              options: true,
+              explanation: true,
+              videoUrl: true,
+              videoMnemonicTitle: true,
+              videoMnemonicExplanation: true,
+            },
+          },
+        },
+      }),
+    ]);
     if (!testSession || testSession.userId !== session.user.id) {
       return new NextResponse('Not found', { status: 404 });
     }
     if (testSession.mode !== 'tutor' && testSession.status !== 'completed') {
       return new NextResponse('Answers are hidden until the block is finished', { status: 403 });
     }
-
-    const progress = await prisma.userProgress.findFirst({
-      where: { id: questionProgressId, testSessionId: params.sessionId, userId: session.user.id },
-      select: {
-        question: {
-          select: {
-            correctAnswer: true,
-            options: true,
-            explanation: true,
-            videoUrl: true,
-            videoMnemonicTitle: true,
-            videoMnemonicExplanation: true,
-          },
-        },
-      },
-    });
     if (!progress) {
       return new NextResponse('Progress not found', { status: 404 });
     }

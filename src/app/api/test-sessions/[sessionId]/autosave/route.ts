@@ -25,10 +25,18 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       return new NextResponse('Invalid request', { status: 400 });
     }
 
-    const testSession = await prisma.testSession.findUnique({
-      where: { id: params.sessionId },
-      select: { userId: true, status: true, mode: true, durationSec: true }
-    });
+    // Independent lookups run together (one round trip instead of two). The progress row is scoped to
+    // this session and user, and it is only used after the ownership and status checks below.
+    const [testSession, existingProgress] = await Promise.all([
+      prisma.testSession.findUnique({
+        where: { id: params.sessionId },
+        select: { userId: true, status: true, mode: true, durationSec: true }
+      }),
+      prisma.userProgress.findFirst({
+        where: { id: questionProgressId, testSessionId: params.sessionId, userId: session.user.id },
+        select: { timeTakenSec: true, question: { select: { correctAnswer: true, options: true } } }
+      }),
+    ]);
 
     if (!testSession || testSession.userId !== session.user.id) {
       return new NextResponse('Not found', { status: 404 });
@@ -52,11 +60,6 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     }
 
     // The progress row must belong to THIS session and user (prevents writing to other rows).
-    const existingProgress = await prisma.userProgress.findFirst({
-      where: { id: questionProgressId, testSessionId: params.sessionId, userId: session.user.id },
-      select: { timeTakenSec: true, question: { select: { correctAnswer: true, options: true } } }
-    });
-
     if (!existingProgress) {
       return new NextResponse('Progress not found', { status: 404 });
     }
