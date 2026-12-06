@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, Clapperboard, Play, X } from 'lucide-react';
+import { BookOpen, Clapperboard, Maximize2, Minimize2, Play, X } from 'lucide-react';
 import { MnemonicVideo } from '@/components/MnemonicVideo';
 import { Button } from '@/components/ui/Button';
 import { sanitizeHTML } from '@/lib/sanitize';
@@ -37,6 +37,7 @@ export function VideoMnemonicPlayer({
 }: VideoMnemonicPlayerProps) {
   const reduce = useReducedMotion();
   const [open, setOpen] = useState(false);
+  const [full, setFull] = useState(false);
   const [mounted, setMounted] = useState(false);
   const openRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -48,6 +49,10 @@ export function VideoMnemonicPlayer({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
+        if (full) {
+          setFull(false);
+          return;
+        }
         setOpen(false);
         openRef.current?.focus();
       }
@@ -55,10 +60,13 @@ export function VideoMnemonicPlayer({
     window.addEventListener('keydown', onKey, true);
     closeRef.current?.focus({ preventScroll: true });
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [open]);
+  }, [open, full]);
 
   // Another question's player must not keep a stale panel open.
-  useEffect(() => setOpen(false), [videoUrl]);
+  useEffect(() => {
+    setOpen(false);
+    setFull(false);
+  }, [videoUrl]);
 
   // Discovery: a poster frame, the clip length, and a "New" mark until the learner opens a story once.
   const [duration, setDuration] = useState<number | null>(null);
@@ -128,7 +136,11 @@ export function VideoMnemonicPlayer({
           animate={reduce ? { opacity: 1 } : { x: 0, opacity: 1 }}
           exit={reduce ? { opacity: 0 } : { x: '100%', opacity: 0.6 }}
           transition={{ type: 'spring', stiffness: 380, damping: 40, mass: 0.9 }}
-          className="fixed inset-y-0 right-0 z-[70] flex w-full flex-col border-l border-slate-200 bg-white shadow-[-24px_0_60px_-24px_rgba(11,36,71,0.45)] sm:w-[min(34rem,46vw)] sm:min-w-[26rem]"
+          className={`fixed z-[70] flex min-w-0 flex-col overflow-hidden bg-white ${
+            full
+              ? 'inset-0 w-full'
+              : 'inset-y-0 right-0 w-full border-l border-slate-200 shadow-[-24px_0_60px_-24px_rgba(11,36,71,0.45)] sm:w-[min(34rem,46vw)] sm:min-w-[26rem]'
+          }`}
         >
           <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -140,6 +152,17 @@ export function VideoMnemonicPlayer({
                 <h3 className="truncate text-sm font-semibold text-slate-900">{heading}</h3>
               </div>
             </div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={full ? 'Exit full screen' : 'Full screen'}
+              aria-pressed={full}
+              onClick={() => setFull((v) => !v)}
+              className="hidden h-9 w-9 shrink-0 text-slate-500 hover:text-slate-900 sm:inline-flex"
+            >
+              {full ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+            </Button>
             <Button
               ref={closeRef}
               type="button"
@@ -156,19 +179,21 @@ export function VideoMnemonicPlayer({
             </Button>
           </div>
 
-          <div className="shrink-0 bg-slate-950">
+          <div className={`flex min-h-0 min-w-0 flex-1 flex-col ${full ? 'lg:flex-row' : ''}`}>
+          <div className={`shrink-0 bg-slate-950 ${full ? 'lg:flex lg:w-[58%] lg:items-center' : ''}`}>
             <MnemonicVideo url={videoUrl} autoPlay className="aspect-video w-full" />
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <p className="flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-sm font-semibold text-teal-900">
               <BookOpen className="h-4 w-4 text-teal-700" aria-hidden />
               Written explanation
             </p>
             <div
-              className="mnemonic-prose min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4"
+              className={`mnemonic-prose min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-5 py-4 ${full ? 'lg:px-8 lg:text-[1.02rem]' : ''}`}
               dangerouslySetInnerHTML={{ __html: sanitizeHTML(mnemonicExplanation) }}
             />
+          </div>
           </div>
         </motion.aside>
       )}
