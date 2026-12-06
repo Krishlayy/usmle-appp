@@ -8,6 +8,7 @@ import { prisma } from '@/lib/db';
 import { getUserGate } from '@/lib/userGate';
 import { canOpenAllBanks } from '@/lib/access';
 import { getCachedOrFetch } from '@/lib/redis';
+import { memoTtl } from '@/lib/memo';
 import { CheckoutButton } from '@/components/CheckoutButton';
 import { DashboardQBanksGrid } from '@/components/DashboardQBanksGrid';
 import { DashboardHeroSection } from '@/components/dashboard/DashboardHeroSection';
@@ -28,7 +29,7 @@ export default async function DashboardPage() {
 
   const unlockAll = canOpenAllBanks(session.user.role);
   const [allActiveQbanks, userProfile, purchases] = await Promise.all([
-    getCachedOrFetch('qbanks:active', () => prisma.qBank.findMany({ where: { isActive: true }, orderBy: { title: 'asc' } }), 3600),
+    memoTtl('qbanks:active', 5 * 60_000, () => getCachedOrFetch('qbanks:active', () => prisma.qBank.findMany({ where: { isActive: true }, orderBy: { title: 'asc' } }), 3600)),
     getUserGate(userId),
     unlockAll ? Promise.resolve([]) : prisma.purchase.findMany({ where: { userId, status: 'active' }, include: { qbank: true } }),
   ]);
@@ -49,7 +50,7 @@ export default async function DashboardPage() {
   const [userProgress, resume, mnemonicRows, topicRows] = await Promise.all([
     prisma.userProgress.findMany({
       where: { userId, qbankId: { in: purchasedQbankIds }, selectedAnswer: { not: null } },
-      select: { qbankId: true, questionId: true, isCorrect: true, timeTakenSec: true, attemptedAt: true },
+      select: { qbankId: true, questionId: true, isCorrect: true, timeTakenSec: true, attemptedAt: true, testSessionId: true },
     }),
     purchasedQbankIds.length
       ? prisma.testSession.findFirst({
@@ -58,21 +59,24 @@ export default async function DashboardPage() {
           select: { id: true, mode: true, qbankId: true },
         })
       : null,
-    prisma.question.groupBy({
-      by: ['qbankId'],
-      where: { qbankId: { in: purchasedQbankIds }, status: 'PUBLISHED', videoUrl: { not: null } },
-      _count: { _all: true },
-    }),
-    prisma.question.findMany({
-      where: { qbankId: { in: purchasedQbankIds }, status: 'PUBLISHED', subtopic: { not: null } },
-      select: { qbankId: true, subtopic: true },
-      distinct: ['qbankId', 'subtopic'],
-    }),
+    memoTtl(`mnemonic-counts:${purchasedQbankIds.join(',')}`, 5 * 60_000, () =>
+      prisma.question.groupBy({
+        by: ['qbankId'],
+        where: { qbankId: { in: purchasedQbankIds }, status: 'PUBLISHED', videoUrl: { not: null } },
+        _count: { _all: true },
+      }),
+    ),
+    memoTtl(`topics:${purchasedQbankIds.join(',')}`, 5 * 60_000, () =>
+      prisma.question.findMany({
+        where: { qbankId: { in: purchasedQbankIds }, status: 'PUBLISHED', subtopic: { not: null } },
+        select: { qbankId: true, subtopic: true },
+        distinct: ['qbankId', 'subtopic'],
+      }),
+    ),
   ]);
 
-  const resumeAnswered = resume
-    ? await prisma.userProgress.count({ where: { testSessionId: resume.id, selectedAnswer: { not: null } } })
-    : 0;
+  // Answers already loaded above: no extra count query for the resume card.
+  const resumeAnswered = resume ? userProgress.filter((p) => p.testSessionId === resume.id).length : 0;
   const resumeBank = resume ? displayPurchases.find((p) => p.qbankId === resume.qbankId)?.qbank : undefined;
 
   const analytics: Record<string, { attempted: Set<string>; correct: Set<string> }> = {};
