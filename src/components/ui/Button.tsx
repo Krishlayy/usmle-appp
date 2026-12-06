@@ -8,14 +8,14 @@ export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const base =
   'btn-premium group relative inline-flex select-none items-center justify-center gap-2 overflow-hidden rounded-lg font-semibold ' +
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 ' +
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500 ' +
   'disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'btn-sheen bg-teal-900 text-white shadow-sm hover:bg-teal-800 hover:shadow-[0_10px_24px_-10px_rgba(11,36,71,0.6)]',
-  secondary: 'border border-slate-300 bg-white text-teal-900 hover:border-teal-900 hover:shadow-[0_10px_24px_-14px_rgba(11,36,71,0.35)]',
-  inverse: 'btn-sheen-dark bg-white text-teal-900 hover:bg-teal-50 hover:shadow-[0_10px_28px_-10px_rgba(255,255,255,0.35)]',
-  'outline-inverse': 'border border-white/30 text-white hover:border-white/70 hover:bg-white/10',
+  primary: 'btn-sheen bg-teal-900 text-white shadow-sm ring-1 ring-inset ring-white/10 hover:bg-teal-800 hover:shadow-[0_12px_28px_-12px_rgba(9,26,52,0.7),0_0_0_1px_rgba(193,154,69,0.35)]',
+  secondary: 'border border-slate-300 bg-white text-teal-900 hover:border-gold-500 hover:shadow-[0_10px_24px_-14px_rgba(9,26,52,0.35)]',
+  inverse: 'btn-sheen-dark bg-gold-400 text-teal-950 hover:bg-gold-300 hover:shadow-[0_12px_30px_-10px_rgba(210,170,87,0.55)]',
+  'outline-inverse': 'border border-white/25 text-white hover:border-gold-300/80 hover:bg-white/10',
   tertiary: 'bg-transparent text-inherit underline-offset-4 hover:underline',
   ghost: 'bg-transparent text-inherit hover:bg-slate-100',
 };

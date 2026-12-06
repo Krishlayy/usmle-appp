@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getServerSession } from 'next-auth/next';
 import { redirect } from 'next/navigation';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { getUserGate } from '@/lib/userGate';
@@ -128,13 +128,13 @@ export default async function DashboardPage() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-ink-950">
       <div className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-24 pt-10 md:px-10 md:pt-14">
-        <DashboardHeroSection displayName={displayName} answered={totalAnswered} />
+        <DashboardHeroSection displayName={displayName} answered={totalAnswered} accuracy={overallAccuracy} />
 
         {resume && resumeBank && (
           <Reveal y={12} duration={0.5} className="mt-8">
-            <div className="flex flex-col gap-5 rounded-2xl border border-teal-900 bg-teal-900 p-6 text-white md:flex-row md:items-center md:justify-between md:p-7">
+            <div className="panel-midnight flex flex-col gap-5 rounded-2xl p-6 text-white md:flex-row md:items-center md:justify-between md:p-7">
               <div>
-                <p className="text-xs font-semibold tracking-normal text-white/60">Continue where you left off</p>
+                <p className="text-xs font-semibold tracking-normal text-gold-300">Continue where you left off</p>
                 <p className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em]">{resumeBank.title}</p>
                 <p className="mt-1 text-sm text-white/65">
                   <span className="capitalize">{resume.mode}</span> mode &middot; {resumeAnswered} answered
@@ -184,15 +184,20 @@ export default async function DashboardPage() {
           <Reveal y={12} duration={0.5} className="mt-10">
             <Link
               href="/mnemonics"
-              className="hover-lift group flex items-center justify-between gap-6 rounded-2xl border border-slate-200 bg-white p-6"
+              className="panel-midnight group flex items-center justify-between gap-6 rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1 md:p-8"
             >
-              <div>
-                <p className="font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">Mnemonic library</p>
-                <p className="mt-1 text-[15px] text-slate-600">
-                  Rewatch any of your {unlockedMnemonics} video mnemonics and read the written companions, outside a block.
-                </p>
+              <div className="flex items-center gap-5">
+                <span className="halo-gold grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold-400 text-teal-950">
+                  <Play className="ml-0.5 h-5 w-5 fill-current" aria-hidden />
+                </span>
+                <div>
+                  <p className="font-display text-xl font-semibold tracking-[-0.02em] text-white">{unlockedMnemonics} video stories</p>
+                  <p className="mt-1 max-w-xl text-[15px] text-white/70">
+                    Short, memorable stories for the hardest concepts. Rewatch any of them and read the written companion, outside a block.
+                  </p>
+                </div>
               </div>
-              <ArrowRight className="icon-slide h-5 w-5 shrink-0 text-slate-400 group-hover:text-teal-900" aria-hidden />
+              <ArrowRight className="icon-slide h-5 w-5 shrink-0 text-gold-300" aria-hidden />
             </Link>
           </Reveal>
         )}

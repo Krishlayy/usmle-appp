@@ -3,14 +3,14 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-const NAVY = 0x1f4a8f;
-const NAVY_DEEP = 0x0b2447;
-const SKY = 0x93b0de;
-const LINE = 0xb7c9e6;
+const NAVY = 0x153562;
+const NAVY_DEEP = 0x091a34;
+const SKY = 0xd2aa57; // champagne gold
+const LINE = 0xd9c9a0;
 
 /**
  * Hero scene: a slowly turning double helix of knowledge nodes with orbiting geometric elements.
- * Flat navy on a transparent canvas, so the page's white ground and dot grid show through.
+ * Midnight and champagne gold on a transparent canvas, so the page's ground and dot grid show through.
  * Pointer parallax, paused off screen and in background tabs, a single still frame under reduced motion.
  */
 export function HeroScene() {
@@ -40,7 +40,7 @@ export function HeroScene() {
     const key = new THREE.DirectionalLight(0xffffff, 1.6);
     key.position.set(5, 8, 9);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x6f95d6, 0.9);
+    const rim = new THREE.DirectionalLight(0xe0c378, 0.9);
     rim.position.set(-7, -3, -4);
     scene.add(rim);
 

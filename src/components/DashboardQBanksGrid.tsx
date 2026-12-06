@@ -73,19 +73,19 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
             <Reveal key={qbank.id} y={20} duration={0.7} delay={Math.min(index, 3) * 0.06}>
               <div
                 onClick={() => openDetail(qbank)}
-                className="group flex h-full cursor-pointer flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 hover-lift"
+                className="card-premium group flex h-full cursor-pointer flex-col justify-between p-6"
               >
                 <div>
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex items-center gap-2.5">
-                      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-teal-700">{qbank.specialtyTag}</span>
+                      <span className="text-xs font-semibold uppercase tracking-[0.12em] text-gold-700">{qbank.specialtyTag}</span>
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] ${
                           s.pct >= 100
                             ? 'bg-emerald-50 text-emerald-700'
                             : s.attempted > 0
-                              ? 'bg-teal-50 text-teal-700'
-                              : 'bg-slate-100 text-slate-500'
+                              ? 'bg-gold-100 text-gold-800'
+                              : 'bg-slate-100 text-slate-600'
                         }`}
                       >
                         {s.pct >= 100 ? 'Complete' : s.attempted > 0 ? 'In progress' : 'New'}
@@ -112,8 +112,8 @@ export function DashboardQBanksGrid({ purchases, analyticsMap, meta }: Dashboard
                     </span>
                     <span>{s.attempted > 0 ? `${s.accuracy}% accuracy` : 'Not started'}</span>
                   </div>
-                  <div className="mb-5 h-1 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Bank completion">
-                    <div className="bar-x h-full rounded-full bg-teal-700" style={{ width: `${s.pct}%` }} />
+                  <div className="track-ivory mb-5 h-1.5 w-full overflow-hidden rounded-full" role="progressbar" aria-valuenow={s.pct} aria-valuemin={0} aria-valuemax={100} aria-label="Bank completion">
+                    <div className="bar-x fill-gold glint relative h-full overflow-hidden rounded-full" style={{ width: `${s.pct}%` }} />
                   </div>
                   <div className="grid grid-cols-2 gap-3" onClick={(e) => e.stopPropagation()}>
                     <button

@@ -37,23 +37,23 @@ export function DashboardOverview({ answered, accuracy, studySec, avgPaceSec, ba
 
   return (
     <section className="mt-8" aria-label="Overall results">
-      <Reveal y={12} duration={0.5}>
-        <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="hover-lift rounded-2xl border border-slate-200 bg-white p-5 md:p-6">
+      <dl className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        {stats.map((s, i) => (
+          <Reveal key={s.label} y={18} duration={0.6} delay={0.08 + i * 0.07}>
+            <div className="card-premium h-full p-5 md:p-6">
               <dt className="text-sm font-medium text-slate-500">{s.label}</dt>
               <dd className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-teal-900 md:text-4xl">
                 {s.value}
-                {s.hint && <span className="ml-1.5 text-sm font-medium text-slate-400">{s.hint}</span>}
+                {s.hint && <span className="ml-1.5 text-sm font-medium text-slate-500">{s.hint}</span>}
               </dd>
             </div>
-          ))}
-        </dl>
-      </Reveal>
+          </Reveal>
+        ))}
+      </dl>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
         <Reveal y={12} duration={0.5} delay={0.05} className="lg:col-span-3">
-          <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="card-premium flex h-full flex-col p-6">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="text-base font-semibold text-teal-900">Activity, last 14 days</h2>
               <p className="text-sm text-slate-500">{weekTotal} answered this week</p>
@@ -62,7 +62,7 @@ export function DashboardOverview({ answered, accuracy, studySec, avgPaceSec, ba
               {activity.map((a, ai) => (
                 <div key={a.day} className="group relative flex h-full flex-1 items-end" title={`${a.day}: ${a.count}`}>
                   <span
-                    className={`bar-y w-full rounded-t-sm transition-colors duration-200 group-hover:bg-teal-500 ${a.count > 0 ? 'bg-teal-700' : 'bg-slate-100'}`}
+                    className={`bar-y w-full rounded-t-sm transition-[filter] duration-200 group-hover:brightness-125 ${a.count > 0 ? (ai === activity.length - 1 ? 'fill-gold' : 'bg-teal-800') : 'track-ivory'}`}
                     style={{ height: a.count > 0 ? `${Math.max(6, (a.count / peak) * 100)}%` : '4px', animationDelay: `${ai * 45}ms` }}
                   />
                 </div>
@@ -76,7 +76,7 @@ export function DashboardOverview({ answered, accuracy, studySec, avgPaceSec, ba
         </Reveal>
 
         <Reveal y={12} duration={0.5} delay={0.1} className="lg:col-span-2">
-          <div className="h-full rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="card-premium h-full p-6">
             <div className="flex items-baseline justify-between gap-4">
               <h2 className="text-base font-semibold text-teal-900">Accuracy by bank</h2>
               <p className="text-sm text-slate-500">
@@ -84,8 +84,8 @@ export function DashboardOverview({ answered, accuracy, studySec, avgPaceSec, ba
               </p>
             </div>
             {accuracy !== null && (
-              <div className="mt-5 flex items-center gap-5 rounded-xl bg-teal-50/70 p-4">
-                <AnimatedRing value={accuracy} size="h-24 w-24" delay={0.3} />
+              <div className="mt-5 flex items-center gap-5 rounded-xl bg-gold-50 p-4">
+                <AnimatedRing value={accuracy} size="h-24 w-24" delay={0.3} track="#efeadd" stroke="#a07c2e" />
                 <div>
                   <p className="text-sm font-semibold text-teal-900">Overall accuracy</p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -106,8 +106,8 @@ export function DashboardOverview({ answered, accuracy, studySec, avgPaceSec, ba
                       <span className="truncate font-medium text-slate-800">{b.title}</span>
                       <span className="font-semibold tabular-nums text-teal-900">{b.accuracy}%</span>
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                      <div className="bar-x h-full rounded-full bg-teal-700" style={{ width: `${b.accuracy ?? 0}%` }} />
+                    <div className="track-ivory mt-2 h-1.5 overflow-hidden rounded-full">
+                      <div className="bar-x fill-gold glint relative h-full overflow-hidden rounded-full" style={{ width: `${b.accuracy ?? 0}%` }} />
                     </div>
                     <p className="mt-1 text-xs tabular-nums text-slate-500">
                       {b.attempted} of {b.total} answered

@@ -214,7 +214,7 @@ export default function CreateTestPage() {
                     key={qb.id}
                     className={`block cursor-pointer rounded-xl border p-5 transition-all ${
                       selectedQBankId === qb.id
-                        ? 'border-teal-600 bg-teal-50/40 ring-2 ring-teal-600/20 shadow-xs'
+                        ? 'border-gold-500 bg-gold-50/60 ring-2 ring-gold-500/25 shadow-xs'
                         : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >

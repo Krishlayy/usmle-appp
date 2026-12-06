@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import dynamic from 'next/dynamic';
-import { HelpCircle, TestTubes, FileText, Calculator as CalcIcon, Settings as SettingsIcon, ChevronLeft, ChevronRight, Bookmark, X, Clock, FlaskConical, PenLine, ArrowLeftCircle, ArrowRightCircle, Lock, XCircle, Flag, Strikethrough, AlertTriangle, Highlighter, Pause, Sparkles, Sun, ZoomIn } from 'lucide-react';
+import { HelpCircle, TestTubes, FileText, Calculator as CalcIcon, Settings as SettingsIcon, ChevronLeft, ChevronRight, Bookmark, X, Clock, FlaskConical, PenLine, ArrowLeftCircle, ArrowRightCircle, Lock, XCircle, Flag, Strikethrough, AlertTriangle, Highlighter, Pause, Sparkles, Sun, ZoomIn, Play, Clapperboard } from 'lucide-react';
 import { MediaRenderer } from '@/components/MediaRenderer';
 import { VideoMnemonicPlayer } from '@/components/VideoMnemonicPlayer';
 import { QuestionNotesModal } from './QuestionNotesModal';
@@ -54,6 +54,8 @@ type Question = {
   acceptableAnswers: string[];
   tags: string[];
   videoUrl?: string | null;
+  /** true when a video mnemonic exists, even while videoUrl is withheld until the answer is revealed */
+  hasMnemonic?: boolean;
   videoMnemonicTitle?: string | null;
   videoMnemonicExplanation?: string | null;
   media?: { id: string; type: string; url: string; caption?: string | null; displaySize?: string; placement?: string; [key: string]: unknown }[];
@@ -1626,8 +1628,10 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
     const line = hc ? 'border-slate-300' : 'border-slate-200';
     const canvas = hc ? 'bg-black text-white' : 'bg-slate-50 text-slate-800';
     const subtle = hc ? 'text-slate-900' : 'text-slate-600';
-    const iconBtn = `grid h-9 w-9 place-items-center rounded-md ${subtle} transition-colors hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 cursor-pointer`;
-    const primaryBtn = 'inline-flex items-center gap-2 rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
+    const iconBtn = 'grid h-9 w-9 place-items-center rounded-md text-white/70 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400 cursor-pointer';
+    const primaryBtn = 'inline-flex items-center gap-2 rounded-full bg-teal-900 px-6 py-2.5 text-sm font-semibold text-white shadow-sm ring-1 ring-inset ring-white/10 transition-[background-color,transform,box-shadow] hover:bg-teal-800 hover:shadow-[0_12px_28px_-12px_rgba(9,26,52,0.7)] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer';
+    const goldBtn = 'inline-flex items-center gap-2 rounded-full bg-gold-400 px-6 py-2.5 text-sm font-semibold text-teal-950 shadow-sm transition-[background-color,transform,box-shadow] hover:bg-gold-300 hover:shadow-[0_12px_28px_-12px_rgba(193,154,69,0.75)] active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none cursor-pointer';
+    const hasStory = (q: { question: { hasMnemonic?: boolean; videoUrl?: string | null } }) => !!(q.question.hasMnemonic || q.question.videoUrl);
     const ghostBtn = `inline-flex items-center gap-2 rounded-full border bg-white ${hc ? 'border-slate-300' : 'border-slate-200'} px-5 py-2.5 text-sm font-medium ${hc ? 'text-slate-900' : 'text-slate-800'} transition-colors hover:border-slate-300 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer`;
     const isLast = currentIndex === session.questions.length - 1;
     const modeLabel = session.mode === 'tutor' ? 'Tutor' : session.mode === 'review' ? 'Review' : 'Timed';
@@ -1641,13 +1645,13 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
 
           let tone = hc
             ? 'border-slate-300'
-            : 'border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,31,61,0.04)] hover:border-teal-300 hover:bg-teal-50/50';
+            : 'border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,31,61,0.04)] hover:-translate-y-px hover:border-gold-400 hover:bg-gold-50/60 hover:shadow-[0_14px_28px_-20px_rgba(9,26,52,0.45)]';
           let letter = hc ? 'border-slate-300 text-slate-900' : 'border-slate-200 text-slate-600';
           let tag: string | null = null;
           let tagTone = '';
 
           if (isSelected) {
-            tone = 'border-teal-700 bg-teal-50 shadow-[0_0_0_1px_rgba(31,58,110,0.35)]';
+            tone = 'border-teal-800 bg-gold-50/70 shadow-[0_0_0_1px_rgba(14,39,72,0.6),0_14px_28px_-18px_rgba(9,26,52,0.55)]';
             letter = 'border-teal-800 bg-teal-800 text-white';
           }
           if (showFeedback) {
@@ -1672,14 +1676,14 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
           }
 
           return (
-            <div key={opt.id} className="group flex items-stretch gap-2">
+            <div key={opt.id} className="group mqb-rise flex items-stretch gap-2" style={{ animationDelay: `${i * 55}ms` }}>
               <button
                 type="button"
                 role="radio"
                 aria-checked={isSelected}
                 disabled={!!showFeedback}
                 onClick={() => handleOptionSelect(opt.id)}
-                className={`flex flex-1 items-start gap-4 rounded-xl border text-left transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300 disabled:cursor-default ${
+                className={`flex flex-1 items-start gap-4 rounded-2xl border text-left transition-all duration-200 active:scale-[0.995] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 disabled:cursor-default ${
                   settings.answerLayout === 'compact' ? 'px-3 py-2' : 'px-4 py-3.5'
                 } ${tone} ${showFeedback ? '' : 'cursor-pointer'}`}
               >
@@ -1790,18 +1794,18 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         )}
 
         {/* Header */}
-        <header className={`flex h-14 shrink-0 items-center justify-between gap-4 border-b px-4 md:px-6 ${hc ? '' : 'bg-white'} ${line}`}>
+        <header className="flex h-14 shrink-0 items-center justify-between gap-4 border-b border-teal-900 bg-teal-950 px-4 text-white md:px-6">
           <div className="flex min-w-0 items-center gap-4">
-            <span className="font-mono text-sm text-slate-900 tabular-nums">
+            <span className="shrink-0 whitespace-nowrap font-mono text-sm text-white tabular-nums">
               {currentIndex + 1}
-              <span className="text-slate-500"> / {session.questions.length}</span>
+              <span className="text-white/55"> / {session.questions.length}</span>
             </span>
-            <span className="hidden font-mono text-[11px] uppercase tracking-[0.18em] text-teal-700 sm:inline">{modeLabel}</span>
+            <span className="hidden rounded-full border border-gold-400/40 bg-gold-400/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.18em] text-gold-300 sm:inline">{modeLabel}</span>
           </div>
 
-          <div className="flex items-center gap-1 font-mono text-sm tabular-nums text-slate-900">
-            <Clock className="mr-1.5 h-3.5 w-3.5 text-slate-500" />
-            <span title="Block time" className={`text-slate-900 ${session.mode === 'timed' && session.durationSec ? 'hidden' : ''}`}>
+          <div className="flex items-center gap-1 font-mono text-sm tabular-nums text-white">
+            <Clock className="mr-1.5 h-3.5 w-3.5 text-gold-300" />
+            <span title="Block time" className={`text-white ${session.mode === 'timed' && session.durationSec ? 'hidden' : 'hidden sm:inline'}`}>
               <TimerDisplay
                 initialElapsed={blockElapsedNow()}
                 initialTimeLeft={session.durationSec ? Math.max(0, session.durationSec - blockElapsedNow()) : null}
@@ -1812,8 +1816,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               />
             </span>
             {session.mode === 'timed' && session.durationSec ? (
-              <span title="Time left in block" className="ml-3 flex items-center gap-1.5 border-l border-slate-300 pl-3">
-                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-slate-500">Left</span>
+              <span title="Time left in block" className="ml-3 flex items-center gap-1.5 border-l border-white/20 pl-3">
+                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-white/55">Left</span>
                 <TimerDisplay
                   initialElapsed={blockElapsedNow()}
                   initialTimeLeft={Math.max(0, session.durationSec - blockElapsedNow())}
@@ -1825,8 +1829,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               </span>
             ) : null}
             {session.mode !== 'review' && (
-              <span title="Time on this question" className="ml-3 flex items-center gap-1.5 border-l border-slate-300 pl-3 text-teal-700">
-                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-slate-500">Q</span>
+              <span title="Time on this question" className="ml-3 flex items-center gap-1.5 border-l border-white/20 pl-3 text-gold-300">
+                <span className="font-sans text-[10px] uppercase tracking-[0.14em] text-white/55">Q</span>
                 <QuestionTimerDisplay
                   key={currentQ.id}
                   getSeconds={questionSecondsNow}
@@ -1851,17 +1855,17 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               title="Mark (Alt+M)"
               className={iconBtn}
             >
-              <Flag size={16} className={currentQ.isFlagged ? 'fill-rose-700 text-rose-700' : ''} />
+              <Flag size={16} className={currentQ.isFlagged ? 'fill-rose-400 text-rose-400' : ''} />
             </button>
-            <button type="button" onClick={() => setShowLabValues(true)} aria-label="Lab values" title="Lab values (Alt+L)" className={iconBtn}>
+            <button type="button" onClick={() => setShowLabValues(true)} aria-label="Lab values" title="Lab values (Alt+L)" className={`${iconBtn} hidden sm:grid`}>
               <FlaskConical size={16} />
             </button>
-            <button type="button" onClick={() => setShowCalculator(true)} aria-label="Calculator" title="Calculator (Alt+C)" className={iconBtn}>
+            <button type="button" onClick={() => setShowCalculator(true)} aria-label="Calculator" title="Calculator (Alt+C)" className={`${iconBtn} hidden sm:grid`}>
               <CalcIcon size={16} />
             </button>
             <button type="button" onClick={() => setShowNotes(true)} aria-label="Notes" title="Notes" className={`${iconBtn} relative`}>
               <PenLine size={16} />
-              {currentQ.notes && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-teal-600" />}
+              {currentQ.notes && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-gold-400" />}
             </button>
             <button type="button" onClick={() => setSettingsMenuOpen(true)} aria-label="Settings" title="Settings" className={iconBtn}>
               <SettingsIcon size={16} />
@@ -1870,7 +1874,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               <button
                 type="button"
                 onClick={handleEndBlock}
-                className="ml-2 cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-rose-600"
+                className="ml-2 cursor-pointer rounded-md px-3 py-1.5 text-sm text-white/80 transition-colors hover:bg-white/10 hover:text-rose-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-400"
               >
                 End block
               </button>
@@ -1879,8 +1883,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         </header>
 
         {/* Progress hairline */}
-        <div className="h-[3px] w-full shrink-0 bg-slate-200" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount}>
-          <div className="h-full bg-teal-600 transition-[width] duration-500 ease-out" style={{ width: `${progressPct}%` }} />
+        <div className="h-[3px] w-full shrink-0 bg-teal-900" role="progressbar" aria-label="Answered" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={answeredCount}>
+          <div className="fill-gold h-full transition-[width] duration-700 ease-out" style={{ width: `${progressPct}%` }} />
         </div>
 
         <div className="relative flex flex-1 overflow-hidden">
@@ -1895,15 +1899,16 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                   type="button"
                   onClick={() => navigateToIndex(idx)}
                   aria-current={isActive ? 'true' : undefined}
-                  aria-label={`Question ${idx + 1}${isAnswered ? ', answered' : ''}${q.isFlagged ? ', marked' : ''}`}
+                  aria-label={`Question ${idx + 1}${isAnswered ? ', answered' : ''}${q.isFlagged ? ', marked' : ''}${hasStory(q) ? ', has a video story' : ''}`}
                   className={`relative flex h-9 cursor-pointer items-center justify-center font-mono text-xs tabular-nums transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-300 ${
-                    isActive ? 'bg-teal-50 font-semibold text-teal-900' : isAnswered ? 'text-slate-700 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-700'
+                    isActive ? 'bg-gold-50 font-semibold text-teal-900' : isAnswered ? 'text-slate-700 hover:bg-slate-50' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-700'
                   }`}
                 >
-                  {isActive && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-teal-600" />}
+                  {isActive && <span className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-gold-500" />}
                   {idx + 1}
                   {q.isFlagged && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-rose-600" />}
-                  {isAnswered && !q.isFlagged && <span className="absolute right-1.5 top-1.5 h-1 w-1 rounded-full bg-teal-600" />}
+                  {isAnswered && !q.isFlagged && <span className="absolute right-1.5 top-1.5 h-1 w-1 rounded-full bg-gold-500" />}
+                  {hasStory(q) && <Play aria-hidden className="absolute bottom-1 right-1.5 h-2 w-2 fill-gold-500 text-gold-500" />}
                 </button>
               );
             })}
@@ -1916,8 +1921,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               className={`mqb-rise mx-auto ${settings.splitScreen ? 'grid max-w-6xl grid-cols-1 items-start gap-12 lg:grid-cols-2' : 'max-w-3xl'}`}
             >
               {/* Stem + exhibits */}
-              <section aria-label="Question" className="min-w-0">
-                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-600">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
+              <section aria-label="Question" className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
+                <p className="mb-5 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-700">Question {currentIndex + 1} <span className="text-slate-400">· {currentQ.question.qid}</span></p>
                 <div
                   ref={questionContentRef}
                   style={{ fontSize: `${settings.fontSize}px`, lineHeight: 1.7 }}
@@ -1976,6 +1981,13 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
               <section aria-label="Answers" className={`min-w-0 ${settings.splitScreen ? '' : 'mt-10'}`}>
                 {optionsBlock}
 
+                {session.mode === 'tutor' && !showFeedback && hasStory(currentQ) && (
+                  <p className="mqb-rise mt-5 flex items-center gap-2.5 rounded-xl border border-gold-200 bg-gold-50 px-4 py-3 text-sm text-gold-900">
+                    <Clapperboard className="h-4 w-4 shrink-0 text-gold-700" aria-hidden />
+                    A short video story for this concept unlocks when you submit.
+                  </p>
+                )}
+
                 {session.mode === 'tutor' && !showFeedback && (
                   <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                     <span className="text-xs text-slate-500">
@@ -1985,7 +1997,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                       type="button"
                       disabled={!currentQ.selectedOptionId || revealing}
                       onClick={revealCurrent}
-                      className={primaryBtn}
+                      className={goldBtn}
                     >
                       {revealing ? 'Loading…' : 'Submit answer'}
                     </button>
@@ -2008,11 +2020,11 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                       </div>
                     )}
 
-                    <div>
-                      <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3">
-                        <h2 className="font-mono text-[11px] uppercase tracking-[0.18em] text-slate-600">Explanation</h2>
+                    <div className="mqb-rise rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_24px_48px_-34px_rgba(9,26,52,0.4)] md:p-8">
+                      <div className="mb-5 flex items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                        <h2 className="font-display text-xl font-semibold tracking-[-0.02em] text-teal-900">Explanation</h2>
                         {currentQ.isCorrect !== null && (
-                          <span className={`font-mono text-[11px] uppercase tracking-wider ${currentQ.isCorrect ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${currentQ.isCorrect ? 'bg-emerald-50 text-emerald-800 ring-emerald-200' : 'bg-rose-50 text-rose-800 ring-rose-200'}`}>
                             {currentQ.isCorrect ? 'Correct' : 'Incorrect'}
                           </span>
                         )}

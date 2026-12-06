@@ -7,6 +7,7 @@ import { BookOpen, Clapperboard, Play, X } from 'lucide-react';
 import { MnemonicVideo } from '@/components/MnemonicVideo';
 import { Button } from '@/components/ui/Button';
 import { sanitizeHTML } from '@/lib/sanitize';
+import { videoSrc, fallbackVideoSrc } from '@/lib/videoUrl';
 
 interface VideoMnemonicPlayerProps {
   videoUrl: string;
@@ -59,6 +60,44 @@ export function VideoMnemonicPlayer({
   // Another question's player must not keep a stale panel open.
   useEffect(() => setOpen(false), [videoUrl]);
 
+  // Discovery: a poster frame, the clip length, and a "New" mark until the learner opens a story once.
+  const [duration, setDuration] = useState<number | null>(null);
+  const [isNew, setIsNew] = useState(false);
+  const [posterTry, setPosterTry] = useState(0);
+  const previewRef = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    try {
+      setIsNew(!localStorage.getItem('mqb:story-seen'));
+    } catch {
+      /* storage blocked: skip the badge */
+    }
+  }, []);
+  useEffect(() => {
+    setDuration(null);
+    setPosterTry(0);
+  }, [videoUrl]);
+  const posterSrcs = [videoSrc(videoUrl), fallbackVideoSrc(videoUrl)].filter(Boolean);
+  const toggleStory = () =>
+    setOpen((v) => {
+      if (!v) {
+        try {
+          localStorage.setItem('mqb:story-seen', '1');
+        } catch {
+          /* ignore */
+        }
+        setIsNew(false);
+      }
+      return !v;
+    });
+  const clock = duration ? `${Math.floor(duration / 60)}:${String(duration % 60).padStart(2, '0')}` : null;
+  const previewOn = () => void previewRef.current?.play().catch(() => {});
+  const previewOff = () => {
+    const v = previewRef.current;
+    if (v) {
+      v.pause();
+      v.currentTime = 0.6;
+    }
+  };
   const heading = mnemonicTitle || title;
   const label = `Video mnemonic${questionRange ? ` · ${questionRange}` : ''}`;
 
@@ -138,32 +177,70 @@ export function VideoMnemonicPlayer({
 
   return (
     <>
-      <section className={`overflow-hidden rounded-2xl border border-slate-200 bg-white ${className}`}>
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-teal-900 text-white">
-              <Play className="h-5 w-5" aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-teal-700">{label}</p>
-              <h3 className="mt-0.5 text-base font-semibold text-slate-900">{heading}</h3>
-              <p className="mt-0.5 text-sm text-slate-500">Watch the video and read the explanation side by side.</p>
-            </div>
-          </div>
-          <Button
-            ref={openRef}
+      <section className={`panel-midnight rounded-2xl ${className}`} aria-label={`${label}: ${heading}`}>
+        <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-5">
+          <button
             type="button"
-            variant="primary"
-            size="lg"
-            aria-expanded={open}
-            onClick={() => setOpen((v) => !v)}
-            className="shrink-0"
+            onClick={toggleStory}
+            onMouseEnter={previewOn}
+            onMouseLeave={previewOff}
+            aria-label={`Watch the video story: ${heading}`}
+            className="group/poster relative aspect-video w-full shrink-0 cursor-pointer overflow-hidden rounded-xl bg-teal-950 ring-1 ring-gold-300/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-300 sm:w-56"
           >
-            <BookOpen className="h-4 w-4" aria-hidden />
-            {open ? 'Hide video and explanation' : 'Watch and read'}
-          </Button>
-        </div>
-      </section>
+            {posterTry < posterSrcs.length ? (
+              <video
+                ref={previewRef}
+                key={posterSrcs[posterTry]}
+                src={`${posterSrcs[posterTry]}#t=0.6`}
+                muted
+                playsInline
+                loop
+                preload="metadata"
+                onLoadedMetadata={(e) => setDuration(Math.round(e.currentTarget.duration) || null)}
+                onError={() => setPosterTry((n) => n + 1)}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover/poster:scale-[1.04]"
+              />
+            ) : (
+              <span className="grid h-full w-full place-items-center text-gold-300">
+                <Clapperboard className="h-8 w-8" aria-hidden />
+              </span>
+            )}
+            <span className="pointer-events-none absolute inset-0 bg-teal-950/30 transition-colors duration-300 group-hover/poster:bg-teal-950/10" />
+            <span
+              className={`absolute bottom-2 left-2 grid h-10 w-10 place-items-center rounded-full bg-gold-400 text-teal-950 shadow-lg transition-transform duration-300 group-hover/poster:scale-110 ${isNew ? 'halo-gold' : ''}`}
+            >
+              <Play className="ml-0.5 h-4 w-4 fill-current" aria-hidden />
+            </span>
+            {clock && (
+              <span className="absolute bottom-2 right-2 rounded-md bg-teal-950/85 px-1.5 py-0.5 font-mono text-[11px] tabular-nums text-white">{clock}</span>
+            )}
+          </button>
+          <div className="min-w-0 flex-1">
+            <p className="flex items-center gap-2 text-xs font-semibold text-gold-300">
+              <Clapperboard className="h-3.5 w-3.5" aria-hidden />
+              Video story
+              {isNew && (
+                <span className="rounded-full bg-gold-400 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-950">New</span>
+              )}
+            </p>
+            <h3 className="mt-1.5 font-display text-xl font-semibold leading-snug tracking-[-0.02em] text-white">{heading}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/70">
+              {duration ? `A ${duration}-second story` : 'A short story'} that makes this concept stick, with the written companion beside it.
+            </p>
+            <Button
+              ref={openRef}
+              type="button"
+              variant="inverse"
+              size="lg"
+              aria-expanded={open}
+              onClick={toggleStory}
+              className="mt-4"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden />
+              {open ? 'Hide the story' : 'Watch the story'}
+            </Button>
+          </div>
+        </div>      </section>
       {mounted ? createPortal(panel, document.body) : null}
     </>
   );

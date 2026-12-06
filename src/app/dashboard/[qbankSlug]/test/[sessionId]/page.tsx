@@ -87,6 +87,8 @@ export default async function TestSessionPage(
         acceptableAnswers: exposeAnswers ? p.question.acceptableAnswers : [],
         tags: p.question.tags,
         videoUrl: exposeAnswers ? p.question.videoUrl || null : null,
+        // The URL stays hidden until the answer is revealed; the flag only tells the UI a video story exists.
+        hasMnemonic: Boolean(p.question.videoUrl),
         videoMnemonicTitle: exposeAnswers ? p.question.videoMnemonicTitle || null : null,
         videoMnemonicExplanation: exposeAnswers ? p.question.videoMnemonicExplanation || null : null,
         media: p.question.media,
