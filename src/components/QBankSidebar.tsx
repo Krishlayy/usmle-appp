@@ -62,8 +62,6 @@ export function QBankSidebar({ qbankSlug }: QBankSidebarProps) {
           <div className={`overflow-hidden transition-all duration-200 ${isPerformanceOpen ? 'max-h-40 opacity-100' : 'max-h-0 opacity-0'}`} hidden={!isPerformanceOpen}>
             <div className="flex flex-col py-1">
               <Link href={`/dashboard/${qbankSlug}/performance`} className={subLink(`/dashboard/${qbankSlug}/performance`)}>Overall</Link>
-              <Link href={`/dashboard/${qbankSlug}/performance/reports`} className={subLink(`/dashboard/${qbankSlug}/performance/reports`)}>Reports</Link>
-              <Link href={`/dashboard/${qbankSlug}/performance/graphs`} className={subLink(`/dashboard/${qbankSlug}/performance/graphs`)}>Graphs</Link>
             </div>
           </div>
         </div>

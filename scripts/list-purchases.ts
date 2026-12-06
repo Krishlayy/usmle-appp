@@ -1,5 +1,6 @@
+// Reads DATABASE_URL from the environment (.env). Never hardcode credentials.
+import 'dotenv/config';
 import dotenv from 'dotenv';
-process.env.DATABASE_URL = 'postgresql://neondb_owner:npg_dqHa0iF8nDVP@ep-cool-wildflower-atokg8fn-pooler.c-9.us-east-1.aws.neon.tech/neondb?sslmode=verify-full&channel_binding=require';
 
 async function main() {
   const { prisma } = await import('../src/lib/db');

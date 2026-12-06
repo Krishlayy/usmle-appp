@@ -57,7 +57,11 @@ function LoginForm() {
     });
 
     if (res?.error) {
-      setError('Invalid email or password');
+      setError(
+        res.error === 'CredentialsSignin'
+          ? 'Invalid email or password'
+          : 'We could not sign you in right now. Check your connection and try again.',
+      );
       setLoading(false);
     } else {
       router.push(next);
