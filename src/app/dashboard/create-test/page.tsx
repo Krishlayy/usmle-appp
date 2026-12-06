@@ -221,10 +221,10 @@ export default function CreateTestPage() {
                     {QBANK_PREVIEWS[qb.slug] ? (
                       <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl bg-ink-900">
                         <AutoPlayVideo
-                          src={QBANK_PREVIEWS[qb.slug]}
+                          src={`${QBANK_PREVIEWS[qb.slug]}#t=0.5`}
                           label={`${qb.title} mnemonic preview`}
                           maxDuration={3}
-                          preload="none"
+                          preload="metadata"
                           className="h-full w-full object-cover"
                         />
                       </div>

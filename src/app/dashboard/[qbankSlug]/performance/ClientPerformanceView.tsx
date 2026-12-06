@@ -44,7 +44,7 @@ export default function ClientPerformanceView({ qbank, rows }: { qbank: any, row
 
         <h1 className="mb-10 font-display text-4xl font-medium tracking-tight text-slate-900">Performance Analytics</h1>
 
-        {rows.length > 0 && (
+        {withAttempts.length >= 2 && strongest.name !== weakest.name && (
           <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2">
             <Card elevation="subtle" className="p-6">
               <h3 className="mb-3 text-[11px] tracking-normal text-slate-600">Strongest Subject</h3>

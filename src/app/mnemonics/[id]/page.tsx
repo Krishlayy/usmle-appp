@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import DOMPurify from 'isomorphic-dompurify';
+import sanitizeHtml from 'sanitize-html';
 import { ArrowLeft, ArrowRight, Lock } from 'lucide-react';
 import { getMnemonic } from '@/lib/mnemonics';
 import { MnemonicVideo } from '@/components/MnemonicVideo';
@@ -72,7 +72,7 @@ export default async function MnemonicPage(props: { params: Promise<{ id: string
               {item.explanation ? (
                 <div
                   className="mnemonic-prose mt-5"
-                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.explanation) }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.explanation) }}
                 />
               ) : (
                 <p className="mt-5 text-slate-500">No written companion is available for this mnemonic yet.</p>

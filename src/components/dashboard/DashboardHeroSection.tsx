@@ -28,7 +28,7 @@ export function DashboardHeroSection({ displayName, answered = 0 }: { displayNam
           <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-slate-600">
             {isNew
               ? 'Open any bank below and start a short block in tutor mode.'
-              : `${answered.toLocaleString()} questions answered so far. Here is how you are doing.`}
+              : `${answered.toLocaleString()} ${answered === 1 ? 'question' : 'questions'} answered so far. Here is how you are doing.`}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">

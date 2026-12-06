@@ -35,9 +35,9 @@ export default async function QBankLayout(
   }
 
   return (
-    <div className="flex h-[calc(100vh-56px)] flex-1 overflow-hidden bg-white text-slate-900">
+    <div className="flex h-[calc(100vh-56px)] flex-1 flex-col overflow-hidden bg-white text-slate-900 md:flex-row">
       <QBankSidebar qbankSlug={params.qbankSlug} />
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         {props.children}
       </div>
     </div>

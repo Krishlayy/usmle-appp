@@ -160,7 +160,9 @@ export function HeroProduct() {
           </div>
         </Float>
       </div>
-      <figcaption className="mt-3 text-right text-xs text-slate-500">Illustration of the learner dashboard. Sample figures.</figcaption>
+      <figcaption className="mt-3 text-right text-xs text-slate-500">
+        <span className="inline-block rounded bg-white/85 px-2 py-0.5">Illustration of the learner dashboard. Sample figures.</span>
+      </figcaption>
     </figure>
   );
 }

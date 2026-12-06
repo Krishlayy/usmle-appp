@@ -10,7 +10,7 @@ import { HeroBackdrop } from '@/components/marketing/HeroBackdrop';
 import { ScrollStory } from '@/components/marketing/ScrollStory';
 import { AutoPlayVideo } from '@/components/ui/AutoPlayVideo';
 import { prisma } from '@/lib/db';
-import DOMPurify from 'isomorphic-dompurify';
+import sanitizeHtml from 'sanitize-html';
 import { InteractiveSample, type SampleQuestion } from '@/components/marketing/InteractiveSample';
 import { CURATED_BANKS, type LandingQBankItem } from '@/lib/landingCatalog';
 import { getBankStats } from '@/lib/catalog';
@@ -42,7 +42,7 @@ async function getSample(): Promise<SampleQuestion | null> {
       select: { id: true, qid: true, questionText: true, options: true, qbank: { select: { slug: true, title: true } } },
     });
     if (!q || !Array.isArray(q.options)) return null;
-    const clean = (html: string) => DOMPurify.sanitize(html, { ALLOWED_TAGS: ['p', 'em', 'strong', 'sub', 'sup', 'br'], ALLOWED_ATTR: [] });
+    const clean = (html: string) => sanitizeHtml(html, { allowedTags: ['p', 'em', 'strong', 'sub', 'sup', 'br'], allowedAttributes: {} });
     const options = (q.options as Array<{ id: string; text: string; isCorrect?: boolean; explanation?: string | null }>).map((o) => ({
       id: o.id,
       text: clean(o.text),
