@@ -8,6 +8,7 @@ import { TestSecurityOverlay } from '@/components/TestSecurityOverlay';
 import { headers } from 'next/headers';
 import { parseOptions } from '@/lib/grading';
 import { isStaffRole } from '@/lib/access';
+import { getOptionStats, type OptionStats } from '@/lib/optionStats';
 
 export default async function TestSessionPage(
   props: { params: Promise<{ qbankSlug: string, sessionId: string }>, searchParams: Promise<{ mode?: string, item?: string }> }
@@ -67,6 +68,10 @@ export default async function TestSessionPage(
   // Review (and the answer key) is only ever available once the block is completed.
   const exposeAnswers = testSession.status === 'completed';
 
+  const optionStats = exposeAnswers
+    ? await getOptionStats(testSession.progress.map(p => p.question.id)).catch(() => ({}) as Record<string, OptionStats>)
+    : {};
+
   const mappedSession = {
     id: testSession.id,
     qbankSlug: params.qbankSlug,
@@ -83,6 +88,7 @@ export default async function TestSessionPage(
         // Answer key stays on the server until the block is reviewed (or, in tutor mode,
         // is fetched one question at a time via /api/test-sessions/[id]/reveal).
         answersHidden: !exposeAnswers,
+        optionStats: optionStats[p.question.id] ?? null,
         explanation: exposeAnswers ? p.question.explanation : null,
         acceptableAnswers: exposeAnswers ? p.question.acceptableAnswers : [],
         tags: p.question.tags,

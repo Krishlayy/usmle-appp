@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { gradeAnswer, getOptionIds, parseOptions } from '@/lib/grading';
+import { getOptionStats, type OptionStats } from '@/lib/optionStats';
 
 type StoredOption = {
   id: string;
@@ -40,6 +41,7 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
         select: {
           question: {
             select: {
+              id: true,
               correctAnswer: true,
               options: true,
               explanation: true,
@@ -75,7 +77,11 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
       });
     }
 
+    // Peer stats are a nicety: a failure here must never block the explanation.
+    const stats = await getOptionStats([progress.question.id]).catch(() => ({}) as Record<string, OptionStats>);
+
     return NextResponse.json({
+      optionStats: stats[progress.question.id] ?? null,
       isCorrect,
       explanation: question.explanation,
       videoUrl: question.videoUrl || null,

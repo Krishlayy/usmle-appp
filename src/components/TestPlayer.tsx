@@ -50,6 +50,8 @@ type Question = {
   qid: string;
   /** true until the server reveals the answer key (see /api/test-sessions/[id]/reveal) */
   answersHidden?: boolean;
+  /** Share of students per option (whole percents); null until enough students have answered. */
+  optionStats?: { total: number; pct: Record<string, number> } | null;
   questionText: string;
   explanation: string | null;
   acceptableAnswers: string[];
@@ -300,6 +302,8 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
   }, [questions]);
 
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submitInFlightRef = useRef(false);
   // Ref-only "start of current unaccounted time interval" for the active question.
   // Replaces the old `questionStartTime` state — nothing needs to re-render off of
   // this value directly, it's only read/written inside commitElapsedTime.
@@ -472,8 +476,12 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
   }, [commitElapsedTime, flushPendingSaves]);
 
   const finishSession = useCallback(async (finalQuestions: SessionQuestion[]) => {
+    // Single flight: a double-click or a timer expiring during submit must not submit twice.
+    if (submitInFlightRef.current) return;
+    submitInFlightRef.current = true;
     commitElapsedTime();
     flushPendingSaves();
+    setSubmitError(null);
     setSubmitting(true);
 
     const isMock = session.id.startsWith('usmle-exam-');
@@ -490,24 +498,29 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
       } catch (e) {
         console.error('Failed to store mock session results', e);
       }
-      setSubmitting(false);
-      router.push(`/dashboard/${session.qbankSlug}/session/${session.id}/results`);
+      // replace, not push: Back from results must not land on the finished block's URL.
+      router.replace(`/dashboard/${session.qbankSlug}/session/${session.id}/results`);
       router.refresh();
       return;
     }
 
     try {
-      await fetch(`/api/test-sessions/${session.id}/submit`, { 
-        method: 'POST', 
+      const res = await fetch(`/api/test-sessions/${session.id}/submit`, {
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ questions: finalQuestions })
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // replace, not push: Back from results must not land on the finished block's URL, which
+      // redirects straight back to results and traps the learner. The overlay stays up until the page swaps.
+      router.replace(`/dashboard/${session.qbankSlug}/session/${session.id}/results`);
+      // Drops the client cache so Back to the dashboard shows this block's numbers, not stale ones.
+      router.refresh();
     } catch (err) {
       console.error('Error submitting session:', err);
-    } finally {
+      submitInFlightRef.current = false;
       setSubmitting(false);
-      router.push(`/dashboard/${session.qbankSlug}/session/${session.id}/results`);
-      router.refresh();
+      setSubmitError('Check your connection and try again. Your answers are still on this page.');
     }
   }, [session.id, session.qbankSlug, session.mode, session.durationSec, router, flushPendingSaves, commitElapsedTime]);
 
@@ -682,6 +695,7 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         question: {
           ...qq.question,
           answersHidden: false,
+          optionStats: data.optionStats ?? null,
           explanation: data.explanation,
           videoUrl: data.videoUrl,
           videoMnemonicTitle: data.videoMnemonicTitle ?? qq.question.videoMnemonicTitle,
@@ -1185,6 +1199,16 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                                 {badge}
                               </div>
                             </label>
+
+                            {showFeedback && currentQ.question.optionStats && (
+                              <span
+                                className={`ml-3 shrink-0 self-center text-xs tabular-nums ${isReverseColor ? 'text-slate-400' : 'text-slate-500'}`}
+                                title={`${currentQ.question.optionStats.total} students answered this question`}
+                              >
+                                {currentQ.question.optionStats.pct[opt.id] ?? 0}%
+                                <span className="sr-only"> of students chose option {String.fromCharCode(65 + i)}</span>
+                              </span>
+                            )}
 
                             {/* Authentic Strikeout [ab] button */}
                             {session.mode !== 'review' && !showFeedback && (
@@ -2101,6 +2125,30 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
         onHighlight={(color) => applyTextFormatting('highlight', color)} 
       />
       {settings.appTheme === 'MQB' ? renderMqbTheme() : renderUworldTheme()}
+
+      {/* Block submission: blocks input while saving, and offers a retry instead of leaving the block half-submitted. */}
+      {(submitting || submitError) && (
+        <div role="alertdialog" aria-modal="true" aria-live="assertive" aria-labelledby="submit-status-title" className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-7 text-center">
+            <h2 id="submit-status-title" className="font-serif text-lg text-slate-900">
+              {submitError ? 'Could not submit your block' : 'Submitting your block…'}
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              {submitError ?? 'Scoring your answers. This only takes a moment.'}
+            </p>
+            {submitError && (
+              <div className="mt-5 flex justify-center gap-2">
+                <button type="button" onClick={() => setSubmitError(null)} className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                  Keep working
+                </button>
+                <button type="button" autoFocus onClick={() => finishSession(questionsRef.current)} className="cursor-pointer rounded-md bg-rose-500 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-600">
+                  Try again
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Item Omission Confirmation Modal */}
       {omissionWarning && (

@@ -249,6 +249,7 @@ model UserProgress {
   @@unique([userId, questionId, testSessionId])
   @@index([userId, qbankId])
   @@index([userId, questionId])
+  @@index([questionId])
 }
 
 model Highlight {

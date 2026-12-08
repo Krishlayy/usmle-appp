@@ -12,6 +12,7 @@ export interface Question {
   id: string;
   qid: string;
   answersHidden?: boolean;
+  optionStats?: { total: number; pct: Record<string, number> } | null;
   questionText: string;
   explanation: string | null;
   acceptableAnswers: string[];
