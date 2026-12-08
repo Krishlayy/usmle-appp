@@ -1738,6 +1738,15 @@ function TestPlayerInner({ session, initialIndex = 0, userEmail = '', userIp = '
                   />
                   {tag && <span className={`mt-1.5 block font-mono text-[11px] uppercase tracking-wider ${tagTone}`}>{tag}</span>}
                 </span>
+                {showFeedback && currentQ.question.optionStats && (
+                  <span
+                    className="mt-0.5 shrink-0 font-mono text-xs tabular-nums text-slate-500"
+                    title={`${currentQ.question.optionStats.total} students answered this question`}
+                  >
+                    {currentQ.question.optionStats.pct[opt.id] ?? 0}%
+                    <span className="sr-only"> of students chose option {String.fromCharCode(65 + i)}</span>
+                  </span>
+                )}
               </button>
 
               {session.mode !== 'review' && !showFeedback && (

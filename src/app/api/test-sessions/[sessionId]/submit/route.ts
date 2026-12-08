@@ -83,6 +83,9 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     const failedCount = saveResults.filter(r => r.status === 'rejected').length;
     if (failedCount > 0) {
       console.warn(`[SUBMIT] ${failedCount} progress rows failed to save for session ${params.sessionId}`);
+      // Do not complete the block with lost answers: the client shows a retry dialog and the
+      // session stays in progress, so a second submit saves everything.
+      return new NextResponse('Some answers could not be saved. Please try again.', { status: 503 });
     }
 
     await prisma.testSession.update({
