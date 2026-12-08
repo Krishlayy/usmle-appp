@@ -1,7 +1,11 @@
 import { prisma } from '@/lib/db';
 
-/** Below this many students the split is noise (1 student = "100%"), so no percentages are shown. */
-export const MIN_RESPONSES_FOR_STATS = 5;
+/**
+ * Fewest students needed before percentages show. 1 = show as soon as anyone has finished a block with
+ * the question (the hover text gives the count). Raise it (e.g. 5) once real traffic arrives so a single
+ * student does not read as "100%".
+ */
+export const MIN_RESPONSES_FOR_STATS = 1;
 
 /** Share of students choosing each option, as whole percents (they sum to 100). */
 export type OptionStats = {
